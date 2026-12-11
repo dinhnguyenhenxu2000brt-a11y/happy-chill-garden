@@ -1,0 +1,330 @@
+*{box-sizing:border-box} :root{color-scheme:light} body{margin:0;background:#eef2dc;color:#29452e;font:16px system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent} .shell{max-width:700px;margin:auto;padding:0 10px calc(16px + env(safe-area-inset-bottom))} header{background:#254b35;color:white;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-radius:0 0 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px} .brand{font-weight:850;font-size:17px;line-height:1.1}.brand small{display:block;color:#c8e6a9;font-size:10px;margin-top:5px}.stats{display:flex;gap:5px;flex-direction:column;align-items:flex-end;font-size:12px;font-weight:700}.stats span{background:#ffffff17;padding:4px 8px;border-radius:12px;white-space:nowrap} main{display:flex;flex-direction:column;gap:9px;padding-top:9px}.panel,.world{background:#fffdf3;border:1px solid #d4dfbd;border-radius:15px;overflow:hidden}.panel{padding:9px}.label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#60764b;margin:0 0 6px}.buttons{display:grid;gap:5px}#seeds{grid-template-columns:repeat(3,minmax(0,1fr))}#tools{grid-template-columns:repeat(4,minmax(0,1fr))}button{font:inherit;font-size:12px;font-weight:700;min-height:44px;border:1px solid #cbd8b7;background:#f4f6e9;color:#304736;border-radius:10px;padding:5px 3px;touch-action:manipulation;cursor:pointer}button.active{background:#d4e9aa;border:2px solid #50833c}button:active{background:#b8d48c}button:focus-visible{outline:3px solid #367c40} .worldtop{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;font-size:12px;font-weight:700}.worldtop span:last-child{color:#547d3b}canvas{display:block;width:100%;height:auto;touch-action:manipulation;background:#b5d98a}#message{background:#254b35;color:#fff;padding:9px 12px;min-height:42px;font-size:13px;line-height:1.4} .bottom{display:flex;align-items:center;justify-content:space-between;gap:6px}#sell{padding:5px 10px;background:#f9e5a6;border-color:#d8b75d}#inventory{font-size:15px} details{font-size:13px}summary{padding:7px;cursor:pointer}#accessible{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px}#accessible button{font-size:19px}footer{text-align:center;font-size:11px;color:#647653;padding:9px}#boot{padding:12px;background:#ffe3ac;font-size:14px} [hidden]{display:none!important}
+/* Mobile UX patch */
+button{min-height:48px;font-size:13px;line-height:1.25}button:disabled{opacity:.5;cursor:default}#tools button{min-height:48px}#seeds button{min-height:50px}.worldtop{gap:6px;flex-wrap:wrap}#mode{font-size:11px}#accessible button{font-size:14px;min-height:48px;font-variant-numeric:tabular-nums}#accessible button.ripe{background:#d4e9aa;border-color:#50833c}#message{min-height:48px}#sell{flex-shrink:0} @media(max-width:360px){.shell{padding-left:6px;padding-right:6px}.brand{font-size:15px}button{font-size:12px}}
+
+/* Mobile camera */ #farm{touch-action:none;user-select:none;-webkit-user-select:none}.camera{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;background:#edf2db}.camera span{font-size:11px;line-height:1.3;color:#435b34}.camera div{display:flex;gap:4px;flex-shrink:0}.camera button{min-width:44px;min-height:44px;padding:4px 7px;font-size:17px}.camera #zoomReset{font-size:12px;min-width:52px}
+
+/* 0.2.4: compact mobile-first layout, no overlay on farm. */
+.shell{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))} main{gap:6px;padding-top:6px}header{padding-bottom:8px;border-radius:0 0 13px 13px}.brand{font-size:15px}.stats{gap:3px}.stats span{padding:3px 6px}.worldtop{padding:6px 9px}.camera{padding:3px 6px}.camera button{min-height:44px}.camera span{max-width:170px}#message{min-height:44px;padding:7px 9px;font-size:12px;overflow-wrap:anywhere}.action-dock{padding:7px;display:grid;gap:7px}.action-dock .label{margin-bottom:4px;font-size:10px}.action-dock button{min-height:48px;padding:4px 2px}.action-dock button.active{box-shadow:inset 0 -3px 0 #50833c}.bottom{padding:7px 9px}#inventory{font-size:14px}summary{min-height:44px;padding:9px 4px;line-height:1.6}details.panel{padding:3px 8px}button:focus-visible,summary:focus-visible{outline:3px solid #367c40;outline-offset:-3px}@media(max-width:380px){.brand{font-size:14px}.brand small{font-size:9px}.action-dock button{font-size:12px}.camera span{font-size:10px}.stats{font-size:11px}}
+
+/* 0.3.3: lightweight visual feedback, no perpetual animation */
+button:active:not(:disabled){transform:translateY(1px)} #farm{background:#a6ce81} .world{border-color:#a8bc8b} #tools button.active,#seeds button.active{border-color:#47733b} @media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
+
+/* 0.4.0 */ .mission-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #d4dfbd}.mission-row>div{flex:1;min-width:0}.mission-row strong,.mission-row small{display:block}.mission-row progress{width:100%;height:10px;accent-color:#50833c}.mission-row button{min-width:90px;background:#f9e5a6}.mission-row small,#missionCount{font-size:11px;color:#526740}#missionCount{margin-left:6px}
+
+/* 0.4.1: compact shop, no additional animation */
+#tools{grid-template-columns:repeat(3,minmax(0,1fr))}#tools button:first-child{grid-column:span 2}.shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #d4dfbd}.shop-row strong,.shop-row small{display:block}.shop-row small,#shopBalance{color:#526740;font-size:12px}.shop-row button{min-width:100px;background:#f9e5a6}#shopQty{font:inherit;font-size:16px;min-height:44px;border:1px solid #cbd8b7;border-radius:8px;background:#f4f6e9;padding:4px 15px}#shop p{margin:6px 0;color:#435b34}#shopStatus:empty{display:none}
+
+/* 0.4.2 */ #seeds{grid-template-columns:repeat(3,minmax(0,1fr))}#seeds button{white-space:normal;overflow-wrap:anywhere}#inventory{display:flex;flex-wrap:wrap;line-height:1.7;overflow-wrap:anywhere} .shop-row button:disabled{opacity:.65}
+
+/* 0.4.3–0.4.5 mobile */ .field-nav{display:flex;align-items:center;justify-content:space-between;padding:3px 8px;background:#edf2db;gap:8px;font-size:13px}.field-nav button{min-width:48px;font-size:22px}.land-actions{display:flex;gap:6px;padding:5px}.land-actions button{flex:1;min-height:48px}.land-actions #recover{background:#f9e5a6}#warehouse p{font-size:12px;color:#526740}#warehouse .shop-row button{min-width:96px}
+
+/* 0.5.2: native scroll by default; map gesture mode is explicit. */
+#farm{touch-action:pan-y}#farm.map-mode{touch-action:none}.camera{flex-wrap:wrap}.camera #mapMode{font-size:12px;min-height:44px}.camera span{flex:1;max-width:none}.batch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.batch button{min-height:48px}#seeds button{min-height:52px}#seeds{grid-template-columns:repeat(3,minmax(0,1fr))}button,summary{-webkit-touch-callout:none} @media(max-width:360px){.camera span{flex-basis:100%;order:3}}
+/* 0.5.5: cosmic sub-brand and compact touch-friendly status */
+.brand{font-size:clamp(14px,4vw,20px);min-width:0}.cosmic-brand{display:block;font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1.5;margin-top:3px;color:#d9b5ff;background:linear-gradient(105deg,#83e6ff 0%,#b5abff 25%,#f5e8ff 43%,#b6a0ff 60%,#ffb6ec 85%,#fbe5ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.field-summary{padding:5px 10px;font-size:12px;font-weight:700;color:#435b34;background:#edf2db;font-variant-numeric:tabular-nums}.facilities p{margin:5px 0;line-height:1.5;color:#435b34}.facilities button{min-height:48px}.stats{flex-shrink:0}#tools button,#seeds button,.batch button{touch-action:manipulation} @media(max-width:360px){.cosmic-brand{font-size:10px}}
+
+/* 0.6.2 mobile */ #seeds button{min-height:56px;line-height:1.25} #collectionCount{font-size:11px;color:#526740} #upgradeTool{min-height:48px;width:100%} #seedPanel summary{font-size:13px} .shop-row button{max-width:48%;overflow-wrap:anywhere} .stats{min-width:0;max-width:48%}.stats span{white-space:normal;overflow-wrap:anywhere} #seeds button[data-seed="goldenCarrot"],#seeds button[data-seed="whiteStrawberry"]{border-color:#ae8a3d;}
+
+/* 0.6.5 mobile */ .garden-actions{display:grid;grid-template-columns:1fr;gap:8px}.garden-actions button{min-height:48px;white-space:normal;touch-action:manipulation;text-align:left}.xp-summary{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#edf2db;color:#435b34;flex-wrap:wrap}.xp-summary progress{flex:1;min-width:70px;accent-color:#50834b}.xp-summary small{font-size:11px} #badgeCount{font-size:11px}
+
+/* Production mobile layout */
+#productionPanel summary{min-height:48px;display:flex;align-items:center;touch-action:manipulation}.production-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:4px 8px;padding:10px 0;border-bottom:1px solid #d4dfbd}.production-row strong,.production-row small{grid-column:1;overflow-wrap:anywhere}.production-row small{color:#52684b}.production-row button{grid-column:2;grid-row:1 / span 2;min-height:48px;white-space:normal;overflow-wrap:anywhere}#productionPanel h3{margin:16px 0 4px}#productionPanel p{line-height:1.5}
+/* 0.8.5: static atmosphere, compact calendar, native scrolling */
+.world-clock{padding:7px 10px;font-size:12px;font-weight:700;color:#354b32;background:#edf2db;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#seasonPanel p{line-height:1.5}#seasonProgress{width:100%;accent-color:#50834b}#seasonClaim{width:100%;min-height:48px;margin:4px 0 8px;touch-action:manipulation}#seasonPanel small{display:block;color:#52684b;line-height:1.4}
+
+/* 0.8.6–0.8.10 */
+#seeds button[hidden]{display:none!important}#seeds button.in-season:not(.active){border-color:#63994d}#seasonFilter,#backup{min-height:48px;width:100%;margin:6px 0}#seasonFilter[aria-pressed=true]{background:#d4e9aa}#worldForecast,#backupStatus{overflow-wrap:anywhere}#allFieldsReady{font-size:12px}button:focus-visible,summary:focus-visible{outline:3px solid #347a54;outline-offset:2px}
+
+/* 0.8.15: accessible mobile controls */
+#plusProgress{width:100%;accent-color:#50834b}#plusClaim{width:100%;min-height:48px;margin:4px 0 8px}#fieldOverviewList button[aria-pressed=true]{background:#d4e9aa;border-color:#50833c}#fieldOverview small{display:block;margin-top:8px;line-height:1.4}summary{min-height:48px;align-content:center;touch-action:manipulation}#farmCalendar{overflow-wrap:anywhere}#fieldOverviewList button{padding:9px;line-height:1.45} @media(max-width:380px){#tools{grid-template-columns:repeat(3,minmax(0,1fr))}#seeds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#restoreFile{display:block;max-width:100%;font-size:16px;margin:8px 0;min-height:44px}#restoreButton,#medalClaim{min-height:48px;width:100%}#weatherOutlook,#seasonMedals{overflow-wrap:anywhere}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #367c9b;outline-offset:2px}
+
+.region-list{display:grid;grid-template-columns:1fr;gap:8px}.region-list button,#returnFarm{min-height:48px;touch-action:manipulation}.region-list button[aria-pressed=true]{outline:2px solid #639b50;outline-offset:-2px}#regionScene{position:relative;overflow:hidden;height:132px;margin-top:10px;border-radius:12px;background:linear-gradient(#b9dced 0 35%,#95be70 35%);pointer-events:none}#regionScene span{position:absolute;left:34%;top:42%;width:45%;height:65%;background:#d6bd84;transform:skewX(-35deg)}#regionScene i,#regionScene b{position:absolute;width:48px;height:48px;border-radius:50%;background:#46804d;box-shadow:16px 13px #649f55,-14px 20px #548f4c;top:30%;left:12%}#regionScene b{left:77%;top:25%}#regionScene[data-region=village] i{border-radius:5px;background:#b67750;box-shadow:55px 14px #d29b68;transform:rotate(-8deg)}#regionScene[data-region=forest] b{box-shadow:16px 13px #649f55,-44px 20px #548f4c,-95px -4px #397745,-145px 30px #609853}#regionScene[data-region=farm] span{background:repeating-linear-gradient(90deg,#b88b59 0 12px,#805a36 12px 15px)}
+
+/* 0.9.10 */ #regionScene[data-region=jade]{background:linear-gradient(#c8e7f1 0 35%,#84b99c 35%)}#regionScene[data-region=jade] span{background:#70b7bd}#regionScene[data-region=jade] b{background:#cbb64c;box-shadow:16px 13px #d8c968,-44px 20px #b4a34b}#mapPanel button{min-height:48px;touch-action:manipulation}#mapPanel button[hidden]{display:none!important}
+
+/* 0.9.15: stable touch targets and highland scene */
+#regionScene[data-region=highland]{background:linear-gradient(#cce3ed 0 30%,#a1bd83 30%)}#regionScene[data-region=highland] span{background:repeating-linear-gradient(0deg,#b5a16c 0 12px,#748c50 12px 17px);transform:skewX(-25deg)}#regionScene[data-region=highland] b{border-radius:12% 80% 0 0;background:#739477;box-shadow:-45px 18px #96ad82,22px 14px #567b62}#highlandEvent{width:100%;margin:8px 0;overflow-wrap:anywhere}#regionList button{white-space:normal;line-height:1.4}#inventory{overflow-wrap:anywhere}
+
+/* 0.9.16–20: lightweight atlas, no remote assets or animation */
+.world-atlas{position:relative;aspect-ratio:1.45;overflow:hidden;border:1px solid #9ab67a;border-radius:16px;margin:10px 0 12px;background:#b2d38a;isolation:isolate;}
+.atlas-land{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 84%,#81c7d2 0 13%,transparent 14%),radial-gradient(ellipse at 18% 16%,#779b71 0 12%,transparent 13%),radial-gradient(ellipse at 84% 23%,#5d965c 0 15%,transparent 16%),linear-gradient(145deg,transparent 43%,#e1c89a 44% 48%,transparent 49%),linear-gradient(35deg,transparent 44%,#e1c89a 45% 49%,transparent 50%),linear-gradient(155deg,#d9e9ac,#8ab66b);}
+#worldAtlas button{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;padding:0;font-size:23px;border-radius:50%;background:#f9f3d7;border:2px solid #77995d;box-shadow:0 3px 0 #46693e55;}
+#worldAtlas button[aria-pressed=true]{outline:3px solid #356c48;outline-offset:2px}#worldAtlas button:disabled{opacity:.65;filter:grayscale(.8)}#worldAtlas button:active{transform:translate(-50%,-50%)}
+
+/* 0.10.1–5: cohesive tactile palette and lightweight seed packets */
+.world{box-shadow:0 6px 18px #244c3420;border:1px solid #a8bc87} .panel{border-radius:16px} #farm{border-radius:12px} #seeds button{display:flex;align-items:center;gap:8px;text-align:left;min-height:68px;padding:7px;overflow-wrap:anywhere} .seed-label{flex:1;min-width:0;font-size:12px} .seed-packet{flex:0 0 38px;height:49px;border-radius:5px;background:linear-gradient(145deg,#fff5d5,#e5c995);border:1px solid #a88751;box-shadow:inset 0 3px #a4bf73,inset 0 -3px #a4bf73;display:grid;place-items:center} .seed-packet img{width:36px;height:36px;object-fit:contain} #seeds button[data-rarity=rare] .seed-packet{background:linear-gradient(145deg,#f7e9ff,#b99bd7);border-color:#8462ac} #seeds button[data-rarity=heritage] .seed-packet{background:linear-gradient(145deg,#fff4ae,#c9a44f);border-color:#a37b30} #seeds button:disabled .seed-packet{filter:saturate(.45)} #regionScene[data-region=cloud]{background:linear-gradient(#c6dce8,#a4c594 65%,#72916b)}
+
+/* 0.10.6–10: cached crop and tool artwork, comfortable targets */
+.crop-art{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:6px;flex-shrink:0}.tool-art{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:4px}#tools button{min-height:48px;touch-action:manipulation}.shop-row strong{display:flex;align-items:center;overflow-wrap:anywhere}.seed-packet img{width:38px;height:38px}#seeds button:focus-visible,#tools button:focus-visible{outline:3px solid #397a47;outline-offset:2px}@media(max-width:380px){.crop-art{width:32px;height:32px}.tool-art{width:20px;height:20px}}
+
+#seeds button[hidden]{display:none!important}
+/* 0.10.15: atlas terrain contours and accessible labels */
+.atlas-land{background:radial-gradient(ellipse at 80% 84%,#8bd3df 0 10%,#d7e4b1 11% 13%,transparent 14%),repeating-radial-gradient(ellipse at 20% 19%,#70936b 0 3%,#9cb181 4% 6%,transparent 7% 10%,transparent 11% 100%),radial-gradient(ellipse at 84% 23%,#4f8b55 0 12%,#78aa64 13% 16%,transparent 17%),linear-gradient(145deg,transparent 43%,#d6bd8d 44% 48%,transparent 49%),linear-gradient(35deg,transparent 44%,#e1c89a 45% 49%,transparent 50%),linear-gradient(155deg,#e0edb5,#87b46b)}
+#worldAtlas button{box-shadow:0 3px 0 #46693e55,0 5px 9px #355b3740}#worldAtlas button:focus-visible{outline:3px solid #254b35;outline-offset:3px}
+/* 0.10.16–20: readable inventory, rarity accents and tactile feedback */
+#inventory{display:flex;flex-wrap:wrap;gap:6px}.inventory-stack{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #b9cba0;border-radius:12px;background:#f8f4e5;color:#294531;font-size:13px}.inventory-stack img{width:32px;height:32px;margin:0}
+#shopList .shop-row,#collectionList .shop-row{border:1px solid #c5d0af;border-inline-start:4px solid #789b58;border-radius:12px;padding:8px;margin-block:6px;background:#fbf8ed;color:#294531;gap:8px}#shopList .shop-row[data-rarity=rare],#collectionList .shop-row[data-rarity=rare]{border-inline-start-color:#9570b8;background:#f5eefb}#shopList .shop-row[data-rarity=heritage],#collectionList .shop-row[data-rarity=heritage]{border-inline-start-color:#b28b39;background:#fff5d6}.shop-row>div{min-width:0}.shop-row button{min-height:48px;white-space:normal;overflow-wrap:anywhere}.shop-row button:focus-visible{outline:3px solid #356c48;outline-offset:2px}.shop-row button:not(:disabled):active,#tools button:not(:disabled):active,#seeds button:not(:disabled):active{filter:brightness(.92)}@media(max-width:380px){#shopList .shop-row,#collectionList .shop-row{flex-wrap:wrap}#shopList .shop-row button,#collectionList .shop-row button{flex:1 1 100%}}@media(prefers-reduced-motion:reduce){button{transition:none!important;animation:none!important}}
+/* 0.11 village: lightweight, touch friendly and wraps on narrow displays. */
+.village-npcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}#villagePanel button{min-height:48px;white-space:normal;overflow-wrap:anywhere}#villagePanel .shop-row{margin:8px 0}#villagePanel h3{margin-top:16px}#villagePanel small{display:block}#regionScene[data-region=coast]{background:linear-gradient(#c4e8f0 0 32%,#75bdc8 32% 60%,#e7d3a1 60% 70%,#8eb66b 70%)}#regionScene[data-region=coast] span{background:#ead6a3}#regionScene[data-region=coast] b{background:#54864a;box-shadow:12px 8px #e9aa44,-14px 16px #e9aa44}#regionScene[data-region=coast] i{background:#608e4a}
+
+/* 0.11.20 distinct ultra rarity, biography, local fair */
+#seeds button[data-rarity=ultra] .seed-packet{background:linear-gradient(145deg,#f0fbff,#a5c9df);border-color:#548ab4;box-shadow:inset 0 3px #5d95bb,inset 0 -3px #5d95bb}#shopList .shop-row[data-rarity=ultra],#collectionList .shop-row[data-rarity=ultra]{border-inline-start-color:#4d8fb8;background:#e7f4fb}.crop-lore{font-size:12px;line-height:1.5;white-space:normal;margin:6px 0;overflow-wrap:anywhere}#tradePlusPanel{margin-top:12px;border-top:1px solid #bfcba7;padding-top:8px}#tradePlusPanel summary{min-height:48px;display:flex;align-items:center}#tradePlusPanel .shop-row{border-bottom:1px solid #d4dfc5;padding:7px 0}#fieldLabel{overflow-wrap:anywhere}
+/* Portable Home adapter: touch-first, static SVG artwork, no render loop. */
+.home-tabs{display:flex;gap:8px;margin:10px 0}.home-tabs button{flex:1;min-height:48px}.home-tabs button[aria-pressed=true],.home-item button[aria-pressed=true]{outline:2px solid #42764d;background:#dceac8;color:#254b35}#homeBoard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:12px;border:4px solid #99734e;border-radius:12px;background:#c9a77c;max-width:420px;margin:12px auto}#homeBoard[data-theme=sage]{background:#91ac8d}#homeBoard[data-theme=cream]{background:#e0d5b8}#homeBoard[data-room=yard]{background:#8eaf72;border-color:#638350}.home-slot{aspect-ratio:1;min-height:48px;padding:4px!important;background:#ffffff35!important;border:1px solid #78634755!important;border-radius:6px!important;color:#36583d!important}.home-slot svg{width:100%;height:100%;display:block;max-height:90px}.home-item{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:6px;padding:8px;border:1px solid #b9c9a1;border-radius:10px;margin:7px 0}.home-item svg{width:44px;height:44px}.home-item button{min-height:48px;white-space:normal}#homeTheme{min-height:44px;max-width:100%}
+
+/* 0.12.20 Home: 5 tiers, room-specific grid and touch editing. */
+.home-tabs{flex-wrap:wrap}.home-tabs button{flex:1 1 125px}.home-options{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.home-options select{min-height:48px;max-width:100%}#homeUpgrade{min-height:48px;white-space:normal}#homeBoard{grid-template-columns:repeat(var(--home-cols,3),minmax(0,1fr))}#homeBoard[data-theme=stone]{background:#cbd1c9}#homeBoard[data-theme=walnut]{background:#927057}#homeBoard[data-wall=linen]{border-color:#d8c7a5}#homeBoard[data-wall=mint]{border-color:#80aa92}#homeBoard[data-wall=rose]{border-color:#c99a9e}#homeBoard[data-wall=slate]{border-color:#76888c}#homeBoard[data-room=yard],#homeBoard[data-room=terrace]{background:#91b67b;border-color:#638350}.home-slot[aria-pressed=true]{outline:3px solid #315c40;outline-offset:-3px}#homeBoard button:focus-visible{outline:3px solid #315c40}#homeBody[hidden]{display:none!important}
+
+/* 0.13: compact wardrobe, touch-friendly controls */
+.character-preview{max-width:160px;margin:8px auto;background:radial-gradient(ellipse at bottom,#b9d6a0,#edf2dc 70%);border-radius:18px;padding:8px}.character-preview svg,.home-avatar svg{display:block;width:100%;height:auto}.character-name-row,.character-options{display:flex;gap:8px;flex-wrap:wrap}.character-name-row input{flex:1;min-width:0}.character-name-row input,.character-options select{font:inherit;min-height:48px;width:100%;border:1px solid #b5c2a2;border-radius:8px;background:#fffdf2;color:#304731;padding:8px}.character-options label{flex:1 1 90px;min-width:0}.character-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.character-shop button{min-height:48px;white-space:normal}.character-shop button[aria-pressed=true]{border:2px solid #427345;background:#d9eac2;color:#254b35}.home-avatar{display:flex;align-items:center;gap:8px;margin:8px 0}.home-avatar[hidden]{display:none}.home-avatar .avatar-art{width:54px;flex:none}.atlas-land~button[data-region=silk]{background:#e8d5ac}
+
+/* 0.13.20: wardrobe filters and readable profile */
+#characterFilter{font:inherit;min-height:48px;width:100%;border:1px solid #b5c2a2;border-radius:8px;padding:8px;background:#fffdf2;color:#304731} .character-shop button[hidden]{display:none!important}.character-profile{line-height:1.65;padding:10px;border-radius:10px;background:#edf3dd;overflow-wrap:anywhere}.character-shop button{overflow-wrap:anywhere} @media(max-width:350px){.character-shop{grid-template-columns:1fr}}
+#agriculturePanel select,#agriculturePanel button{min-height:48px;width:100%;margin:5px 0}#agriculturePanel progress{width:100%;accent-color:#668b4e}#soilDetails,#soilQuality{overflow-wrap:anywhere}#regionScene[data-region=silverpeak]{background:linear-gradient(#d9e9f8 0 38%,#8dabb5 38% 70%,#d7e5e7 70%)}#regionScene[data-region=silverpeak] span{background:#e7f2f6}#regionScene[data-region=silverpeak] i,#regionScene[data-region=silverpeak] b{background:#b0c6d2;box-shadow:16px 13px #edf6fb,-14px 20px #8ea6b2;border-radius:18% 80% 0 0}.atlas-land~button[data-region=silverpeak]{background:#d4eaf6}
+
+/* Soil evolution: existing mobile layout, no animations. */
+#seeds .category-hidden{display:none!important}.soil-upgrade{margin-top:1rem;border-top:1px solid #849d6c66;padding-top:.75rem}.soil-upgrade button,.soil-upgrade select,#cropCategory{min-height:48px;max-width:100%;white-space:normal}.soil-upgrade button{width:100%;margin:.25rem 0}.soil-upgrade small{display:block;line-height:1.5}.soil-upgrade p{overflow-wrap:anywhere}
+
+/* 0.15: filters and production rows */
+#productionPanel select{width:100%;min-height:48px;font:inherit;border:1px solid #b5c2a2;border-radius:8px;padding:8px;background:#fffdf2;color:#304731;margin:4px 0 10px}#productionPanel .production-row[hidden]{display:none!important}#productionStats{background:#e7efd6;border-radius:12px;padding:10px;overflow-wrap:anywhere}#productionPanel label{display:block;padding:6px 0}#productOwned{width:20px;height:20px;vertical-align:middle}#regionScene[data-region=flowerhamlet]{background:linear-gradient(#d3e8ed 0 35%,#9eb77e 35%)}#regionScene[data-region=flowerhamlet] b{background:#e2b74e;box-shadow:16px 13px #d989a3,-44px 20px #f0d787}
+
+.botanical-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.botanical-card{border:1px solid #a7b997;border-radius:12px;background:#f1f5e6;color:#304733;padding:10px;display:grid;gap:5px}.botanical-card>span{font-size:28px}.botanical-card small{color:#4f6650}#botanicalCraft{display:grid;gap:8px}#botanicalCraft button{min-height:48px;white-space:normal}
+
+.botanical-card .crop-art{width:60px;height:60px;object-fit:contain;justify-self:center}
+.region-scene[data-region="springwharf"]{background:linear-gradient(145deg,#e9d997 0%,#9bc584 55%,#77b6cc 100%)}
+
+/* 0.17: responsive manual machinery panel */
+.tech-controls{display:grid;grid-template-columns:1fr;gap:8px}.tech-controls select,#techUpgrade,#techRun{min-height:48px;width:100%;max-width:100%;white-space:normal}.tech-check{display:flex;align-items:center;gap:10px;min-height:48px}.tech-check input{width:22px;height:22px;flex:none}#techPreview{padding:10px;background:#e7edda;color:#304b35;border-radius:10px;overflow-wrap:anywhere}#techStatus{overflow-wrap:anywhere}
+
+.regional-card{margin:12px 0;padding:12px;border:1px solid #a4bd8d;border-radius:14px;background:#f4f6e9;color:#31472f}.regional-card h3{margin:0 0 6px}.regional-card p{margin:6px 0;overflow-wrap:anywhere}.regional-card button{width:100%;min-height:48px;text-align:left;white-space:normal;margin:4px 0}.regional-card small{display:block;line-height:1.45}.regional-card [hidden],.regional-card[hidden]{display:none!important}.atlas-land{pointer-events:none}
+
+.infra-controls{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.infra-controls button,.infra-controls select{min-height:48px;width:100%;white-space:normal}.infra-controls h3,.infra-controls p{margin:6px 0}.infra-controls small{line-height:1.5}
+/* 0.20 living world: optional lightweight decorations; original UI retained pending art approval. */
+.living-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}.living-toolbar button{flex:1;min-height:48px}.living-toolbar small{flex-basis:100%;color:#597252}.living-info{font-size:.83rem;margin:6px 0}.living-toolbar button[aria-pressed=true]{background:#e0eed4;color:#284a31;border-color:#69904f}#livingRegion{position:absolute;inset:0;overflow:hidden;pointer-events:none}#livingRegion svg{display:block;width:100%;height:100%}#livingRegion[data-night=true]{filter:brightness(.68) saturate(.85)}#livingRegion[data-weather="2"]{filter:saturate(.72) brightness(.86)}.living-motion #livingRegion .living-walker g{animation:living-stroll 9s ease-in-out infinite alternate}.living-motion #livingRegion .living-bird{animation:living-flight 7s ease-in-out infinite alternate}@keyframes living-stroll{from{transform:translate(-24px,4px)}to{transform:translate(34px,-8px)}}@keyframes living-flight{from{transform:translateX(0)}to{transform:translateX(35px)}}@media(prefers-reduced-motion:reduce){#livingRegion *{animation:none!important}}
+
+/* 1.0.20 Big UI refresh – hand-painted isometric countryside */
+:root{
+  --paper:#fffaf0;
+  --paper-2:#fff6ea;
+  --ink:#355147;
+  --muted:#6f8474;
+  --accent:#7fb2bd;
+  --accent-2:#8dbf8b;
+  --gold:#ecd190;
+  --border:#d9d3bf;
+  --shadow:0 8px 20px rgba(82,70,42,.08);
+}
+body{
+  background:linear-gradient(180deg,#d9edf0 0%,#eef5df 18%,#f5f3e5 100%);
+  color:var(--ink);
+}
+.shell{max-width:760px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+header{
+  background:linear-gradient(180deg,#6ea4b1 0%,#6a9a95 48%,#597b65 100%);
+  border-radius:0 0 24px 24px;
+  box-shadow:0 8px 24px rgba(51,80,86,.18);
+  border:1px solid rgba(255,255,255,.18);
+}
+.brand{font-size:18px;letter-spacing:.01em;text-shadow:0 1px 0 rgba(42,63,54,.18)}
+.brand small{color:#f5efc3;font-size:10px;letter-spacing:.08em}
+.cosmic-brand{display:block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#7de2ff,#ad9cff,#ffd8f3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+main{gap:10px;padding-top:10px}
+.panel,.world{
+  background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+}
+.panel{padding:9px 10px}
+details.panel{padding:4px 10px}
+summary{font-size:14px;font-weight:800;color:#456457;letter-spacing:.01em}
+.label{color:#6a7d5d}
+button{
+  background:linear-gradient(180deg,#fffef8 0%,#f0ead8 100%);
+  border:1px solid #d8cfb5;
+  color:#385043;
+  border-radius:14px;
+  box-shadow:0 2px 0 rgba(121,102,64,.08), inset 0 1px 0 rgba(255,255,255,.72);
+}
+button.active{background:linear-gradient(180deg,#dff3dc 0%,#c7e3c2 100%);border-color:#7aa56b}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 rgba(121,102,64,.06), inset 0 1px 0 rgba(255,255,255,.62)}
+button:focus-visible,summary:focus-visible{outline:3px solid #7da9ca;outline-offset:1px}
+#boot{
+  background:linear-gradient(180deg,#fff6d4 0%,#f6ecc1 100%);
+  border:1px solid #e4d59a;
+  color:#69563c;
+  border-radius:14px;
+}
+.worldtop,.field-nav,.camera{background:rgba(162,206,215,.14)}
+.worldtop{border-bottom:1px dashed #d9d0b6}
+.field-nav{border-top:1px dashed #d9d0b6;border-bottom:1px dashed #d9d0b6}
+.field-nav strong{color:#48665a}
+#farm{
+  background:linear-gradient(180deg,#a8cfcc 0%,#d8e8d1 26%,#b8d49f 100%);
+  border-top:1px solid rgba(255,255,255,.45);
+  border-bottom:1px solid rgba(114,143,119,.18);
+}
+#message{
+  background:linear-gradient(180deg,#68877e 0%,#587468 100%);
+  color:#f8fbf5;
+  border-top:1px solid rgba(255,255,255,.15);
+}
+.camera span,.shop-row small,#shopBalance,#warehouse p,#missionCount,.mission-row small,footer{color:var(--muted)}
+.xp-summary,.field-summary,.world-clock,.living-toolbar,.camera,.bottom{padding-left:10px;padding-right:10px}
+progress{accent-color:#6ca17b}
+input,select{
+  font:inherit;
+  min-height:44px;
+  border-radius:12px;
+  border:1px solid #d8cfb5;
+  background:#fffdf7;
+  color:#385043;
+  padding:6px 10px;
+}
+#inventory,.field-summary,#allFieldsReady,#seedSoilHint,#shopStatus,#homeStatus,#characterStatus,#villageStatus,#productionStatus,#techStatus,#botanicalStatus,#soilStatus,#infraStatus{color:#526759}
+.world{overflow:hidden}
+footer{padding:14px 8px 18px}
+@media (max-width:380px){
+  .brand{font-size:16px}
+  summary{font-size:13px}
+}
+
+/* 1.1.20 – Area pass 01: Khu trồng cây */
+.world{border-radius:24px;border:1px solid #d8d0bb;box-shadow:0 14px 28px rgba(87,74,45,.10);overflow:hidden;}
+.worldtop{background:linear-gradient(180deg,#f7f0dd 0%,#ece2c8 100%);color:#476456;border-bottom:1px solid #ddd1b4;}
+.worldtop span:first-child{font-weight:900;letter-spacing:.02em}.worldtop span:last-child{color:#74856b}
+.field-nav{background:linear-gradient(180deg,#eef6f0 0%,#e3efe2 100%);border-top:0;border-bottom:1px dashed #d3c7ab;}
+.field-nav button{background:linear-gradient(180deg,#fffdf8 0%,#efe7d0 100%)}
+.xp-summary,.field-summary,#allFieldsReady,.world-clock,.living-toolbar,.camera,.bottom{background:#fff9ee}
+.xp-summary{padding:8px 10px 6px;border-top:1px dashed #ded2b9}
+#xpDetail,.field-summary,#allFieldsReady,.world-clock{display:block;padding:7px 10px;color:#5d725f}
+#fieldSummary,.field-summary,#worldClock{border-top:1px dashed #e3d8c0}#allFieldsReady{font-weight:700;color:#637a62}
+#worldClock{font-size:12px}#farm{background:linear-gradient(180deg,#d7edf1 0%,#c6e0d2 20%,#c1d6a7 100%)}
+.living-toolbar,.camera{border-top:1px dashed #e1d6c0}
+.living-toolbar button,#livingToggle,#livingVillage,#zoomIn,#zoomOut,#zoomReset,#mapMode{background:linear-gradient(180deg,#fffdf8 0%,#efe6d1 100%)}
+.action-dock{background:linear-gradient(180deg,#fffaf0 0%,#f8f1e2 100%);border-radius:18px;box-shadow:0 8px 18px rgba(85,70,41,.06) inset}
+.tool-group,.seed-group{padding:2px 0}.tool-group .label,.seed-group .label{color:#6f8164;letter-spacing:.12em}
+#tools button,#seeds button{border-radius:15px}#tools button{background:linear-gradient(180deg,#fefcf6 0%,#efe5cf 100%)}
+#seeds button{background:linear-gradient(180deg,#fbfff8 0%,#ebf2df 100%)}#seeds button.active{background:linear-gradient(180deg,#e3f4db 0%,#cae2bf 100%)}
+.bottom{border:1px solid #ddd2bb;border-radius:18px;box-shadow:0 8px 16px rgba(87,71,45,.06)}
+#inventory{gap:4px}#inventory span,#inventory b,#inventory i{background:#f3ecd8;border-radius:999px;padding:2px 8px}
+#sell{background:linear-gradient(180deg,#f8e8b7 0%,#efd18a 100%);border-color:#d9b864}
+#message{background:linear-gradient(180deg,#6f8f85 0%,#5b7467 100%);color:#fbfff8}
+#fieldOverview .garden-actions,.land-actions,.facilities,.panel#warehouse,.panel#shop{border-radius:18px}
+
+/* 1.2.20 – regional illustration and market presentation; no gameplay changes */
+#mapPanel,#villagePanel{background:#fff9ed;border:1px solid #d8c9ad;padding:9px 12px 12px;border-radius:20px}
+#mapPanel>summary,#villagePanel>summary{color:#3c594b;font-size:15px;min-height:44px;align-content:center}
+#mapPanel .world-atlas{aspect-ratio:1.16;border:1px solid #b3b99b;border-radius:15px;margin:8px 0;box-shadow:0 3px 10px #67593b16}
+#mapPanel .atlas-land{background:#c9d5aa}
+#mapPanel .atlas-land svg{width:100%;height:100%;display:block}
+#worldAtlas button{width:44px;height:44px;min-height:44px;font-size:20px;border:1px solid #a7aa83;background:#fff5d9;box-shadow:0 3px 0 #607b5766,0 3px 7px #435b4b20}
+#worldAtlas button[aria-pressed=true]{background:#d4ebc7;outline:2px solid #426d56;outline-offset:2px;z-index:2}
+#worldAtlas button:disabled{opacity:.85;filter:saturate(.35);background:#e7e2d0}
+#regionScene{height:auto;aspect-ratio:640/310;margin-top:10px;border:1px solid #b9c2a3;border-radius:15px;background:#c5d2ab;box-shadow:0 3px 10px #67593b16}
+#regionScene>span,#regionScene>i,#regionScene>b{display:none}
+#livingRegion svg,.village-illustration svg{display:block;width:100%;height:100%}
+.village-illustration{aspect-ratio:640/310;overflow:hidden;border:1px solid #b9c2a3;border-radius:15px;margin:8px 0 12px;background:#c5d2ab}
+#livingRegionInfo{margin:8px 0 3px;color:#416253;font-weight:700;font-size:13px}
+#regionDetail,#exploreCount,#regionalProfile,#regionalProgress,#villageGate,#marketClock,#villageStats,#tradeRank{line-height:1.55;color:#465f50;overflow-wrap:anywhere}
+#exploreCount{font-size:12px;font-weight:700;margin:8px 0}
+#regionList{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:240px;overflow-y:auto;overscroll-behavior-y:auto;padding:3px 3px 8px}
+#regionList button{min-height:52px;text-align:left;font-size:12px;line-height:1.35;padding:7px 9px;background:#f4edda;border-color:#d6c7aa;overflow-wrap:anywhere}
+#regionList button[aria-pressed=true]{background:#e0edda;outline:2px solid #668967;outline-offset:-2px}
+#regionList button:disabled{opacity:.7;color:#5b6356}
+#regionalBody{background:#f5f4e5;border-color:#c5ccb0;padding:12px;border-radius:15px}
+#regionalBody button{padding:10px 12px;background:#fffaf0;border-color:#d6c9ab;line-height:1.4}
+#regionalBody button:disabled,#villagePanel button:disabled{opacity:.62}
+#villagePanel h3{font-size:14px;color:#426454;border-bottom:1px solid #ded4bc;padding-bottom:7px}
+#villagePanel .village-npcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#npcList button{font-size:12px;line-height:1.45;min-height:74px;padding:6px;background:#e9efdc;border-color:#c2c9a8}
+#npcDialogue{background:#f1e8d5;border-radius:12px;padding:10px 12px;line-height:1.55;color:#425e4e;min-height:42px}
+#villagePanel .shop-row{background:#f9f2e1;border:1px solid #dfd2b5;border-radius:12px;padding:9px;gap:8px}
+#villagePanel .shop-row>div{min-width:0;overflow-wrap:anywhere}
+#villagePanel .shop-row button{flex:0 1 45%;font-size:12px;line-height:1.35;padding:8px}
+#tradePlusPanel{padding:8px;border:1px solid #dfd2b5;border-radius:12px;background:#faf3e3}
+#mapPanel :focus-visible,#villagePanel :focus-visible{outline:3px solid #42745b;outline-offset:2px}
+@media(max-width:360px){#mapPanel,#villagePanel{padding-inline:8px}#villagePanel .shop-row{flex-wrap:wrap}#villagePanel .shop-row button{flex-basis:100%}#npcList button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#mapPanel *,#villagePanel *{animation:none!important;scroll-behavior:auto!important}}
+
+/* 1.3.20 – Home only; reusable art, stable touch grid. */
+#homePanel{--home-ink:#3c5c50;--home-paper:#fffaf0;--home-edge:#d9cbb2;color:var(--home-ink)}
+#homePanel summary{color:#436b5b;font-size:15px}
+.home-exterior,.home-room-art{margin:10px auto 8px;max-width:520px;background:#e8eedc;border:1px solid #c4d0b3;border-radius:16px;overflow:hidden}
+.home-exterior svg,.home-room-art svg{display:block;width:100%;height:auto}
+.home-exterior p{margin:0;padding:8px 10px;background:#f9f0da;text-align:center;font-weight:800;color:#4d6655}
+#homeLevel{font-weight:800;margin:8px 0}#homeUpgrade{width:100%;background:#e0ebd4;border-color:#a4b898;color:#395f4c}
+.home-tier-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:9px 0}
+.home-tier{display:flex;flex-direction:column;align-items:center;border:1px solid #d7d1bd;background:#fbf5e8;border-radius:8px;overflow:hidden;text-align:center;padding-bottom:5px;min-width:0}
+.home-tier svg{width:100%;height:auto;display:block}.home-tier strong{font-size:10px;line-height:1.3;overflow-wrap:anywhere}.home-tier small{font-size:10px;color:#5a7465}.home-tier.current{border:2px solid #64916f;background:#e7efdb}.home-tier.locked svg{filter:saturate(.55)}
+#homeLegacy{display:block;margin:5px 0;color:#746647}.home-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.home-tabs button{min-height:48px;white-space:normal;font-size:13px;padding:5px;line-height:1.3}.home-tabs button[aria-pressed=true]{outline-offset:-2px;outline-color:#709775;background:#e0ecd6}
+#homePanel .home-options{background:#f5efdf;border-radius:12px;border:1px solid #e3d8bf;padding:9px;gap:6px 10px}.home-options select{width:100%;min-width:0}.home-board-caption{font-size:12px;color:#556d5e;margin:6px 0}
+#homeBoard{border-width:2px;border-radius:14px;gap:6px;padding:8px;margin:6px auto 12px;max-width:420px;box-shadow:inset 0 2px 8px #705e3920}.home-slot{position:relative;min-width:0;min-height:48px;box-shadow:none!important;background:#fffaf04d!important}.home-slot svg{max-height:70px}.home-slot-number{position:absolute;bottom:3px;right:5px;font-size:10px;color:#3d5144;background:#fffaf0d9;border-radius:4px;padding:1px 3px}.home-empty{font-size:20px;color:#42654e}.home-slot[aria-pressed=true]{outline-color:#315c40;background:#f8e8b9!important}
+#homePanel .home-item{background:#fcf7e9;border:1px solid #ded3bb;border-radius:12px;grid-template-columns:48px minmax(0,1fr);gap:5px 9px;padding:8px}.home-item>div:first-child{background:#e8edda;border-radius:10px;padding:2px}.home-item>div:nth-child(2){overflow-wrap:anywhere;font-size:13px}.home-item button{font-size:13px;min-width:0;min-height:48px;padding:5px}.home-item button[aria-pressed=true]{outline-offset:-2px}.home-avatar{background:#edf0df;border-radius:12px;padding:5px 10px}.home-avatar span{font-weight:700;overflow-wrap:anywhere}#homeCollection{font-weight:700;color:#567460}#homeStatus:not(:empty){background:#e7efdc;border-radius:9px;padding:8px;min-height:32px}
+@media(max-width:360px){.home-tier-track{grid-template-columns:repeat(3,minmax(0,1fr))}.home-tier strong{font-size:11px}.home-tabs button{font-size:12px}#homeBoard{gap:4px;padding:5px}}
+@media(prefers-reduced-motion:reduce){#homePanel *{transition:none!important;animation:none!important}}
+#homePanel .home-item{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr)}
+#homePanel .home-item>div:nth-child(2){grid-column:2/4}
+#homePanel .home-item>button:nth-child(3){grid-column:1/3}
+#homePanel .home-item>button:nth-child(4){grid-column:3/4}
+
+/* 1.4.20 – Character Art: warm illustrated paper, independent of core. */
+#characterPanel .character-preview{width:min(100%,210px);max-width:210px;padding:12px 30px;background:radial-gradient(ellipse at 50% 75%,#c2d6a8 0%,#e2ebcd 54%,#faf3dc 100%);border:1px solid #d3c8a7;border-radius:24px;box-shadow:inset 0 0 0 5px #fff8e68a,0 5px 14px #6d775218}
+#characterPanel .character-options{padding:10px 0;gap:8px}
+#characterPanel .character-options label{font-size:12px;color:#526b56}
+#characterPanel .character-profile{background:#f1ecd9;border:1px solid #dcd1b7;color:#4d6454;border-radius:14px}
+#characterPanel .character-shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#characterPanel .character-shop button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:8px;min-width:0;min-height:96px;background:#fffaf0;border:1px solid #ded2b7;white-space:normal;text-align:center;line-height:1.35}
+#characterPanel .character-shop button[hidden]{display:none!important}
+#characterPanel .character-shop button[data-owned=true]{background:#edf2df;border-color:#b6c49d}
+#characterPanel .character-shop button[aria-pressed=true]{background:#e1eccf;border:2px solid #6b946e;color:#345638;opacity:1}
+#characterPanel .character-shop button:disabled:not([aria-pressed=true]){opacity:.65}
+.wardrobe-art{display:grid;place-items:center;width:66px;height:58px;background:#f3eedb;border-radius:12px;overflow:hidden}
+.wardrobe-art svg{width:100%;height:100%;display:block}
+.wardrobe-label{font-size:12px;overflow-wrap:anywhere}
+#npcList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#npcList button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100px;min-width:0;padding:7px 4px;gap:5px;white-space:normal;font-size:12px;line-height:1.3;text-align:center}
+#npcList button[aria-pressed=true]{border:2px solid #78986d;background:#e5edcf}
+.npc-portrait{width:56px;height:60px;display:block;background:#e9e8cc;border-radius:14px;overflow:hidden}
+.npc-portrait svg{display:block;width:100%;height:100%}
+#npcDialogue{background:#f9f0d9;border:1px solid #ded0ab;border-radius:12px;padding:10px;line-height:1.5;color:#4c6454}
+.home-avatar .avatar-art{background:#e6edcf;border-radius:13px}
+@media(max-width:350px){#npcList button{font-size:11px}.npc-portrait{width:48px;height:52px}#characterPanel .character-options label{flex-basis:110px}}
+
+/* 1.5.20 — Industrial Art: presentation only, existing actions and IDs retained. */
+#machineList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.industrial-card{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px;border:1px solid #d7d1b9;border-radius:15px;background:#fffaf0;box-shadow:0 3px 0 #ded4bb55;align-content:start}
+#machineList .industrial-card{grid-template-columns:minmax(0,1fr);border:1px solid #d7d1b9;padding:9px}
+#machineList .industrial-card>*{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere}
+#machineList .industrial-card strong{font-size:14px;line-height:1.3;color:#39594b}
+#machineList .industrial-card small{font-size:11px;line-height:1.5;color:#5c705e}
+.industrial-illustration{overflow:hidden;border-radius:10px;background:#e6edd7;aspect-ratio:250/122;line-height:0}
+.industrial-illustration svg{display:block;width:100%;height:100%}
+.industrial-caption{font-size:11px;line-height:1.45;font-weight:750;color:#54735d;overflow-wrap:anywhere}
+.industrial-card[data-owned="false"] .industrial-illustration{opacity:.76}
+.industrial-card[data-owned="false"] .industrial-caption{color:#7e715c}
+.industrial-card[data-owned="true"]{border-color:#b0c29e}
+.industrial-meter{width:100%;height:9px;accent-color:#759b75;margin:0}
+.industrial-meter[hidden]{display:none!important}
+.industrial-card button,#recipeList button,#productList button,#orderList button{width:100%;min-height:48px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#machineList .industrial-card button{align-self:end;font-size:12px;padding:7px}
+#productionPanel h3,#infraPanel h3{color:#466b58;border-bottom:1px solid #ded5ba;padding-bottom:6px;margin-top:18px;font-size:15px}
+#productionStats,#infraSummary,#infraWater,#techTier,#techPreview{background:#eaf0df;border:1px solid #d1dec0;border-radius:12px;padding:10px;line-height:1.5;color:#415f4d;overflow-wrap:anywhere}
+#recipeList .production-row,#productList .production-row,#orderList .production-row{background:#fffdf5;border:1px solid #e0d7bd;border-radius:12px;padding:9px;margin:6px 0;align-items:center}
+#recipeList .production-row button,#productList .production-row button,#orderList .production-row button{font-size:12px}
+#infraPanel .industrial-card,#techPanel .industrial-card{width:100%;box-sizing:border-box}
+#infraPanel .industrial-illustration,#techPanel .industrial-illustration{max-width:340px;width:100%;justify-self:center}
+.facilities .batch{align-items:stretch}.facilities .industrial-card{flex:1 1 135px;max-width:100%;box-sizing:border-box}
+#productionPanel input[type=checkbox]{min-height:unset;width:20px;height:20px;vertical-align:middle;accent-color:#789d71}
+@media(max-width:350px){#machineList{gap:6px}#machineList .industrial-card{padding:6px}#machineList .industrial-card strong{font-size:12px}#machineList .industrial-card button{font-size:11px}}
+
+/* 1.6.20 botanical polish */
+.seed-packet{background:linear-gradient(155deg,#fff9e3,#e5d4a8);border-radius:6px;box-shadow:inset 0 3px #89ab78,inset 0 -3px #89ab78;position:relative}.seed-packet img{width:38px;height:38px;object-fit:contain}.crop-art{object-fit:contain;image-rendering:auto}.botanical-card .crop-art{width:58px;height:58px;background:#e7eedb;border-radius:10px}.inventory-stack .crop-art{width:30px;height:30px}.shop-row .crop-art{width:42px;height:42px;flex-shrink:0}
+
+/* Seasonal art 1.7 — static, no extra animation or blur. */
+#worldClock[data-light=dawn]{background:#f5e5d5;color:#654b42}#worldClock[data-light=day]{background:#edf2dc;color:#365846}#worldClock[data-light=dusk]{background:#f3dec7;color:#694c40}#worldClock[data-light=night]{background:#dbe5eb;color:#314f65}
+#livingRegion[data-light]{filter:none}#livingRegion[data-light]::after,#livingRegion[data-precip]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}#livingRegion[data-light=dawn]::after{background:linear-gradient(130deg,#f5be9d26,#819cae1f)}#livingRegion[data-light=day]::after{background:linear-gradient(130deg,#fff6c70b,#b4c9a105)}#livingRegion[data-light=dusk]::after{background:linear-gradient(130deg,#eeb17b33,#786e9e24)}#livingRegion[data-light=night]::after{background:linear-gradient(130deg,#223e664d,#4c6e9129)}
+#livingRegion[data-precip=cloud]::before{background:linear-gradient(#94b0c34a,transparent 80%)}#livingRegion[data-precip=rain]::before{background:repeating-linear-gradient(112deg,transparent 0 32px,#e5f4ff99 33px,transparent 34px 62px);opacity:.42}#livingRegion[data-precip=snow]::before{background-image:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 2px),radial-gradient(circle at 68% 75%,#fff 0 1.5px,transparent 2.5px);background-size:47px 39px,63px 57px;opacity:.8}#livingRegion[data-precip=clear]::before{background:none}

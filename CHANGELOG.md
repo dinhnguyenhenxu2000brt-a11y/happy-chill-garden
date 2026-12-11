@@ -1,0 +1,36 @@
+# Happy Chill Garden 1.6.20 — Botanical Art Evolution
+20 mốc công việc trong một bản phát hành, không phải 20 bản nguồn độc lập.
+
+| Mốc | Nội dung |
+|---|---|
+| 1.6.1 | Phân nhóm hình thái cây hiện hữu |
+| 1.6.2 | Bảng màu theo giống |
+| 1.6.3 | Lá và gân lá |
+| 1.6.4 | Rau củ, củ hành và thân |
+| 1.6.5 | Ngũ cốc, bắp và lúa |
+| 1.6.6 | Cây lấy lá và súp lơ |
+| 1.6.7 | Cây leo và quả |
+| 1.6.8 | Quả mọng và hạt |
+| 1.6.9 | Dưa, bí, dứa |
+| 1.6.10 | Cây lâu năm và cây ăn quả |
+| 1.6.11 | Hoa và cánh hoa |
+| 1.6.12 | Sen, lan, hồng và mẫu đơn |
+| 1.6.13 | Bonsai, dương xỉ và cây cảnh |
+| 1.6.14 | Xương rồng và sen đá |
+| 1.6.15 | Màu sắc giống Rare, Ultra Rare, Heritage |
+| 1.6.16 | Bốn giai đoạn, bóng mềm và gradient |
+| 1.6.17 | Sprite 2x và kích thước logic cố định |
+| 1.6.18 | Thumbnail, gói hạt, kho và cửa hàng |
+| 1.6.19 | LRU 96 sprite, không vòng lặp mới |
+| 1.6.20 | Kiểm thử 512 trạng thái, hồi quy, đóng gói |
+
+Hạn chế: đây là đồ họa Canvas sinh theo nhóm hình thái, không phải 512 tranh riêng vẽ tay. Chưa kiểm thử Safari/iPhone thật, chưa đo FPS/RAM/pin và chưa triển khai HTTPS.
+
+# 1.7.20 — Seasonal Art Evolution
+20 mốc tích hợp thành một bản phát hành, chỉ hoàn thiện giao diện và đồ họa.
+- 1.7.1–1.7.5: bảng màu xuân/hạ/thu/đông; nền cỏ, cây, mặt nước, đường đi, hoa theo mùa và mái phủ tuyết.
+- 1.7.6–1.7.10: bốn pha ánh sáng theo giờ Game, gradient bình minh/ban ngày/hoàng hôn/ban đêm; màu thanh lịch thế giới đồng bộ.
+- 1.7.11–1.7.15: màn sương nhẹ cho trời nhiều mây, mưa tĩnh, tuyết minh họa khi mưa mùa đông; giữ nguyên cơ chế tưới; thông báo thời tiết rõ ràng.
+- 1.7.16–1.7.20: đồng bộ hiệu ứng địa phương, chỉ dựng lại SVG khi đổi mùa hoặc địa phương; vẽ chỉ báo thu hoạch sau lớp thời tiết; kiểm thử, đóng gói HTML độc lập.
+- Không đổi chu kỳ mùa, giá, số giống cây, công thức, dữ liệu lưu hoặc camera; không thêm thư viện/timer.
+- Kiểm thử: 30 bộ logic; Chromium 48 tổ hợp mùa/giờ/thời tiết, cache SVG, không thay đổi state khi dựng hình, thu hoạch và lưu bằng bộ nhớ giả lập, 320/390/430px. Chưa test thiết bị thật/hosting, chưa đo FPS, RAM, pin.

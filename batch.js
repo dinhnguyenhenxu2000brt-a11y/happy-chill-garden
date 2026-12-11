@@ -1,0 +1,3 @@
+// Batch operations only affect the currently selected field; one save per batch.
+function batchAct(action,now=Date.now()){if(saveBlocked)return 0;let count=0;for(let i=field*25;i<field*25+25;i++){const t=state.tiles[i];if(!t)continue;const q=progress(t,now);if(action==='water'&&!t.watered&&q<1||action==='harvest'&&q>=1){act(state,i,action,kind,now);count++;}}if(count)update();$('message').textContent=count?(action==='water'?'Đã tưới ':'Đã thu hoạch ')+count+' ô.':'Không có ô phù hợp.';return count;}
+function initBatch(){$('batchWater').onclick=()=>batchAct('water');$('batchHarvest').onclick=()=>batchAct('harvest');}

@@ -1,0 +1,34 @@
+# Credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+
+# Player save exports and local test output
+happy-chill-garden-save*.json
+farm-v*.json
+*-save*.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+playwright-report/
+test-results/
+happy-chill-garden-v*-spring.png
+happy-chill-garden-v*-summer.png
+happy-chill-garden-v*-autumn.png
+happy-chill-garden-v*-winter.png
+happy-chill-garden-v*-region.png
+happy-chill-garden-v*-seasons.png
+/Làng Nông Trại Hạnh Phúc Bên Suối.png
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

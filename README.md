@@ -1,0 +1,7 @@
+# Happy Chill Garden 1.7.20
+Botanical Art Evolution – nâng cấp đồ họa, không đổi gameplay.
+Mở index.html từ thư mục nguồn trên web server, hoặc dùng HTML độc lập của bản phát hành. Chạy `node test-botanical16020-art.cjs` để kiểm tra dữ liệu đồ họa. `test-browser16020-art.py` kiểm tra trình duyệt Chromium (cần Playwright và HTML độc lập ở thư mục cha).
+`botanical-art.js` là module trình bày; model.js, app.js, camera.js và HomeCore giữ nguyên. Renderer giữ nguyên tọa độ hit-test và kích thước hiển thị cây.
+
+## 1.7.20 — Seasonal Art Evolution
+`season-art.js` quản lý màu sắc, chi tiết thiên nhiên theo mùa, ánh sáng và lớp thời tiết; `render.js` vẫn dùng camera/hit-test hiện có. Cảnh địa phương chỉ được tái dựng khi đổi vùng hoặc mùa. Mưa mùa đông hiển thị tuyết để minh họa, không thay đổi logic. Bản này không thêm tính năng/giống. Các ảnh kiểm thử là ảnh Canvas chụp với thời gian Game mô phỏng và cây được đặt cùng giai đoạn trưởng thành để so sánh. Chạy `node test-season17020-art.cjs` và `python test-browser17020-art.py` (cần Chromium/Playwright/Pillow cho kiểm thử, không phải dependency của Game).
