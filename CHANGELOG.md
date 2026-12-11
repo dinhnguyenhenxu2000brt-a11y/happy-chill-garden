@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.9.20 — Unified Responsive Experience
+
+- 1.9.1–1.9.5: rà soát bố cục, tạo workspace chung, tối ưu desktop, điện thoại đứng và điện thoại ngang.
+- 1.9.6–1.9.11: điều hướng năm khu vực, header gọn, ngăn hạt giống cuộn riêng, tìm kiếm tiếng Việt, kết hợp bộ lọc và sắp xếp theo trạng thái.
+- 1.9.12–1.9.15: kho có ba trạng thái, bán từng loại, xác nhận bán hàng loạt, menu ba gạch và sáu nhóm tiện ích.
+- 1.9.16–1.9.20: công cụ sát bản đồ, thông tin ô đất, con lăn và bàn phím, kiểm tra hiệu năng, đóng gói HTML độc lập và triển khai.
+
 # Happy Chill Garden 1.8.20 — Big Art Update
 
 - Atlas gốc cho cảnh làng ven suối, hàng rào, cầu, nhà, cây, hoa và vật liệu ruộng. Các ô trồng và dấu hiệu thu hoạch tiếp tục phản ánh trạng thái Game.

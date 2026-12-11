@@ -32,3 +32,5 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - 1.6.20: chỉ nâng cấp đồ họa 128 giống hiện hữu, 4 trạng thái sinh trưởng; giữ nguyên Model, Camera, dữ liệu, cấp độ, giá và cơ chế. Sprite 192×192, vẽ ở kích thước logic 96×96; LRU tối đa 96 sprite; thumbnail dùng chung. Không thêm giống, vòng lặp hay dependency.
 
 - 1.7.20: chỉ polish mùa, ánh sáng và thời tiết; tuyết mùa đông là minh họa của mưa, giữ nguyên lịch và hiệu quả tưới; không thêm timer, không đổi camera, save hoặc dữ liệu gameplay.
+
+- Từ 1.9.20: dùng một bộ panel cho cả điện thoại đứng/ngang, tablet và desktop. Bản đồ là trung tâm, thanh khu vực và công cụ chính luôn dễ tới. Danh sách dài cuộn riêng, tải từng phần và dùng metadata hiển thị tách khỏi quy tắc giống. Giữ vùng chạm ít nhất 44 CSS px, vùng an toàn màn hình, điều hướng bàn phím và tùy chọn giảm chuyển động. Cuộn con lăn chỉ zoom khi trỏ bản đồ. Đổi kích thước hoặc khu vực giữ camera, ô chọn và tiến độ trong phiên. Chạy ma trận chín kích thước và giữ HTML độc lập đầy đủ CSS/JS.

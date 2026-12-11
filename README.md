@@ -1,4 +1,8 @@
-# Happy Chill Garden 1.8.20
+# Happy Chill Garden 1.9.20
+
+Bố cục 1.9.20 đặt nông trại ở giữa, với năm khu vực trong thanh điều hướng. Danh sách hạt giống và kho có tìm kiếm tiếng Việt, lọc và cuộn riêng. Nút Tiện ích hoặc menu ba gạch trong kho mở các panel phụ. Dùng con lăn trên bản đồ để zoom, phím mũi tên để chọn ô và Enter để thao tác.
+
+Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v19020.html` để chơi độc lập. Kiểm tra bố cục, camera, canh tác và bản lưu bằng `python test-browser19020.py` với Playwright và Chromium. Thêm `--url` để kiểm thử website đã triển khai.
 
 `index.html` dùng atlas WebP chứa sprite, vật liệu nền và tile isometric. Bản `happy-chill-garden-v18020.html` nhúng CSS, JavaScript và atlas để chơi độc lập. Bản cập nhật chỉ thay đổi trình bày.
 Botanical Art Evolution – nâng cấp đồ họa, không đổi gameplay.

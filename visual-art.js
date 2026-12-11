@@ -10,4 +10,8 @@ function decorateTools(){for(const b of document.querySelectorAll('#tools [data-
 // Render inventory only when quantities change; omit empty stacks.
 let inventorySignature=null;
 function inventoryEntries(s){return Object.keys(CROPS).filter(k=>s.inventory[k]>0).map(k=>[k,s.inventory[k]]);}
-function syncInventoryArt(s){const entries=inventoryEntries(s),signature=JSON.stringify(entries);if(signature===inventorySignature)return;const host=$('inventory'),fragment=document.createDocumentFragment();for(const [k,n] of entries){const item=document.createElement('span');item.className='inventory-stack';item.append(artIcon(k));const label=document.createElement('span');label.textContent=CROPS[k].name+' × '+n;item.append(label);fragment.append(item);}if(!entries.length)fragment.append(document.createTextNode('Kho nông sản đang trống.'));host.replaceChildren(fragment);inventorySignature=signature;}
+function syncInventoryArt(s){
+ const entries=inventoryEntries(s),total=entries.reduce((sum,[,qty])=>sum+qty,0);
+ const summary=total?entries.length+' loại · '+total+' nông sản':'Kho nông sản đang trống.';
+ if(inventorySignature!==summary){$('inventory').textContent=summary;inventorySignature=summary;}
+}
