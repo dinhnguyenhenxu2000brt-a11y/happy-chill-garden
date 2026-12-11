@@ -1,3 +1,11 @@
+# Happy Chill Garden 1.11.20 — Core Gameplay Experience
+
+- 1.11.1–1.11.5: sửa chặn thao tác sau khi đổi công cụ, nâng dấu hiệu tưới, bón, sinh trưởng, thu hoạch và tái sinh ở các mức zoom.
+- 1.11.6–1.11.9: thêm xem ô, thao tác nhanh và chọn vùng theo hàng, cột hoặc số lượng.
+- 1.11.10–1.11.13: dùng chung lệnh gieo, tưới, bón, thu hoạch và bồi dưỡng đất, kiểm tra tồn kho và giữ công suất máy.
+- 1.11.14–1.11.17: thêm phím tắt, phản hồi ngắn, tổng quan ruộng và nút chuyển thẳng đến ruộng có cây chín.
+- 1.11.18–1.11.20: kiểm thử bố cục, lưu và khôi phục, đóng gói HTML độc lập và triển khai.
+
 # Happy Chill Garden 1.10.20 — Progressive Gameplay & Smart Farming
 
 - 1.10.1–1.10.4: tái hiện xung đột giữa chế độ kéo và chọn hạt, sửa chuyển chế độ và kiểm thử nhấp ở nhiều mức zoom.

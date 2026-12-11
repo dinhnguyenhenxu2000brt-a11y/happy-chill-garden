@@ -1,0 +1,126 @@
+/* Short, bounded presentation feedback. Economic actions finish before these effects. */
+const FarmFeedback=(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const planted=new WeakMap(),live=new Map(),pulses=new Map();
+ let previousState,previousLevel;
+ function message(text,status=''){
+  const node=$('message');node.dataset.status=status;node.textContent=text;
+ }
+ function cancel(){
+  for(const animation of [...live.values(),...pulses.values()])animation.cancel();
+  for(const node of live.keys())node.remove();
+  live.clear();pulses.clear();
+ }
+ function pulse(node){
+  if(reduced.matches||document.hidden||!node?.animate)return;
+  pulses.get(node)?.cancel();
+  const animation=node.animate([{boxShadow:'inset 0 0 0 2px #eac161'},{boxShadow:'inset 0 0 0 0 transparent'}],420);
+  pulses.set(node,animation);
+  const done=()=>{if(pulses.get(node)===animation)pulses.delete(node);};
+  animation.finished.then(done,done);
+ }
+ function sale(){pulse($('coins'));$('message').dataset.status='ok';}
+ function progress(s){
+  const level=1+Math.floor(s.xp/100);
+  if(previousState===s&&level>previousLevel)pulse($('level'));
+  previousState=s;previousLevel=level;
+ }
+ function play(action,ids,crop){
+  if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
+  if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
+  const canvas=$('farm').getBoundingClientRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
+  const visible=ids.filter(i=>Math.floor(i/25)===field);
+  for(const i of visible.slice(0,action==='harvest'?1:3)){
+   const hit=renderer.hits.find(h=>h.index===i%25);
+   const x=canvas.left+((hit.a-90)*renderer.zoom+renderer.ox)*canvas.width/760;
+   const y=canvas.top+((hit.b-85)*renderer.zoom+renderer.oy)*canvas.height/460;
+   if(x<canvas.left||x>canvas.right||y<canvas.top||y>canvas.bottom)continue;
+   while(live.size>=3){const [old,animation]=live.entries().next().value;animation.cancel();old.remove();live.delete(old);}
+   const node=document.createElement('span');node.className='farm-fx';node.dataset.action=action;
+   node.style.left=x+'px';node.style.top=y+'px';node.setAttribute('aria-hidden','true');
+   if(action==='harvest'&&crop)node.append(artIcon(crop));
+   else for(let j=0;j<3;j++)node.append(document.createElement('i'));
+   document.body.append(node);
+   const frames=action==='harvest'?
+    [{transform:'translate(-50%,-60%) scale(.75)',opacity:1},{transform:'translate(-50%,-100%) scale(1.1)',opacity:1,offset:.25},
+     {transform:'translate('+(dock.x+dock.width/2-x)+'px,'+(dock.y+dock.height/2-y)+'px) scale(.25)',opacity:.1}]:
+    [{transform:'translate(-50%,-135%) scale(.8)',opacity:0},{transform:'translate(-50%,-35%) scale(1.1)',opacity:1,offset:.48},
+     {transform:'translate(-50%,-25%) scale(1.45)',opacity:0}];
+   const animation=node.animate(frames,{duration:action==='harvest'?520:360,easing:'ease-out'});
+   live.set(node,animation);
+   const done=()=>{node.remove();live.delete(node);};
+   animation.finished.then(done,done);
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+ reduced.addEventListener('change',()=>{if(reduced.matches)cancel();});
+ window.addEventListener('resize',cancel);
+ return {message,sale,progress,play,cancel,isNew:t=>performance.now()-(planted.get(t)??-Infinity)<1800};
+})();
+
+const PlotDetails=(()=>{
+ const labels={plant:'Gieo',water:'Tưới',fertilize:'Bón phân',harvest:'Thu hoạch'};
+ const rarities={common:'Thường',rare:'Hiếm',ultra:'Cực hiếm',heritage:'Di sản'};
+ let opened=false,artKey='',subject='',plotState;
+ function text(id,value){if($(id).textContent!==value)$(id).textContent=value;}
+ function stage(tile,q){
+  if(!tile)return 'Đất trống';
+  if(q>=1)return 'Đã chín';
+  if(tile.remaining!==undefined&&tile.remaining<(CROPS[tile.kind].regrow||1))return 'Đang tái sinh trưởng';
+  if(FarmFeedback.isNew(tile)||q<.045)return 'Vừa gieo';
+  if(q<.25)return 'Đang nảy mầm';
+  if(q<.8)return 'Đang sinh trưởng';
+  return 'Gần trưởng thành';
+ }
+ function sync(now=Date.now()){
+  if(plotState!==state){plotState=state;opened=false;}
+  const local=renderer.selected,valid=!$('farmArea').hidden&&Number.isInteger(local);
+  $('plotInfo').hidden=!valid||tool==='batch'||opened;
+  $('plotCard').hidden=!valid||!opened||tool==='batch';
+  $('plotInspect').setAttribute('aria-pressed',String(tool==='inspect'));
+  if(!valid)return;
+  const index=field*25+local,tile=state.tiles[index],soil=soilAt(state,index);
+  const progressValue=progress(tile,now),condition=stage(tile,progressValue),crop=CROPS[tile?.kind||kind];
+  const prefix='Ô '+(local+1)+' · ';
+  text('plotSummary',prefix+(tile?crop.name+' · '+condition:condition)+' · '+soil.name);
+  if($('plotCard').hidden)return;
+  const fit=plantingAllowed(state,tile?.kind||kind,index)?soilFit(state,tile?.kind||kind,index)?'Đất ưu tiên':'Trồng được':'Sai sinh cảnh hoặc đất';
+  const cropKey=tile?.kind||kind;
+  if(artKey!==cropKey){$('plotArt').replaceChildren(artIcon(cropKey));artKey=cropKey;}
+  if(subject!==index+':'+cropKey){$('plotSpecies').open=false;subject=index+':'+cropKey;}
+  text('plotName',prefix+crop.name);
+  text('plotSoil',soil.name+' · '+fit+' · '+rarities[rarity(cropKey)]);
+  const remaining=tile?(tile.remaining??crop.regrow??1):0;
+  const seconds=Math.ceil((1-progressValue)*crop.seconds);
+  text('plotGrowth',condition+(tile?' · '+Math.floor(progressValue*100)+'%'+(seconds?' · '+seconds+' giây':''):''));
+  text('plotCare','Ẩm '+soilMoisture(state,index,now)+'%'+(tile?' · '+(tile.watered?'Đã tưới':'Chưa tưới')+' · '+(tile.fertilized?'Đã bón':'Chưa bón'):''));
+  text('plotYield',tile?'Dự kiến '+harvestUnits(state,index)+' nông sản/lượt'+(crop.regrow?' · '+remaining+' lượt thu còn lại':''):'');
+  const influences=[];
+  if(hasFacility(state,field,'greenhouse'))influences.push('Nhà kính');
+  if(hasFacility(state,field,'irrigation'))influences.push('Tưới tự động');
+  if(seasonBonus(cropKey,now))influences.push('Mùa hiện tại hợp giống');
+  if(techTier(state))influences.push('Máy: '+TECH_TIERS[techTier(state)-1].limit+' ô/lượt');
+  text('plotEffects',influences.join(' · '));
+  text('plotLore',crop.biography||('Giá hạt '+money(crop.cost)+' · Chu kỳ gốc '+crop.seconds+' giây'));
+  for(const button of $('plotActions').children){
+   const action=button.dataset.plotAction;
+   const canPay=action==='plant'?(stock(state,kind)>0||!localCrop(kind)&&state.coins>=crop.cost):
+    action==='fertilize'?stock(state,'fertilizer')>0:action==='harvest'?
+     Number.isSafeInteger(state.inventory[cropKey]+harvestUnits(state,index))&&Number.isSafeInteger(state.xp+10):true;
+   button.hidden=saveBlocked||!canPay||!!farmActionIssue(state,action,kind,index,now);
+  }
+ }
+ function open(){opened=true;sync();}
+ function close(){opened=false;sync();}
+ function init(){
+  $('plotToggle').onclick=open;
+  $('plotClose').onclick=()=>{close();$('farm').focus({preventScroll:true});};
+  $('plotInspect').onclick=()=>{setFarmTool(tool==='inspect'?'smart':'inspect');$('farm').focus({preventScroll:true});};
+  for(const [action,name] of Object.entries(labels)){
+   const button=document.createElement('button');button.type='button';button.textContent=name;button.dataset.plotAction=action;
+   button.onclick=()=>tap(renderer.selected,action);
+   $('plotActions').append(button);
+  }
+ }
+ return {sync,open,close,init,stage};
+})();

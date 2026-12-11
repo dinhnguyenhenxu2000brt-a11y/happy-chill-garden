@@ -18,6 +18,7 @@ const ExperienceUI = (() => {
  function switchArea(next,focus=false){
   if(!Object.hasOwn(areas,next)||!FeatureUnlock.available(next,state))return;
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
+  if(area!==next){FarmFeedback.cancel();PlotDetails.close();}
   area=next;
   for(const [key,id] of Object.entries(areas)){
    const node=$(id),active=key===next;
@@ -77,20 +78,7 @@ const ExperienceUI = (() => {
   syncLivingWorld();
  }
 
- function plot(now=Date.now()){
-  const node=$('plotInfo'),i=renderer.selected;
-  if(area!=='farm'||!Number.isInteger(i)){node.hidden=true;return;}
-  const index=field*25+i,tile=state.tiles[index],soil=soilAt(state,index);
-  let description='Đất trống',action='Gieo';
-  if(tile){
-   const crop=CROPS[tile.kind],stage=progress(tile,now);
-   description=crop.name+(stage>=1?' · Chín': ' · '+Math.ceil((1-stage)*crop.seconds)+' giây');
-   action=stage>=1?'Thu hoạch':tile.watered?(tile.fertilized?'Đang lớn':'Có thể bón phân'):'Tưới hoặc bón phân';
-  }else if(!plantingAllowed(state,kind,index)){action='Đổi sang giống phù hợp';}
-  const label='Ô '+(i+1)+' · '+description+' · '+soil.name+' · Ẩm '+soilMoisture(state,index,now)+'% · '+action;
-  if(node.textContent!==label)node.textContent=label;
-  node.hidden=false;
- }
+ function plot(now=Date.now()){PlotDetails.sync(now);}
 
  function brief(){
   const crop=CROPS[kind],qty=stock(state,kind);
@@ -157,13 +145,23 @@ const ExperienceUI = (() => {
    opener=null;
    if(drawer.open)drawer.close();
    if(key==='@seeds'){switchArea('farm');setSeeds(true,true);}
-   else if(key==='@batch'){switchArea('farm');BatchPlant.open();$('farm').focus({preventScroll:true});}
+   else if(key==='@batch'){switchArea('farm');BatchFarm.open('plant');$('farm').focus({preventScroll:true});}
    else switchArea(key.slice(1),true);
   });
   $('seedToggle').onclick=()=>setSeeds($('seedRail').hidden,true);
   $('seedClose').onclick=$('seedShade').onclick=()=>setSeeds(false,true);
   document.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&!drawer.open&&!$('seedRail').hidden){event.preventDefault();setSeeds(false,true);}
+   if(drawer.open||area!=='farm')return;
+   if(event.key==='Escape'){
+    if(!$('plotCard').hidden){event.preventDefault();PlotDetails.close();return;}
+    if(!$('seedRail').hidden){event.preventDefault();setSeeds(false,true);return;}
+    if(tool==='batch'){event.preventDefault();BatchFarm.clear();}
+    return;
+   }
+   if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||
+    event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable=false])'))return;
+   const next={1:'plant',2:'water',3:'fertilize',4:'harvest',5:'batch',i:'inspect'}[event.key];
+   if(next&&(next!=='batch'||FeatureUnlock.available('batchPlant',state))){event.preventDefault();setFarmTool(next);}
   });
   for(const media of [portrait,autoSeeds])media.addEventListener('change',syncSeeds);
   $('toolsToggle').onclick=()=>{

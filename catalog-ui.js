@@ -84,7 +84,7 @@ const CropCatalog = (() => {
     kind=key;
     if(tool!=='batch'&&tool!=='smart')tool='plant';
     FarmCamera.farmMode();
-    controls();
+    PlotDetails.close();controls();
     ExperienceUI.seedChosen();
    };
   }else{
@@ -96,6 +96,7 @@ const CropCatalog = (() => {
     if(!saveBlocked&&sellCrop(state,key,q)){
      update();
      $('message').textContent=$('warehouseNotice').textContent='Đã bán '+crop.name+' · +'+money(q*crop.price);
+     FarmFeedback.sale();
     }
    };
   }

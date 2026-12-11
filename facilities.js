@@ -6,7 +6,21 @@ function buyFacility(s,f,k){const r=FACILITIES[k];if(!Object.prototype.hasOwnPro
 function prepareCycle(s,i,now){const t=s.tiles[i];if(!t)return;const f=Math.floor(i/25),ms=CROPS[t.kind].seconds*1000;if(hasFacility(s,f,'greenhouse'))t.start-=ms*(infraFieldOwned(s,f,'greenhouse')?.30:greenhouse3(s,f)?.25:gardenOwned(s,'buildUp',f,'greenhouse')?.20:.15);if(hasFacility(s,f,'irrigation')&&!t.watered){t.watered=true;t.start-=ms*(infraFieldOwned(s,f,'irrigation')?.35:gardenOwned(s,'buildUp',f,'irrigation')?.30:.25);}applySeasonCycle(s,i,now);soilCycle(s,i,now);t.start=Math.max(0,t.start);}
 function syncFacilities(){for(const [k,r] of Object.entries(FACILITIES)){const b=$('facility-'+k),owned=hasFacility(state,field,k);b.textContent=owned?'✓ '+r.name:r.name+' · '+money(r.cost)+' · Cấp '+r.level;b.disabled=owned||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;}if(typeof syncIndustrialFacilities==='function')syncIndustrialFacilities();}
 function initFacilities(){document.querySelector('.facilities').addEventListener('toggle',()=>syncFacilities());for(const [k,r] of Object.entries(FACILITIES))$('facility-'+k).onclick=()=>{if(!saveBlocked&&confirm('Mua '+r.name+' cho ruộng '+(field+1)+' với '+money(r.cost)+'?')&&buyFacility(state,field,k)){update();$('message').textContent='Đã lắp '+r.name+'; áp dụng từ chu kỳ trồng tiếp theo.';}};}
-function syncFieldSummary(){const now=Date.now(),tiles=state.tiles.slice(field*25,field*25+25);let empty=0,ripe=0,dry=0;for(const t of tiles){if(!t)empty++;else if(progress(t,now)>=1)ripe++;else if(!t.watered)dry++;}const label=`${empty} trống · ${25-empty-ripe} đang lớn · ${ripe} chín`;if($('fieldSummary').textContent!==label)$('fieldSummary').textContent=label;const ready=state.tiles.reduce((n,t)=>n+(t&&progress(t,now)>=1?1:0),0);const allLabel=`Toàn nông trại: ${ready} ô chín`;if($('allFieldsReady').textContent!==allLabel)$('allFieldsReady').textContent=allLabel;$('batchWater').disabled=!dry;$('batchHarvest').disabled=!ripe;}
+function syncFieldSummary(now=Date.now()){
+ const farms=fieldMetrics(state,now),m=farms[field];
+ const set=(id,label)=>{const node=$(id);if(node.textContent!==label)node.textContent=label;};
+ set('fieldSummary','25 ô mở · '+(25-m.empty)+' trồng · '+m.empty+' trống · '+m.dry+' cần tưới · '+m.ready+' chín');
+ set('allFieldsReady','Toàn nông trại: '+farms.reduce((n,f)=>n+f.ready,0)+' ô chín');
+ $('batchWater').disabled=!m.dry;$('batchHarvest').disabled=!m.ready;
+ const next=farms.findIndex((f,i)=>i!==field&&f.ready>0),button=$('readyField');
+ button.hidden=next<0;
+ if(next>=0){
+  button.dataset.field=String(next);
+  const label='Ruộng '+(next+1)+' có '+farms[next].ready+' ô chín';
+  button.title=label;button.setAttribute('aria-label',label);
+  if(button.textContent!=='✓ '+farms[next].ready)button.textContent='✓ '+farms[next].ready;
+ }
+}
 
 // Infrastructure: optional reserve inventory; never limits or replaces existing stock.
 const INFRA_TIERS={seed:[{level:10,cost:900000,cap:50},{level:20,cost:2500000,cap:150},{level:35,cost:6500000,cap:400}],crop:[{level:10,cost:1200000,cap:100},{level:20,cost:3500000,cap:300},{level:35,cost:8500000,cap:800}],tank:[{level:12,cost:1500000,cap:10},{level:24,cost:4000000,cap:25},{level:36,cost:10000000,cap:50}]};

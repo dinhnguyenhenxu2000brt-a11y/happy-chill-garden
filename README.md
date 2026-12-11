@@ -1,4 +1,8 @@
-# Happy Chill Garden 1.10.20
+# Happy Chill Garden 1.11.20
+
+Nút ⓘ bật chế độ xem ô. Bảng thông tin có thao tác theo trạng thái cây. Công cụ Hàng loạt dùng một vùng chọn cho gieo, tưới, bón, hái và bồi dưỡng đất. Chọn hàng hoặc cột theo ô đang chọn, kiểm tra tài nguyên rồi xác nhận. Phím 1–5 đổi công cụ, I bật xem ô và Escape đóng bảng hoặc bỏ vùng chọn.
+
+Mở `index.html` hoặc `happy-chill-garden-v11120.html`. Chạy `node test-farm11120.cjs` và `python test-browser11120.py` để kiểm tra canh tác, các thao tác hàng loạt và bố cục. Bản kiểm thử trình duyệt dùng Playwright và Chromium.
 
 Chọn hạt hoặc công cụ để trở về chế độ canh tác sau khi kéo bản đồ. Gieo hàng loạt mở ở cấp 5, chọn từng ô hoặc chọn nhanh, xem tài nguyên rồi xác nhận. Thủ công xử lý 3 ô mỗi lượt, các cấp máy giữ giới hạn 5, 10, 25 và 100 ô. Mở Bản đồ ở cấp 2 rồi khám phá Làng để giao thương. Hai nút Home mở cùng một khu nhà.
 

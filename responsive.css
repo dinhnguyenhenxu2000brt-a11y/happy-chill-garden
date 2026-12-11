@@ -248,3 +248,50 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #farmArea #tools{grid-template-columns:repeat(2,minmax(44px,1fr));gap:3px}
  #farmArea #tools button{flex-direction:column;justify-content:center;text-align:center;font-size:10px}
 }
+
+/* 1.11: plot details and compact feedback retain the existing game workspace. */
+.world .field-nav #plotInspect{font-size:18px}
+#plotInspect[aria-pressed=true],#readyField{color:#26503a;background:#deedce;border-color:#799b71}
+#readyField{font-size:12px;line-height:1;min-width:44px}
+#plotInfo{right:auto;max-width:calc(100% - 8px);display:flex;align-items:center;gap:5px;padding:1px 2px 1px 7px}
+#plotSummary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#plotToggle,#plotClose{min-width:44px;min-height:44px;padding:2px;pointer-events:auto;font-size:17px;line-height:1}
+#plotCard{position:absolute;z-index:3;right:6px;top:55px;width:min(268px,calc(100% - 12px));max-height:min(280px,70%);overflow:auto;overscroll-behavior:contain;padding:7px;background:#fff9e9;border:1px solid #b5bf9a;border-radius:12px;box-shadow:0 5px 24px #2d493d4f;color:#284638}
+.plot-header{display:flex;align-items:center;gap:5px}
+.plot-header>div:nth-child(2){flex:1}
+#plotArt img{width:42px;height:42px;border-radius:7px;background:#e6efd7}
+#plotName,#plotSoil{display:block}
+#plotSoil,#plotCard p{font-size:12px;margin:2px 0;line-height:1.25}
+#plotCard p:empty,#plotActions:not(:has(button:not([hidden]))){display:none}
+#plotActions{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}
+#plotActions button,#plotSpecies summary{min-height:44px;padding:3px 6px}
+#plotSpecies{font-size:12px}
+#plotSpecies summary{cursor:pointer;align-content:center}
+#batchAction{min-width:44px;min-height:44px;max-width:116px;padding:3px 5px;font:inherit;font-size:12px}
+#message[data-status=ok]{background:#e8f0d8;color:#274c38}
+#message[data-status=blocked]{background:#f3ead6;color:#5b482c}
+#message[data-status=resource]{background:#f4e6d1;color:#62452f}
+#warehouseNotice{min-height:1.35em;height:1.35em;overflow:auto;margin:0}
+.farm-fx{position:fixed;z-index:12;pointer-events:none;display:flex;gap:2px;will-change:transform,opacity}
+.farm-fx img{width:30px;height:30px;object-fit:contain}
+.farm-fx i{display:block;width:5px;height:4px;border-radius:50%;background:#ba8e53;box-shadow:0 0 0 1px #fff0bd94}
+.farm-fx i:nth-child(2){translate:0 -6px;background:#755336}
+.farm-fx[data-action=water] i{height:8px;border-radius:65% 40% 58% 45%;background:#89d2ee}
+.farm-fx[data-action=fertilize] i,.farm-fx[data-action=compost] i{background:#e9cf94}
+@media(orientation:portrait) and (max-width:850px),(max-width:540px){
+ #farmArea:has(#plotCard:not([hidden])) #farmBrief{display:none}
+ #plotCard{grid-area:brief;position:static;width:100%;max-height:100%;min-height:0;align-self:start}
+ #plotInfo{font-size:10px}
+ #batchPlantControls #batchAction{margin-inline-end:2px}
+ #batchQuote{order:-1}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #farmArea:has(#plotCard:not([hidden])){grid-template-rows:minmax(0,1fr) auto clamp(105px,24dvh,155px)}
+ #farmArea:has(#plotCard:not([hidden]))>.world{grid-template-rows:auto auto minmax(0,1fr) auto}
+ #farmArea:has(#plotCard:not([hidden])) .farm-stage{container-type:size}
+ #farmArea:has(#plotCard:not([hidden])) .world #farm{width:min(100%,165.217cqh)}
+}
+@media(orientation:landscape) and (min-width:541px) and (max-height:510px){
+ #plotInfo{bottom:35px;max-width:calc(100% - 64px)}
+ #plotCard{right:4px;top:5px;width:181px;max-height:calc(100% - 10px)}
+}
