@@ -185,3 +185,66 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 @media(prefers-reduced-motion:reduce){
  .shell *,#featureDrawer{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* 1.10: the two navigation bars share one safe-area workspace. */
+.shell{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#areaNav,#farmActions{display:flex}
+#farmActions{grid-area:auto}
+#areaNav>button,#farmActions>button{flex:1;position:relative}
+#farmActions [aria-current=page]{background:var(--garden-deep);color:#fff9df}
+#farmActions button:hover[aria-current=page]{background:#2d513e}
+.nav-dot{position:absolute;top:5px;right:8px;width:7px;height:7px;border-radius:50%;background:#9e531a;box-shadow:0 0 0 2px #fff8e6}
+#farmArea{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"world" "tools"}
+#farmArea #tools{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+#seedToggle[aria-expanded=true]{background:#dce8c8;border-color:#608363}
+.seed-heading h2{margin-inline-end:auto}
+.seed-heading button{min-width:44px;min-height:44px;padding:0 6px}
+.warehouse-links{display:flex;flex-wrap:wrap;gap:4px}
+.warehouse-links button{min-height:44px}
+.industrial-card:has(>button[hidden]){display:none}
+#unlockHint:empty{display:none}
+#unlockToast{position:absolute;z-index:9;top:6px;right:6px;width:min(330px,calc(100% - 12px));padding:9px;border:1px solid #b4c298;border-radius:12px;background:#f8f3dc;box-shadow:0 4px 18px #294b2c42;color:#264636;pointer-events:none}
+#unlockToast small{display:block;margin-top:3px}
+.unlock-actions{display:flex;gap:5px;justify-content:flex-end;margin-top:5px;pointer-events:auto}
+.unlock-actions button{min-height:44px}
+#batchPlantControls{grid-area:batch;position:relative;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--garden-line);border-radius:11px;background:#f5f1db}
+#batchQuote{flex:1;min-width:0;line-height:1.2}
+#batchCosts,#batchIssue{display:block;font-size:12px;overflow-wrap:anywhere}
+#batchIssue{color:#554a32}
+#batchPlantControls button,#batchQuick summary{min-height:44px}
+#batchQuick summary{display:flex;align-items:center;padding:3px 5px;border-radius:7px;border:1px solid #b8c4a1;white-space:nowrap;cursor:pointer;font-size:12px}
+.batch-options{position:absolute;z-index:4;inset:auto 4px calc(100% + 3px);padding:5px;display:flex;flex-wrap:wrap;gap:4px;background:#fff9e9;border:1px solid #b9c4a0;border-radius:10px;box-shadow:0 4px 15px #2c482343}
+.batch-options button{flex:1;min-width:44px;padding:3px 6px}
+#batchExit{min-width:44px;padding:0 2px;font-size:18px}
+#batchSow{padding:3px 6px}
+#farmArea[data-batch=true]{grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"world" "tools" "batch"}
+#farmArea[data-batch=true] #farmBrief{display:none}
+@media(orientation:portrait) and (max-width:850px),(max-width:540px){
+ #farmArea{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"world" "tools" "brief"}
+ #farmArea .rail-extras{display:none}
+ #farmArea[data-batch=true]>.world{grid-template-rows:auto auto minmax(0,1fr) auto}
+ #farmArea[data-batch=true] .farm-stage{container-type:size}
+ #farmArea[data-batch=true] .world .farm-stage #farm{width:min(100%,165.217cqh)}
+ #batchPlantControls{flex-wrap:wrap}
+ #batchQuote{flex-basis:100%}
+ #batchQuick{margin-inline-end:auto}
+}
+@media(min-width:851px),(orientation:landscape) and (min-width:541px){
+ #farmArea{grid-template-rows:minmax(0,1fr);grid-template-areas:"tools world"}
+ #farmArea[data-seeds=true]{grid-template-areas:"tools world seeds"}
+ #farmArea #tools{grid-template-columns:minmax(0,1fr)}
+ #farmArea[data-batch=true]{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"tools world" "batch batch"}
+ #farmArea[data-batch=true][data-seeds=true]{grid-template-areas:"tools world seeds" "batch batch batch"}
+ #farmActions>button{max-width:175px}
+ #farmActions{justify-content:center}
+}
+@media(orientation:landscape) and (min-width:541px) and (max-height:510px){
+ .shell{grid-template-rows:54px minmax(0,1fr) auto}
+ #farmActions{grid-area:3/1/4/3}
+ #farmArea{grid-template-columns:112px minmax(0,1fr)}
+ #farmArea[data-seeds=true]{grid-template-columns:112px minmax(0,1fr) clamp(182px,22vw,300px)}
+ #farmArea[data-tools=false]{grid-template-columns:52px minmax(0,1fr)}
+ #farmArea[data-tools=false][data-seeds=true]{grid-template-columns:52px minmax(0,1fr) clamp(182px,22vw,300px)}
+ #farmArea #tools{grid-template-columns:repeat(2,minmax(44px,1fr));gap:3px}
+ #farmArea #tools button{flex-direction:column;justify-content:center;text-align:center;font-size:10px}
+}

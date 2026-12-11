@@ -82,7 +82,8 @@ const CropCatalog = (() => {
    node.dataset.seed=key;
    node.onclick=()=>{
     kind=key;
-    if(tool!=='plant'&&tool!=='smart')tool='smart';
+    if(tool!=='batch'&&tool!=='smart')tool='plant';
+    FarmCamera.farmMode();
     controls();
     ExperienceUI.seedChosen();
    };
@@ -154,7 +155,7 @@ const CropCatalog = (() => {
    if(card.node.dataset.stock!==ownership)card.node.dataset.stock=ownership;
    if(card.node.title!==title)card.node.title=title;
    if(isSeed){
-    const active=key===kind&&(tool==='smart'||tool==='plant');
+    const active=key===kind&&(tool==='smart'||tool==='plant'||tool==='batch');
     if(card.node.disabled===open)card.node.disabled=!open;
     card.node.classList.toggle('active',active);
     if(card.node.getAttribute('aria-pressed')!==String(active))card.node.setAttribute('aria-pressed',String(active));

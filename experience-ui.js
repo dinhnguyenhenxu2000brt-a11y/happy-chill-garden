@@ -7,7 +7,7 @@ const ExperienceUI = (() => {
   ['Kinh tế & sản xuất',[['warehouse','Kho và bán từng loại'],['shop','Cửa hàng'],['productionPanel','Chế biến & đơn hàng'],['@village','Làng & giao thương']]],
   ['Khám phá & sưu tầm',[['@map','Bản đồ, địa phương & di sản'],['collection','Bộ sưu tập'],['seasonPanel','Lịch mùa vụ & sự kiện']]],
   ['Cá nhân hóa',[['@character','Nhân vật & trang phục'],['@home','Nhà, sân vườn & nội thất'],['botanicalPanel','Vườn thực vật & chế tác Home']]],
-  ['Tiến độ & tiện ích',[['missions','Nhiệm vụ'],['gardenPanel','Trang trí, thành tựu & huy hiệu'],['settingsPanel','Hướng dẫn, lưu & cài đặt']]]
+  ['Tiến độ & tiện ích',[['missions','Nhiệm vụ'],['achievements','Thành tựu & huy hiệu'],['gardenPanel','Công trình & trang trí'],['settingsPanel','Hướng dẫn, lưu & cài đặt']]]
  ];
  const featureNames=new Map(groups.flatMap(([,entries])=>entries));
  const portrait=matchMedia('(orientation: portrait) and (max-width: 850px), (max-width: 540px)');
@@ -16,7 +16,7 @@ const ExperienceUI = (() => {
  let area='farm',feature='',opener=null,toolsShown=true;
 
  function switchArea(next,focus=false){
-  if(!Object.hasOwn(areas,next))return;
+  if(!Object.hasOwn(areas,next)||!FeatureUnlock.available(next,state))return;
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
   area=next;
   for(const [key,id] of Object.entries(areas)){
@@ -26,6 +26,10 @@ const ExperienceUI = (() => {
   }
   for(const button of $('areaNav').querySelectorAll('[data-area]')){
    if(button.dataset.area===area)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
+  }
+  for(const button of $('farmActions').querySelectorAll('[data-feature="@home"]')){
+   if(area==='home')button.setAttribute('aria-current','page');
    else button.removeAttribute('aria-current');
   }
   if(area==='farm'){requestDraw();syncSeeds();}
@@ -49,7 +53,7 @@ const ExperienceUI = (() => {
  }
 
  function showFeature(key,source=document.activeElement){
-  if(!featureNames.has(key)&&key!=='menu')return;
+  if((!featureNames.has(key)&&key!=='menu')||!FeatureUnlock.available(key,state))return;
   const drawer=$('featureDrawer');
   if(!drawer.open){opener=source;drawer.showModal();}
   if(feature&&feature!=='menu'){
@@ -66,6 +70,7 @@ const ExperienceUI = (() => {
    node.hidden=false;
    if(node.tagName==='DETAILS')node.open=true;
    if(key==='warehouse')syncWarehouse();
+   if(key==='achievements')syncGarden();
   }
   $('drawerContent').scrollTop=0;
   $('drawerClose').focus({preventScroll:true});
@@ -93,6 +98,11 @@ const ExperienceUI = (() => {
   if($('briefSummary').textContent!==summary)$('briefSummary').textContent=summary;
   const label=crop.name+' · '+(qty?'Có '+qty+' hạt':localCrop(kind)?'Mua ở địa phương':money(crop.cost)+'/hạt');
   if($('briefSeed').textContent!==label)$('briefSeed').textContent=label;
+  const seedLabel='Chọn hạt giống. Đang chọn '+label;
+  if($('seedToggle').title!==seedLabel){
+   $('seedToggle').title=seedLabel;
+   $('seedToggle').setAttribute('aria-label',seedLabel);
+  }
  }
 
  async function fullscreen(){
@@ -121,6 +131,7 @@ const ExperienceUI = (() => {
   const drawer=$('featureDrawer');
   for(const panel of $('drawerContent').children)panel.hidden=true;
   $('drawerClose').onclick=()=>drawer.close();
+  $('unlockDismiss').onclick=FeatureUnlock.clear;
   drawer.addEventListener('click',event=>{if(event.target===drawer)drawer.close();});
   drawer.addEventListener('close',()=>{
    if(drawer.open)return;
@@ -140,10 +151,13 @@ const ExperienceUI = (() => {
    const button=event.target.closest('[data-feature]');
    if(!button)return;
    const key=button.dataset.feature;
+   if(!FeatureUnlock.available(FeatureUnlock.keyForRoute(key),state))return;
+   if(button.id==='unlockOpen')FeatureUnlock.clear();
    if(key[0]!=='@'){showFeature(key,button);return;}
    opener=null;
-   drawer.close();
+   if(drawer.open)drawer.close();
    if(key==='@seeds'){switchArea('farm');setSeeds(true,true);}
+   else if(key==='@batch'){switchArea('farm');BatchPlant.open();$('farm').focus({preventScroll:true});}
    else switchArea(key.slice(1),true);
   });
   $('seedToggle').onclick=()=>setSeeds($('seedRail').hidden,true);

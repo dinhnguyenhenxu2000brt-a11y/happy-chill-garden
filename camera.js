@@ -1,5 +1,5 @@
 // Camera only: no changes to game state or save format.
-(function(){
+const FarmCamera=(()=>{
  const canvas=$('farm'), points=new Map();let dragged=false,origin=null,mapMode=false;const extra=new Set();const mode=$('mapMode');function syncMode(){canvas.classList.toggle("map-mode",mapMode||renderer.zoom>1);mode.setAttribute("aria-pressed",String(mapMode));mode.classList.toggle("active",mapMode);mode.textContent=mapMode?"✓ Kéo bản đồ":"🖐 Kéo bản đồ";}mode.onclick=()=>{mapMode=!mapMode;syncMode()};
  function redraw(){requestDraw();}
  function clamp(){syncMode();const z=renderer.zoom;renderer.ox=Math.max(760*(1-z),Math.min(0,renderer.ox));renderer.oy=Math.max(460*(1-z),Math.min(0,renderer.oy));$('zoomReset').textContent=Math.round(z*100)+'%';$('zoomOut').disabled=z<=1;$('zoomIn').disabled=z>=2.5;redraw();}
@@ -8,11 +8,16 @@
  function pair(){const a=Array.from(points.values());return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].cx-a[1].cx,a[0].cy-a[1].cy)};}
  canvas.addEventListener('pointerdown',e=>{if(points.has(e.pointerId))return;if(points.size>=2||extra.size){extra.add(e.pointerId);dragged=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}return;}if(e.pointerType==='mouse'&&e.button!==0)return;if(!points.size){dragged=false;origin=pos(e);}else dragged=true;points.set(e.pointerId,pos(e));try{canvas.setPointerCapture(e.pointerId)}catch(_){} });
  canvas.addEventListener('pointermove',e=>{if(extra.size||!points.has(e.pointerId))return;const next=pos(e),old=points.get(e.pointerId);if(points.size>=2){const before=pair();points.set(e.pointerId,next);const after=pair();dragged=true;if(before.d>=12&&after.d>=12)zoomTo(renderer.zoom*after.d/before.d,before.x,before.y,after.x,after.y);}else{points.set(e.pointerId,next);if(!dragged&&Math.hypot(next.cx-origin.cx,next.cy-origin.cy)>8){dragged=true;if(mapMode||renderer.zoom>1){renderer.ox+=next.x-origin.x;renderer.oy+=next.y-origin.y;clamp();}}else if(dragged&&(mapMode||renderer.zoom>1)){renderer.ox+=next.x-old.x;renderer.oy+=next.y-old.y;clamp();}}});
- function finish(e,cancel){if(extra.delete(e.pointerId)){dragged=true;return;}if(!points.has(e.pointerId))return;const single=points.size===1;points.delete(e.pointerId);if(cancel)dragged=true;if(single&&!mapMode&&!extra.size&&origin&&!dragged&&!cancel&&Math.hypot(e.clientX-origin.cx,e.clientY-origin.cy)<=8){const r=canvas.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const i=renderer.hit(e);if(i!==undefined)tap(i);}}if(!points.size)origin=null;}
+ function activate(i){
+  if(mapMode){$('message').textContent='Đang kéo bản đồ. Chọn hạt hoặc công cụ để canh tác.';return;}
+  tap(i);
+ }
+ function finish(e,cancel){if(extra.delete(e.pointerId)){dragged=true;return;}if(!points.has(e.pointerId))return;const single=points.size===1;points.delete(e.pointerId);if(cancel)dragged=true;if(single&&!extra.size&&origin&&!dragged&&!cancel&&Math.hypot(e.clientX-origin.cx,e.clientY-origin.cy)<=8){const r=canvas.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const i=renderer.hit(e);if(i!==undefined)activate(i);}}if(!points.size)origin=null;}
  canvas.addEventListener('pointerup',e=>finish(e,false));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));window.addEventListener('blur',()=>{points.clear();extra.clear();origin=null;dragged=true;});document.addEventListener('visibilitychange',()=>{if(document.hidden){points.clear();extra.clear();origin=null;dragged=true;}});
  canvas.addEventListener('wheel',event=>{
   if(event.ctrlKey||event.metaKey||event.deltaY===0)return;
   event.preventDefault();
+  if(points.size)dragged=true;
   const {x,y}=pos(event);
   const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?120:1);
   zoomTo(renderer.zoom*Math.exp(-Math.max(-200,Math.min(200,delta))*.0025),x,y);
@@ -31,7 +36,7 @@
    }
   }else if(event.key==='Enter'||event.key===' '){
    event.preventDefault();
-   if(Number.isInteger(cursor)&&!mapMode&&!event.repeat)tap(cursor);
+   if(Number.isInteger(cursor)&&!event.repeat)activate(cursor);
   }else if(event.key==='+'||event.key==='='||event.key==='-'){
    event.preventDefault();zoomTo(renderer.zoom+(event.key==='-'?-.25:.25),380,230);
   }else if(event.key==='0'){
@@ -39,4 +44,5 @@
   }
  });
  $('zoomIn').onclick=()=>zoomTo(renderer.zoom+.25,380,230);$('zoomOut').onclick=()=>zoomTo(renderer.zoom-.25,380,230);$('zoomReset').onclick=()=>{renderer.zoom=1;renderer.ox=renderer.oy=0;clamp()};clamp();
+ return {farmMode(){mapMode=false;if(points.size)dragged=true;syncMode();}};
 })();

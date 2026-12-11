@@ -1,3 +1,11 @@
+# Happy Chill Garden 1.10.20 — Progressive Gameplay & Smart Farming
+
+- 1.10.1–1.10.4: tái hiện xung đột giữa chế độ kéo và chọn hạt, sửa chuyển chế độ và kiểm thử nhấp ở nhiều mức zoom.
+- 1.10.5–1.10.10: tập trung điều kiện mở khóa, ẩn mục chưa mở, gom thông báo và giữ quyền trên bản lưu cũ.
+- 1.10.11–1.10.13: điều hướng kép, nút Home dùng chung và bố cục theo vùng an toàn.
+- 1.10.14–1.10.18: chọn nhiều ô, xem trước và xác nhận, kiểm tra lại tài nguyên và dùng chung cơ chế gieo với máy.
+- 1.10.19–1.10.20: tinh gọn panel, kiểm thử, đóng gói HTML độc lập và triển khai.
+
 # Happy Chill Garden 1.9.20 — Unified Responsive Experience
 
 - 1.9.1–1.9.5: rà soát bố cục, tạo workspace chung, tối ưu desktop, điện thoại đứng và điện thoại ngang.

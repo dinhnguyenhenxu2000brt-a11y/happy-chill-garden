@@ -1,4 +1,8 @@
-# Happy Chill Garden 1.9.20
+# Happy Chill Garden 1.10.20
+
+Chọn hạt hoặc công cụ để trở về chế độ canh tác sau khi kéo bản đồ. Gieo hàng loạt mở ở cấp 5, chọn từng ô hoặc chọn nhanh, xem tài nguyên rồi xác nhận. Thủ công xử lý 3 ô mỗi lượt, các cấp máy giữ giới hạn 5, 10, 25 và 100 ô. Mở Bản đồ ở cấp 2 rồi khám phá Làng để giao thương. Hai nút Home mở cùng một khu nhà.
+
+Dùng `index.html` trên máy chủ tĩnh hoặc `happy-chill-garden-v11020.html` để chơi độc lập. Kiểm thử với `node test-batch11020.cjs` và `python test-browser11020.py` (Playwright và Chromium).
 
 Bố cục 1.9.20 đặt nông trại ở giữa, với năm khu vực trong thanh điều hướng. Danh sách hạt giống và kho có tìm kiếm tiếng Việt, lọc và cuộn riêng. Nút Tiện ích hoặc menu ba gạch trong kho mở các panel phụ. Dùng con lăn trên bản đồ để zoom, phím mũi tên để chọn ô và Enter để thao tác.
 
