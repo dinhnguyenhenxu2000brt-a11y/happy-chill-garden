@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.12.20
+
+Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v11220.html` độc lập. Người chơi mới có thể học từng bước ngay trên ruộng. Mở **Tiện ích → Tiến độ & tiện ích → Hướng dẫn, lưu & cài đặt** để tiếp tục hoặc xem lại hướng dẫn.
+
+Chạy `node test-farm11120.cjs` và `python3 test-browser11220.py` để kiểm tra canh tác, hướng dẫn, nhiệm vụ và mở khóa. Kiểm thử trình duyệt dùng Playwright và Chromium tại `/usr/bin/chromium`.
+
 # Happy Chill Garden 1.11.20
 
 Nút ⓘ bật chế độ xem ô. Bảng thông tin có thao tác theo trạng thái cây. Công cụ Hàng loạt dùng một vùng chọn cho gieo, tưới, bón, hái và bồi dưỡng đất. Chọn hàng hoặc cột theo ô đang chọn, kiểm tra tài nguyên rồi xác nhận. Phím 1–5 đổi công cụ, I bật xem ô và Escape đóng bảng hoặc bỏ vùng chọn.

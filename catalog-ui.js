@@ -85,7 +85,7 @@ const CropCatalog = (() => {
     if(tool!=='batch'&&tool!=='smart')tool='plant';
     FarmCamera.farmMode();
     PlotDetails.close();controls();
-    ExperienceUI.seedChosen();
+    ExperienceUI.seedChosen();Newcomer.event("seed");
    };
   }else{
    node.dataset.crop=key;
@@ -94,6 +94,7 @@ const CropCatalog = (() => {
    sell.onclick=()=>{
     const q=state.inventory[key];
     if(!saveBlocked&&sellCrop(state,key,q)){
+     Newcomer.event("sell",false);
      update();
      $('message').textContent=$('warehouseNotice').textContent='Đã bán '+crop.name+' · +'+money(q*crop.price);
      FarmFeedback.sale();

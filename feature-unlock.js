@@ -61,7 +61,7 @@ const FeatureUnlock=(()=>{
   if(!rule)return;
   const label=pending.map(id=>definitions[id].icon+' '+definitions[id].name).join(' · ');
   $('unlockTitle').textContent='Đã mở: '+label;
-  $('unlockDetail').textContent=pending.length===1?rule.description:'Bạn có thể mở ngay hoặc tiếp tục canh tác.';
+  $('unlockDetail').textContent=pending.map(id=>definitions[id].description).join(' ');
   $('unlockOpen').dataset.feature=openRoute(pending[0]);
  }
  function clear(){pending=[];toast();}
@@ -85,7 +85,7 @@ const FeatureUnlock=(()=>{
   for(const group of $('featureMenu').children){
    group.hidden=!group.querySelector('[data-feature]:not([hidden])');
   }
-  $('missionDot').hidden=saveBlocked||!MISSIONS.some(m=>s.xp>=m.xp&&!(s.claimed||[]).includes(m.id));
+  $('missionDot').hidden=saveBlocked||!missionRewards(s).length;
   $('badgeDot').hidden=saveBlocked||!badgeReady(s);
   const upcoming=Object.entries(definitions).filter(([id,d])=>d.name&&!current.has(id)&&d.level>1+Math.floor(s.xp/100))
    .sort((a,b)=>a[1].level-b[1].level)[0];

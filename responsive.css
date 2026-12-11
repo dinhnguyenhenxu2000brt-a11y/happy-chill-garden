@@ -295,3 +295,26 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #plotInfo{bottom:35px;max-width:calc(100% - 64px)}
  #plotCard{right:4px;top:5px;width:181px;max-height:calc(100% - 10px)}
 }
+
+#experience:has(>#farmArea:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr)}
+#experience:has(>#farmArea[hidden])>#farmStatus{display:none}
+.farm-status-line,#guideLesson{display:flex;align-items:center;gap:6px;min-width:0;padding-inline:5px;background:#f5f1dc}
+#guideLesson{justify-content:space-between;border-top:1px solid var(--garden-line)}
+#guideText,#unlockHint{font-size:12px;line-height:1.2}
+#guideText{flex:1;min-width:0}
+#farmStatus button{min-height:44px;font-size:12px;padding:3px 7px}
+#missionBrief{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#unlockHint{flex-shrink:0;max-width:45%}
+.guide-target{outline:2px solid #a46311;outline-offset:-3px}
+@media(min-width:851px),(orientation:landscape) and (min-width:541px){
+ #farmStatus{display:flex;align-items:stretch;background:#f5f1dc}
+ #guideLesson{flex:1;border-top:0}
+ .farm-status-line{max-width:55%}
+}
+@media(orientation:portrait) and (max-height:640px){
+ #farmStatus:has(#guideLesson:not([hidden])){display:flex;background:#f5f1dc}
+ #farmStatus:has(#guideLesson:not([hidden])) .farm-status-line{max-width:25%}
+ #farmStatus:has(#guideLesson:not([hidden])) #unlockHint{display:none}
+ #guideLesson{flex:1;border-top:0}
+ #experience:has(#plotCard:not([hidden]))>#farmStatus{display:none}
+}

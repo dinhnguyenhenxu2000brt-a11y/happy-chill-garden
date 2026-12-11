@@ -1,3 +1,12 @@
+# Happy Chill Garden 1.12.20 — New Player Experience
+
+- 1.12.1–1.12.4 — Rà soát hướng dẫn 1.11.20, thêm chỉ dẫn ngắn để làm quen giao diện, chọn giống và gieo.
+- 1.12.5–1.12.8 — Hướng dẫn tưới, bón khi có phân, theo dõi cây lớn và thu hoạch.
+- 1.12.9–1.12.11 — Dẫn tới kho, bán nông sản và giải thích cách nhận XP.
+- 1.12.12–1.12.14 — Phân biệt trạng thái nhiệm vụ, đưa nhiệm vụ ưu tiên lên màn hình ruộng và giữ dấu báo thưởng cùng cơ chế nhận một lần.
+- 1.12.15–1.12.18 — Hiển thị gợi ý mở khóa, giải thích các chức năng vừa mở, cho phép bỏ qua, tiếp tục hoặc xem lại hướng dẫn.
+- 1.12.19–1.12.20 — Kiểm thử ba kích thước đại diện và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.11.20 — Core Gameplay Experience
 
 - 1.11.1–1.11.5: sửa chặn thao tác sau khi đổi công cụ, nâng dấu hiệu tưới, bón, sinh trưởng, thu hoạch và tái sinh ở các mức zoom.

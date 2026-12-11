@@ -92,7 +92,7 @@ const BatchFarm=(()=>{
    for(const {reason} of quote.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
    const skipped=[...reasons].map(([reason,count])=>count+' ô: '+reason).join(' ');
    FarmFeedback.message(done+(skipped?' · Bỏ qua '+skipped:'.'),'ok');
-   selected.clear();update();
+   selected.clear();Newcomer.farm(job,check.ids);update();
   }finally{busy=false;sync();}
  }
  function init(){

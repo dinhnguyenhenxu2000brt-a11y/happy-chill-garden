@@ -20,6 +20,7 @@ const ExperienceUI = (() => {
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
   if(area!==next){FarmFeedback.cancel();PlotDetails.close();}
   area=next;
+  if(area==='map')Newcomer.event('explore');
   for(const [key,id] of Object.entries(areas)){
    const node=$(id),active=key===next;
    node.hidden=!active;
@@ -70,7 +71,8 @@ const ExperienceUI = (() => {
    const node=$(key);
    node.hidden=false;
    if(node.tagName==='DETAILS')node.open=true;
-   if(key==='warehouse')syncWarehouse();
+   if(key==='warehouse'){syncWarehouse();Newcomer.event('warehouse');}
+   if(key==='missions')syncMissions();
    if(key==='achievements')syncGarden();
   }
   $('drawerContent').scrollTop=0;
