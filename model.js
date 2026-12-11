@@ -168,11 +168,13 @@ function harvestUnits(s,i,priorMatches=0){
 }
 function harvestAccumulator(s){
  const quantities=new Map(),matches=new Map();
- let accepted=0;
+ let accepted=0, extra=soilConfig(s).extra;
  return i=>{
   const kind=s.tiles[i].kind,prior=matches.get(kind)||0;
-  const total=(quantities.get(kind)||0)+harvestUnits(s,i,prior);
+  const units=Number.isSafeInteger(extra+1)?harvestUnits(s,i,prior):1;
+  const total=(quantities.get(kind)||0)+units;
   if(!Number.isSafeInteger(s.inventory[kind]+total)||!Number.isSafeInteger(s.xp+10*(accepted+1)))return false;
+  extra+=units-1;
   quantities.set(kind,total);
   if(soilFit(s,kind,i))matches.set(kind,prior+1);
   accepted++;

@@ -1,3 +1,12 @@
+# Happy Chill Garden 1.13.20 — Economic Balance & Progression
+
+- 1.13.1–1.13.7 — Kiểm tra tự động giá, sản lượng, thời gian, chi phí và lợi nhuận của 128 giống.
+- 1.13.8–1.13.11 — So sánh độ hiếm, cây lâu năm, hoa và cây cảnh. Lưu đề xuất riêng.
+- 1.13.12–1.13.13 — Thêm chi tiết kinh tế thu gọn và sắp xếp theo lợi nhuận.
+- 1.13.14–1.13.16 — Rà soát cấp 1–50 và hiển thị XP còn thiếu trong Nhiệm vụ.
+- 1.13.17–1.13.18 — Chặn nhấp đúp ở các giao dịch có thể chi lần nữa và sửa dự toán thu hoạch khi bộ đếm thưởng đạt giới hạn.
+- 1.13.19–1.13.20 — Kiểm thử giao dịch, giao diện và đóng gói bản độc lập.
+
 # Happy Chill Garden 1.12.20 — New Player Experience
 
 - 1.12.1–1.12.4 — Rà soát hướng dẫn 1.11.20, thêm chỉ dẫn ngắn để làm quen giao diện, chọn giống và gieo.

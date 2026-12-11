@@ -91,7 +91,7 @@ def walkthrough(page, url, boot):
     expect(guide).to_be_visible()
 
 
-def main():
+def main(version="1.12.20", standalone="happy-chill-garden-v11220.html", extra_check=None):
     server = prior["previous"]["GameServer"](("127.0.0.1", 0), prior["previous"]["StaticFiles"])
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
@@ -103,7 +103,7 @@ def main():
         page.on("response", lambda response: errors.append(response.url) if response.status >= 400 else None)
         assert page.goto(address).status == 200
         expect(page.locator("#boot")).to_be_hidden()
-        assert "1.12.20" in page.title()
+        assert version in page.title()
         page.wait_for_function("FarmArt.ready && renderer.groundReady")
 
     try:
@@ -113,6 +113,8 @@ def main():
                 page = browser.new_page(viewport={"width": width, "height": height},
                                         is_mobile=width < 950, has_touch=width < 950)
                 walkthrough(page, url, boot)
+                if extra_check:
+                    extra_check(page, url)
                 page.close()
                 print(f"PASS walkthrough {width}×{height}", flush=True)
             prior["check_layout"].__globals__["DIMENSIONS"] = sizes
@@ -124,7 +126,7 @@ def main():
             for name in ("check_core", "check_batches", "check_small_details"):
                 core[name](browser, boot, url)
             page = browser.new_page()
-            boot(page, url + "happy-chill-garden-v11220.html")
+            boot(page, url + standalone)
             assert page.evaluate(r"performance.getEntriesByType('resource').every(e=>!/.(js|css|webp)$/.test(e.name))")
             assert not errors, errors
             print("PASS standalone and zero JavaScript/resource errors")

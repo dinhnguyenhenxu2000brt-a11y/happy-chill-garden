@@ -318,3 +318,9 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #guideLesson{flex:1;border-top:0}
  #experience:has(#plotCard:not([hidden]))>#farmStatus{display:none}
 }
+
+.crop-economy{flex:none;min-width:0;font-size:12px;margin:4px 0}
+.crop-economy summary{min-height:44px;align-content:center;cursor:pointer}
+.crop-economy select{max-width:100%;min-height:44px}
+.crop-economy dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:6px 0}
+.crop-economy dd{margin:0;text-align:end}

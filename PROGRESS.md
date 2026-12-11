@@ -1,6 +1,5 @@
-# Happy Chill Garden 1.12.20
+# Happy Chill Garden 1.13.20
 
-- Nền đối chiếu với GitHub main là `d292b15` (1.11.20).
-- Đã triển khai hành trình trên ruộng, lưu trạng thái hướng dẫn, cập nhật nhiệm vụ và gợi ý mở khóa. Giữ các mốc mở khóa và phần thưởng hiện có.
-- Đã đạt 32 bộ Node.js và `python3 test-browser11220.py` trên Chromium. Luồng mới đạt ở 1366×768, 390×844 và 844×390. Hồi quy thẻ ô ở 320×568 và HTML độc lập cũng đạt, không có lỗi JavaScript hoặc tải tài nguyên.
-- Chờ xác nhận trước khi hợp nhất vào main hoặc triển khai GitHub Pages.
+- GitHub main và GitHub Pages 1.12.20 đã xác nhận ở commit `1827d01`.
+- Đã rà soát 128 giống và 50 mốc cấp, bổ sung thông tin kinh tế, sửa sai lệch dự toán thu hoạch hàng loạt ở giới hạn bộ đếm. Các thông số kinh tế và mốc mở khóa giữ nguyên.
+- Đã đạt kiểm toán 128 giống, 50 mốc cấp, 32 bộ Node.js và hồi quy Chromium. UI kinh tế đạt ở 1366×768, 390×844 và 844×390. HTML độc lập không có lỗi JavaScript hoặc tải tài nguyên.

@@ -22,6 +22,8 @@ const CropCatalog = (() => {
    'cấp '+(crop.level||1)].join(' '));
   return {key,crop,group,rank,soils,seasons,region,search};
  });
+ const profits=Object.fromEntries(rows.map(({key})=>[key,cropEconomics(key).profit]));
+ const economy={};
  const pageSize=24;
  const ui={seed:{limit:pageSize,nodes:new Map(),keys:''},stock:{limit:pageSize,nodes:new Map(),keys:'',tab:'owned'}};
 
@@ -33,8 +35,11 @@ const CropCatalog = (() => {
  }
  const all=(label,items)=>[['all',label],...items];
  const sorts=[['default','Ưu tiên sử dụng'],['name','Tên A–Z'],['level','Cấp mở khóa'],['cost','Giá hạt'],
-  ['rarity','Độ hiếm'],['time','Thời gian lớn'],['quantity','Số lượng giảm dần'],['fit','Độ phù hợp đất']];
+  ['rarity','Độ hiếm'],['time','Thời gian lớn'],['profit','Lợi nhuận dự kiến'],['quantity','Số lượng giảm dần'],['fit','Độ phù hợp đất']];
  function init(){
+  economy.seed=CropEconomyUI.init($('seedCount'),false);
+  economy.stock=CropEconomyUI.init($('stockCount'),true);
+  economy.shop=CropEconomyUI.init($('shopList'),true);
   const seed=$('seedFilters'),stock=$('stockFilters');
   const types=all('Tất cả nhóm',Object.entries(groupNames));
   const ranks=all('Tất cả độ hiếm',Object.entries(badges));
@@ -135,7 +140,9 @@ const CropCatalog = (() => {
    const priority=qty&&canPlant?0:qty?1:canPlant?2:open?3:4;
    entries.push({row,qty,open,fit,priority,ownership});
   }
+  economy[side]();
   const compare={
+   profit:(a,b)=>profits[b.row.key]-profits[a.row.key],
    name:()=>0,level:(a,b)=>(a.row.crop.level||1)-(b.row.crop.level||1),
    rarity:(a,b)=>a.row.rank-b.row.rank,time:(a,b)=>a.row.crop.seconds-b.row.crop.seconds,
    cost:(a,b)=>a.row.crop.cost-b.row.crop.cost,price:(a,b)=>a.row.crop.price-b.row.crop.price,
@@ -182,5 +189,5 @@ const CropCatalog = (() => {
   if($(side+'Count').textContent!==summary)$(side+'Count').textContent=summary;
  }
 
- return {init,seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
+ return {init,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
 })();

@@ -1,0 +1,74 @@
+// Reference estimate for one planting, sold at the standard warehouse price.
+function cropEconomics(key, fertilized = false) {
+ const crop = CROPS[key];
+ const harvests = crop.regrow || 1;
+ const care = fertilized ? GOODS.fertilizer.cost * harvests : 0;
+ const revenue = crop.price * harvests;
+ return {
+  harvests, care, revenue, cost: crop.cost + care,
+  profit: revenue - crop.cost - care,
+  seconds: crop.seconds * harvests
+ };
+}
+
+const CropEconomyUI = (() => {
+ function init(host, selectCrop) {
+  const panel = document.createElement('details');
+  panel.className = 'crop-economy';
+  const heading = document.createElement('summary');
+  const details = document.createElement('dl');
+  const note = document.createElement('small');
+  note.textContent = 'Ước tính cho một lần gieo đến lần hái cuối, không dùng phân. Đất, mùa, tưới và công trình có thể đổi sản lượng, thưởng hoặc thời gian.';
+  panel.append(heading);
+  let picker;
+  if (selectCrop) {
+   picker = document.createElement('select');
+   picker.setAttribute('aria-label', 'Giống cây cần xem');
+   panel.append(picker);
+  }
+  panel.append(details, note);
+  host.before(panel);
+
+  function sync() {
+   heading.textContent = 'Kinh tế giống cây' + (picker ? '' : ' · ' + CROPS[kind].name);
+   if (!panel.open) return;
+   if (picker) {
+    const options = Object.keys(CROPS).filter(key => unlocked(state, key) || stock(state, key) || state.inventory[key]);
+    if (picker.options.length !== options.length || options.some((key, i) => picker.options[i].value !== key)) {
+     const prior = picker.value || kind;
+     picker.replaceChildren(...options.map(key => new Option(CROPS[key].name, key)));
+     if (options.includes(prior)) picker.value = prior;
+    }
+   }
+   const key = picker ? picker.value : kind;
+   const crop = CROPS[key];
+   const estimate = cropEconomics(key);
+   const fields = [
+    ['Giá hạt', money(crop.cost)],
+    ['Giá bán', money(crop.price) + '/đơn vị'],
+    ['Thời gian cơ bản', crop.seconds + ' giây/lần hái'],
+    ['Sản lượng dự kiến', estimate.harvests + ' đơn vị/cả vòng đời'],
+    ['Chi phí dự kiến', money(estimate.cost)],
+    ['Lợi nhuận dự kiến', money(estimate.profit) + '/cả vòng đời'],
+    ['Nếu bón mỗi lượt', money(cropEconomics(key, true).care) + ' tiền phân']
+   ];
+   if (crop.regrow) {
+    fields.splice(3, 0, ['Số lần thu hoạch', String(estimate.harvests)]);
+    fields.push(['Lợi nhuận bình quân', money(Math.round(estimate.profit / estimate.harvests)) + '/lần hái']);
+   }
+   const signature = JSON.stringify(fields);
+   if (details.dataset.values === signature) return;
+   details.dataset.values = signature;
+   details.replaceChildren(...fields.flatMap(([label, value]) => {
+    const term = document.createElement('dt'), definition = document.createElement('dd');
+    term.textContent = label; definition.textContent = value;
+    return [term, definition];
+   }));
+  }
+
+  panel.addEventListener('toggle', sync);
+  if (picker) picker.onchange = sync;
+  return sync;
+ }
+ return {init};
+})();

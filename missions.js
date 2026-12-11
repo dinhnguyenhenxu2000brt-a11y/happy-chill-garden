@@ -18,6 +18,8 @@ function syncMissions(){
  brief.title=caption;
  $('missionCount').textContent=rewards.length+' thưởng có thể nhận';
  if(!$('missions').open)return;
+ const nextLevel=2+Math.floor(state.xp/100);
+ $('xpProgress').textContent='Còn '+(100-state.xp%100)+' XP để lên cấp '+nextLevel+'.';
  const list=$('missionList');
  if(!list.children.length)for(const m of MISSIONS){
   const row=document.createElement('div');row.className='mission-row';

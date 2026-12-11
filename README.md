@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.13.20
+
+Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11320.html` độc lập. Xem **Kinh tế giống cây** trong Hạt giống, Cửa hàng hoặc Kho.
+
+Chạy `node audit-economy.cjs` để rà soát kinh tế và `python3 test-browser11320.py` để kiểm thử trên Chromium. Đề xuất cần duyệt nằm trong [ECONOMY_BALANCE.md](ECONOMY_BALANCE.md).
+
 # Happy Chill Garden 1.12.20
 
 Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v11220.html` độc lập. Người chơi mới có thể học từng bước ngay trên ruộng. Mở **Tiện ích → Tiến độ & tiện ích → Hướng dẫn, lưu & cài đặt** để tiếp tục hoặc xem lại hướng dẫn.
