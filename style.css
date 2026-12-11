@@ -328,3 +328,19 @@ footer{padding:14px 8px 18px}
 #worldClock[data-light=dawn]{background:#f5e5d5;color:#654b42}#worldClock[data-light=day]{background:#edf2dc;color:#365846}#worldClock[data-light=dusk]{background:#f3dec7;color:#694c40}#worldClock[data-light=night]{background:#dbe5eb;color:#314f65}
 #livingRegion[data-light]{filter:none}#livingRegion[data-light]::after,#livingRegion[data-precip]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}#livingRegion[data-light=dawn]::after{background:linear-gradient(130deg,#f5be9d26,#819cae1f)}#livingRegion[data-light=day]::after{background:linear-gradient(130deg,#fff6c70b,#b4c9a105)}#livingRegion[data-light=dusk]::after{background:linear-gradient(130deg,#eeb17b33,#786e9e24)}#livingRegion[data-light=night]::after{background:linear-gradient(130deg,#223e664d,#4c6e9129)}
 #livingRegion[data-precip=cloud]::before{background:linear-gradient(#94b0c34a,transparent 80%)}#livingRegion[data-precip=rain]::before{background:repeating-linear-gradient(112deg,transparent 0 32px,#e5f4ff99 33px,transparent 34px 62px);opacity:.42}#livingRegion[data-precip=snow]::before{background-image:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 2px),radial-gradient(circle at 68% 75%,#fff 0 1.5px,transparent 2.5px);background-size:47px 39px,63px 57px;opacity:.8}#livingRegion[data-precip=clear]::before{background:none}
+/* Painted farm 1.8 — shared wood, linen and herb tones around the interactive map. */
+body{background:radial-gradient(ellipse at 50% 0,#f9f2d9,transparent 48rem),#e6ecd5}
+.shell>header{background:linear-gradient(150deg,#527554,#34594d);color:#fff7dc;border:1px solid #315549;border-radius:21px;box-shadow:0 5px 16px #39513b26,inset 0 1px #c8d7a658}
+.shell>header .brand,.shell>header .brand small,.shell>header .cosmic-brand{color:#fff7dc}
+.shell>header .stats span{background:#f6edcf;color:#3b5341;border:1px solid #dfd2ac}
+.panel,.world{background:#fffaf0;border-color:#c9caa8;box-shadow:0 4px 16px #4b593015}
+.panel>summary,.worldtop{color:#2d4a3a;background:linear-gradient(160deg,#f9efdb,#efebd1)}
+.panel>summary{min-height:44px;box-sizing:border-box}
+.panel[open]>summary,.worldtop{border-bottom:1px solid #ded6b7}
+.world #farm{display:block;max-width:100%;background:#a9c388;box-shadow:0 2px 8px #3d53341f}
+.world .camera,.world .living-toolbar{background:#f2f3df}
+button{border-radius:12px}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #345d4b;outline-offset:2px}
+.mission-row,.shop-row,#collectionList .collection-row,#warehouseList .inventory-row{background:#fffdf6;border-color:#ddd6b7}
+#message,#shopStatus:not(:empty),#homeStatus:not(:empty),#productionStatus:not(:empty){border-radius:10px;background:#e8eed8;color:#314d3d;padding:.55rem .7rem}
+@media(max-width:480px){.shell>header{border-radius:16px}.panel>summary,.world button{min-height:44px}}

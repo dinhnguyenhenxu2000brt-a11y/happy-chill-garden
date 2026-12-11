@@ -1,4 +1,6 @@
-# Happy Chill Garden 1.7.20
+# Happy Chill Garden 1.8.20
+
+`index.html` dùng atlas WebP chứa sprite, vật liệu nền và tile isometric. Bản `happy-chill-garden-v18020.html` nhúng CSS, JavaScript và atlas để chơi độc lập. Bản cập nhật chỉ thay đổi trình bày.
 Botanical Art Evolution – nâng cấp đồ họa, không đổi gameplay.
 Mở index.html từ thư mục nguồn trên web server, hoặc dùng HTML độc lập của bản phát hành. Chạy `node test-botanical16020-art.cjs` để kiểm tra dữ liệu đồ họa. `test-browser16020-art.py` kiểm tra trình duyệt Chromium (cần Playwright và HTML độc lập ở thư mục cha).
 `botanical-art.js` là module trình bày; model.js, app.js, camera.js và HomeCore giữ nguyên. Renderer giữ nguyên tọa độ hit-test và kích thước hiển thị cây.

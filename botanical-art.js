@@ -14,9 +14,17 @@ const BotanicalArt=(()=>{
  const type=Object.fromEntries(Object.entries(groups).flatMap(([g,ks])=>ks.split(' ').map(k=>[k,g])));
  const profile=k=>({form:type[k],color:palette[k]||CROPS[k]?.botanicalArt?.color||'#91b66c'});
  const color=(h,d)=>{const n=parseInt(h.slice(1),16);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,v+d)).toString(16).padStart(2,'0')).join('')};
- function paint(c,k,s){const p=profile(k),tone=p.color;let seed=Array.from(k).reduce((n,x)=>(n*31+x.charCodeAt(0))>>>0,17);const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const ellipse=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};const line=(pts,col,w=1)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
+ function paint(c,k,s){if(typeof FarmArt!=='undefined'&&FarmArt.crop(c,k,s))return;const p=profile(k),tone=p.color;let seed=Array.from(k).reduce((n,x)=>(n*31+x.charCodeAt(0))>>>0,17);const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const ellipse=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};const line=(pts,col,w=1)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
  const grad=(x,y,xx,yy,col)=>{let g=c.createLinearGradient(x,y,xx,yy);g.addColorStop(0,color(col,35));g.addColorStop(.46,col);g.addColorStop(1,color(col,-37));return g};
- const leaf=(x,y,dx,dy,col='#6fa05d',width=.28)=>{const nx=-dy*width,ny=dx*width;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+dx*.25+nx,y+dy*.25+ny,x+dx*.8+nx,y+dy*.8+ny,x+dx,y+dy);c.bezierCurveTo(x+dx*.65-nx,y+dy*.65-ny,x+dx*.2-nx,y+dy*.2-ny,x,y);c.fillStyle=grad(x+nx,y+ny,x-nx,y-ny,col);c.fill();line([[x,y],[x+dx*.83,y+dy*.83]],color(col,-22),.55);if(Math.hypot(dx,dy)>17)for(let j=1;j<4;j++){let a=j/5;line([[x+dx*a,y+dy*a],[x+dx*(a+.13)+nx*.45,y+dy*(a+.13)+ny*.45]],color(col,10),.5)}};
+ const leaf=(x,y,dx,dy,col='#6fa05d',width=.28)=>{const nx=-dy*width,ny=dx*width;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+dx*.25+nx,y+dy*.25+ny,x+dx*.8+nx,y+dy*.8+ny,x+dx,y+dy);c.bezierCurveTo(x+dx*.65-nx,y+dy*.65-ny,x+dx*.2-nx,y+dy*.2-ny,x,y);c.fillStyle=grad(x+nx,y+ny,x-nx,y-ny,col);c.fill();line([[x,y],[x+dx*.83,y+dy*.83]],color(col,-22),.55);if(Math.hypot(dx,dy)>17)for(let j=1;j<4;j++){
+   const a=j/5,root=[x+dx*a,y+dy*a];
+   for(const side of [-1,1])line([root,[x+dx*(a+.13)+side*nx*.48,y+dy*(a+.13)+side*ny*.48]],color(col,side>0?16:-10),.54);
+   if(s>=2)for(let brush=0;brush<3;brush++){
+     const shift=(rand()-.5)*.8,travel=a+rand()*.18;
+     const tx=x+dx*travel+nx*shift,ty=y+dy*travel+ny*shift;
+     ellipse(tx,ty,.35+rand()*.6,.26+rand()*.24,brush%2?'#223b233d':'#f9e8aa50');
+   }
+ }};
  const fruit=(x,y,rx,ry,col,style='')=>{ellipse(x,y,rx,ry,grad(x-rx,y-ry,x+rx,y+ry,col));ellipse(x-rx*.28,y-ry*.33,Math.max(1,rx*.26),Math.max(1,ry*.18),'#fff4cf65');if(style==='stripe')for(let i=-1;i<=1;i++)line([[x+i*rx*.45,y-ry*.7],[x+i*rx*.6,y+ry*.72]],color(col,-31),1.3);if(style==='dots')for(let i=0;i<8;i++){let a=rand()*6.28,r=Math.sqrt(rand())*.75;ellipse(x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,.65,.65,'#f9edbaaa')} };
  const stem=(x,y,h,w=2)=>line([[x,y],[x-1,y-h*.5],[x+2,y-h]],'#477e4e',w);
  const bloom=(x,y,r,col,n=8,shape='round')=>{for(let j=0;j<n;j++){let a=j*6.283/n;c.save();c.translate(x,y);c.rotate(a);ellipse(0,-r*.57,shape==='point'?r*.29:r*.42,r*.67,grad(-r*.35,-r,r*.3,0,col));c.restore()}ellipse(x,y,r*.34,r*.3,grad(x-r*.3,y-r*.3,x+r*.3,y+r*.3,/sunflower/i.test(k)?'#805737':'#d8b453'));for(let j=0;j<5;j++)ellipse(x+(rand()-.5)*r*.46,y+(rand()-.5)*r*.38,.7,.65,'#f5e2a0');};

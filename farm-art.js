@@ -1,0 +1,199 @@
+/* Original painted game sprites and materials, packed into one 256px-cell atlas. */
+const FarmArt = (() => {
+  const image = new Image();
+  const script = document.currentScript;
+  const textures = [];
+  const ripe = {
+    carrot: 14, corn: 15, lettuce: 16, tomato: 17, eggplant: 18,
+    strawberry: 19, pumpkin: 20, watermelon: 21, apple: 22, sunflower: 23,
+    rose: 24, lavender: 25, orchid: 26, succulent: 27,
+    potato: 32, purpleCabbage: 33, rice: 34, sugarcane: 35, orange: 36,
+    banana: 37, grape: 38, lotus: 39, cactus: 40, fern: 41, bonsai: 42,
+    heritageApricot: 43, blackTulip: 44, heritageChrysanthemum: 45
+  };
+  let ready = false;
+
+  function cell(index) {
+    return [index % 8 * 256, Math.floor(index / 8) * 256];
+  }
+
+  const loaded = new Promise(resolve => {
+    image.onload = () => {
+      if (image.naturalWidth !== 2048 || image.naturalHeight !== 1536) {
+        resolve(false);
+        return;
+      }
+      for (let index = 28; index < 32; index++) {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 256;
+        tile.getContext('2d').drawImage(image, ...cell(index), 256, 256, 0, 0, 256, 256);
+        textures.push(tile);
+      }
+      ready = true;
+      resolve(true);
+    };
+    image.onerror = () => resolve(false);
+    image.src = script?.dataset.atlas || 'assets/farm-atlas.webp';
+  });
+
+  function stamp(c, index, x, y, size, flip = false) {
+    c.save();
+    c.translate(x, y);
+    if (flip) c.scale(-1, 1);
+    c.drawImage(image, ...cell(index), 256, 256, -size / 2, -size, size, size);
+    c.restore();
+  }
+
+  function crop(c, kind, stage) {
+    if (!ready) return false;
+    if (stage === 0) {
+      const sprout = (kind.length + kind.charCodeAt(0)) % 2 ? 12 : 46;
+      stamp(c, sprout, 38, 75, 27);
+      stamp(c, sprout, 56, 77, 31, true);
+      return true;
+    }
+    if (stage === 1 && Object.hasOwn(ripe, kind)) {
+      stamp(c, 13, 40, 77, 42);
+      stamp(c, 12, 64, 77, 26, true);
+      return true;
+    }
+    if (!Object.hasOwn(ripe, kind)) return false;
+    c.save();
+    if (stage === 2) c.filter = 'saturate(.76)';
+    stamp(c, ripe[kind], 48, 77, stage === 2 ? 64 : 82);
+    c.restore();
+    return true;
+  }
+
+  function outline(points, corner = 0) {
+    const path = new Path2D();
+    for (let i = 0; i < points.length; i++) {
+      const [x, y] = points[i];
+      const before = points[(i + points.length - 1) % points.length];
+      const after = points[(i + 1) % points.length];
+      const start = [x + (before[0] - x) * corner, y + (before[1] - y) * corner];
+      const end = [x + (after[0] - x) * corner, y + (after[1] - y) * corner];
+      if (i === 0) path.moveTo(...start);
+      else path.lineTo(...start);
+      path.quadraticCurveTo(x, y, ...end);
+    }
+    path.closePath();
+    return path;
+  }
+
+  function material(c, key, path, opacity, transform) {
+    c.save();
+    c.globalAlpha = opacity;
+    const pattern = c.createPattern(textures[key], 'repeat');
+    pattern.setTransform(new DOMMatrix(transform));
+    c.fillStyle = pattern;
+    c.fill(path);
+    c.restore();
+  }
+
+  function creek(c, points, palette, winter) {
+    const path = outline(points, .22);
+    c.lineJoin = 'round';
+    c.strokeStyle = winter ? '#c5d8d0' : '#9c9d6f';
+    c.lineWidth = 17;
+    c.stroke(path);
+    c.strokeStyle = winter ? '#edf4e9' : '#dad5a2';
+    c.lineWidth = 9;
+    c.stroke(path);
+    c.fillStyle = palette.water[0];
+    c.fill(path);
+    material(c, 3, path, winter ? .36 : .88, [.9, 0, 0, .67, 0, 0]);
+    c.strokeStyle = '#edfff0b0';
+    c.lineWidth = 2;
+    c.stroke(path);
+  }
+
+  function bed(r, h, colors) {
+    const c = r.ctx, {a, b, index} = h;
+    const diamond = [[a, b - 26], [a + 54, b], [a, b + 26], [a - 54, b]];
+    const top = outline(diamond, .09);
+    const edge = new Path2D();
+    edge.addPath(top, new DOMMatrix().translate(0, 6));
+    c.fillStyle = colors[2];
+    c.fill(edge);
+    c.lineWidth = 1.4;
+    c.strokeStyle = '#62442e';
+    c.stroke(edge);
+    const light = c.createLinearGradient(a - 35, b - 23, a + 30, b + 23);
+    light.addColorStop(0, colors[0]);
+    light.addColorStop(1, colors[1]);
+    c.fillStyle = light;
+    c.fill(top);
+    material(c, 1, top, .43, [.43, .22, -.45, .23, index * 27, index * 9]);
+    c.strokeStyle = colors[0];
+    c.stroke(top);
+    for (const x of [-17, 0, 17]) {
+      const y = x * -.5;
+      const drift = (index + x + 18) % 3 - 1;
+      r.line([[a + x - 19, b + y - 10], [a + x - 5, b + y - 3 + drift], [a + x + 8, b + y + 3], [a + x + 19, b + y + 10]], colors[2], 2.2);
+      r.line([[a + x - 16, b + y - 6], [a + x, b + y + 2 + drift], [a + x + 16, b + y + 11]], colors[0], 1);
+    }
+  }
+
+  function ground(r, palette, soils) {
+    const c = r.ctx, season = r.groundSeason, winter = season === 3;
+    const land = new Path2D();
+    land.rect(0, 0, 1000, 650);
+    const wash = c.createLinearGradient(85, 80, 825, 560);
+    wash.addColorStop(0, palette.grass[0]);
+    wash.addColorStop(.52, palette.grass[1]);
+    wash.addColorStop(1, palette.grass[0]);
+    c.fillStyle = wash;
+    c.fill(land);
+    material(c, 0, land, winter ? .19 : .68, [.92, -.06, .08, .68, 0, 0]);
+
+    creek(c, [[22, 0], [142, 0], [102, 147], [155, 221], [182, 279], [152, 361], [78, 440], [110, 537], [93, 650], [22, 650], [30, 539], [0, 458], [66, 333], [93, 279], [64, 234], [15, 162]], palette, winter);
+    creek(c, [[1000, 245], [1000, 650], [559, 650], [584, 571], [705, 518], [786, 447], [823, 343], [927, 265]], palette, winter);
+    const plot = outline([r.project(-.62, -.62), r.project(4.63, -.62), r.project(4.63, 4.63), r.project(-.62, 4.63)], .025);
+    c.lineWidth = 6;
+    c.strokeStyle = '#74664c78';
+    c.stroke(plot);
+    c.fillStyle = palette.path;
+    c.fill(plot);
+    material(c, 2, plot, .87, [.57, .29, -.57, .29, 16, 12]);
+    const trails = [
+      [[127, 278], [163, 253], [238, 216], [380, 136], [408, 150], [250, 241], [171, 286], [147, 303]],
+      [[492, 138], [558, 96], [654, 123], [768, 192], [805, 261], [778, 280], [735, 211], [642, 155], [561, 123], [520, 154]],
+      [[659, 391], [681, 376], [752, 407], [814, 417], [825, 441], [749, 430]]
+    ];
+    for (const points of trails) {
+      const path = outline(points, .16);
+      c.fillStyle = palette.path;
+      c.fill(path);
+      material(c, 2, path, .85, [.58, .28, -.55, .29, 0, 0]);
+    }
+
+    for (const h of r.hits) bed(r, h, soils[r.groundSoils?.[h.index]] || soils.loam);
+
+    const tree = season === 2 ? 5 : season === 0 ? 4 : 3;
+    const props = [
+      [tree, 158, 158, 146], [3, 565, 135, 113, true], [tree, 787, 170, 145],
+      [0, 286, 200, 158], [1, 650, 184, 120], [0, 750, 257, 159, true],
+      [8, 95, 226, 71], [6, 201, 219, 68], [7, 341, 185, 46], [10, 345, 158, 50],
+      [2, 141, 292, 144], [7, 227, 265, 44], [6, 168, 351, 68],
+      [8, 120, 373, 80], [8, 143, 403, 48], [7, 181, 382, 50], [7, 760, 309, 63],
+      [9, 209, 356, 86, true], [9, 261, 383, 82, true], [9, 314, 411, 82, true],
+      [9, 626, 427, 84], [9, 682, 400, 82], [9, 737, 374, 82],
+      [6, 228, 401, 77], [7, 280, 433, 58], [7, 730, 417, 52], [8, 793, 405, 73],
+      [2, 806, 465, 132, true], [8, 713, 485, 95], [8, 660, 530, 72, true], [7, 692, 468, 48],
+      [tree, 202, 487, 149], [6, 345, 474, 70], [6, 613, 478, 78],
+      [11, 300, 579, 161], [tree, 132, 563, 149, true], [5, 793, 585, 150],
+      [7, 429, 531, 52], [6, 535, 552, 67]
+    ];
+    props.sort((a, b) => a[2] - b[2]);
+    if (winter) c.filter = 'saturate(.56) brightness(1.11)';
+    for (const prop of props) stamp(c, ...prop);
+    c.filter = 'none';
+  }
+
+  function resident(c, x, y) {
+    stamp(c, 47, x, y, 46);
+  }
+
+  return {loaded, get ready() { return ready; }, ground, crop, resident};
+})();

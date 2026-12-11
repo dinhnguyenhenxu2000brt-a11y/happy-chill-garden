@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.8.20 — Big Art Update
+
+- Atlas gốc cho cảnh làng ven suối, hàng rào, cầu, nhà, cây, hoa và vật liệu ruộng. Các ô trồng và dấu hiệu thu hoạch tiếp tục phản ánh trạng thái Game.
+- Sprite vẽ tay cho cây trồng tiêu biểu, bổ sung chi tiết lá cho các hồ sơ còn lại, tái sử dụng sprite ở hình thu nhỏ.
+- Làm mới thanh trên, bảng và thông báo. Nền tĩnh được lưu đệm theo mùa và loại đất, độ phân giải Canvas giới hạn ở 2×.
+
 # Happy Chill Garden 1.6.20 — Botanical Art Evolution
 20 mốc công việc trong một bản phát hành, không phải 20 bản nguồn độc lập.
 

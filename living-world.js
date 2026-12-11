@@ -1,9 +1,20 @@
-// Decorative world layer. No gameplay state changes, no new interval, no external assets.
+// Decorative world layer. No gameplay state changes or new interval.
 let livingMotion=false,livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
 function livingPhase(now){return Math.floor(now/250)%240;}
 function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+4*s,y-2*s],[x+8*s,y+2*s]],'#567469',1.6*s);}
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
 function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingMotion?livingPhase(now):0;
+ if(typeof FarmArt!=='undefined'&&FarmArt.ready){
+  const drift=Math.sin(phase/12)*14;
+  FarmArt.resident(r.ctx,661+drift,214+drift*.5);
+  if(w.night){
+   for(const [x,y] of [[282,162],[650,153],[771,225]]){
+    r.ellipse(x,y,10,8,'#ffce6b32');
+    r.ellipse(x,y,2.6,3.8,'#ffe2a5');
+   }
+  }
+  return;
+ }
  // Outside the 25 interactive plots, aligned to the existing camera.
  r.line([[745,225],[785,245],[825,225]],'#d2bc83',13);r.line([[745,225],[785,245],[825,225]],'#ebd6a8',8);
  for(let i=0;i<4;i++){const x=765+i*18,y=230+i*8;r.ellipse(x,y+2,8,3,'#456b3d35');r.line([[x,y],[x,y-9]],'#477b4d',2);r.ellipse(x-3,y-9,3,3,w.season===3?'#d8e9eb':'#e4bd63');r.ellipse(x+3,y-10,3,3,w.season===0?'#e9a8c2':'#f4dda2');}
