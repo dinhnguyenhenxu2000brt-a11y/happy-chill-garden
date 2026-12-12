@@ -1,5 +1,28 @@
 // Decorative world layer. No gameplay state changes or new interval.
-let livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
+let livingVisible=true,livingRegionVisible=true,livingAtlasVisible=true,livingAvatarVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
+const livingEffects=new Map();
+function livingEnabled(){return state.livingMotion===true&&!environmentReducedMotion()&&!document.hidden;}
+function livingFeedback(node,kind='panel'){
+ if(!livingEnabled()||!node?.animate||!node.getClientRects().length)return;
+ const rect=node.getBoundingClientRect();
+ if(rect.bottom<=0||rect.top>=innerHeight||rect.right<=0||rect.left>=innerWidth)return;
+ livingEffects.get(node)?.cancel();
+ if(livingEffects.size>=4){
+  const [old,animation]=livingEffects.entries().next().value;
+  animation.cancel();livingEffects.delete(old);
+ }
+ const frames=kind==='reward'?
+  [{boxShadow:'inset 0 0 0 2px #d6ad55'},{boxShadow:'inset 0 0 0 0 transparent'}]:
+  kind==='item'?[{opacity:.65,scale:'.985'},{opacity:1,scale:'1'}]:[{opacity:.78},{opacity:1}];
+ const animation=node.animate(frames,{duration:kind==='reward'?420:220,easing:'ease-out'});
+ livingEffects.set(node,animation);
+ const finish=()=>{if(livingEffects.get(node)===animation)livingEffects.delete(node);};
+ animation.finished.then(finish,finish);
+}
+function livingClearEffects(){
+ for(const effect of livingEffects.values())effect.cancel();
+ livingEffects.clear();
+}
 function livingPhase(now){return now%60000/250;}
 function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+4*s,y-2*s],[x+8*s,y+2*s]],'#567469',1.6*s);}
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
@@ -13,17 +36,24 @@ function livingReact(action){
 function livingResident(now){
  if(typeof FarmArt==='undefined'||!FarmArt.ready)return null;
  const motion=livingCanDraw();
- if(motion&&livingGesture&&now-livingGesture.at<570){
-  return {...livingGesture.actor,step:0,action:livingGesture.action};
- }
- livingGesture=null;
  const seconds=now/1000;
  const walk=motion?(1-Math.cos(seconds*.52)):0;
  const i=Math.min(residentPath.length-2,Math.floor(walk));
  const amt=walk-i;
  const [a,b]=[residentPath[i],residentPath[i+1]];
- return {x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
-  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0};
+ const actor={x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
+  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0,
+  breath:motion?Math.sin(seconds*2.2):0};
+ if(motion&&livingGesture){
+  const age=now-livingGesture.at,still=livingGesture.actor;
+  if(age<500)return {...still,step:0,breath:actor.breath,action:livingGesture.action,pose:Math.sin(Math.PI*Math.max(0,age)/500)};
+  if(age<820){
+   const t=(age-500)/320,ease=t*t*(3-2*t);
+   return {...actor,x:still.x+(actor.x-still.x)*ease,y:still.y+(actor.y-still.y)*ease,step:actor.step*ease};
+  }
+ }
+ livingGesture=null;
+ return actor;
 }
 function livingView(r){
  const {left,top,right,bottom}=r.worldViewport();
@@ -41,16 +71,18 @@ function drawLivingGround(r,w,now){
   const mix=(time*1000/flowPeriod+i*.31)%1;
   const size=4+Math.sin(mix*Math.PI)*9;
   FarmArt.waterRipple(r,x+dx*mix,y+dy*mix,size,w.night);
+  if(w.weather===2&&i%3===0)r.ellipse(x-dx*.45,y-dy*.25,2+mix*6,.65,'#d9f2ed58');
+  if(!compact&&i%3===1)r.line([[x+dx*mix-3,y+dy*mix+4],[x+dx*mix+2,y+dy*mix+3],[x+dx*mix+7,y+dy*mix+5]],'#e8f6df63',1);
  }
  const pondX=306,pondY=542;
  if(visible(pondX,pondY,20)){
   const pulse=(time*.52)%1;
   r.line([[pondX-12-pulse*6,pondY],[pondX,pondY+2+pulse*2],[pondX+12+pulse*6,pondY]],'#e2f8ef81',1);
  }
- if(w.season===2&&!w.night){
+ if((w.season===0||w.season===2)&&!w.night){
   for(let i=0;i<(compact?3:6);i++){
    const x=103+(time*8+i*15)%125,y=171+i*19+Math.sin(time+i)*7;
-   if(visible(x,y))r.ellipse(x,y,2.7,1.2,'#c68e54a8');
+   if(visible(x,y))r.ellipse(x,y,2.7,1.2,w.season===0?'#f4bdc6a0':'#c68e54a8');
   }
  }
 }
@@ -62,6 +94,7 @@ function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?liv
    const lamps=[[650,153],...buildings.map(o=>[o.x,o.y-o.size*.26])];
    const visible=livingView(r);
    for(const [x,y] of lamps)if(visible(x,y,12)){
+    if(livingCanDraw())r.ellipse(x,y,12+Math.sin(now/900+x)*1.7,9,'#ffce6b19');
     FarmArt.lampGlow(r,x,y);
    }
   }
@@ -79,14 +112,14 @@ function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?liv
 const REGION_SCENES={
  farm:['#86aa76','#a9c78a','farm','#829e65'],village:['#89ad79','#c5d29a','market','#c78d61'],forest:['#648c69','#a3bf8b','forest','#87a46b'],jade:['#86ac83','#c2d2a2','rice','#c1b16a'],highland:['#91aa91','#b6c39b','terrace','#a6b76c'],cloud:['#779d86','#bfd0ac','tea','#71965a'],coast:['#92bbaa','#e0d2a5','orchard','#edab53'],woodhill:['#8fac78','#c8d5a0','orchard','#c4d17b'],silk:['#8fab85','#d2d8b0','silk','#a68aab'],silverpeak:['#a1b6bc','#dce5dd','alpine','#b8d7de'],flowerhamlet:['#8db17e','#d4dba7','flowers','#d39da8'],springwharf:['#98b58a','#d4d6a5','orchard','#e6c861'],saltmarsh:['#9fbdb2','#dfe5d5','salt','#a2d3cf'],moonwharf:['#88a997','#c4d2ab','orchard','#d1be6a'],riverbank:['#8daa81','#c5d1a2','orchard','#be7571'],peachhill:['#9fb88b','#d6d6af','orchard','#dba4b2']
 };
-function sceneTree(x,y,s=1,fruit='',season=1){const leaf=['#91b783','#6f9e70','#c3a268','#99b4ad'][season]||'#6f9e70',light=['#c1d7a0','#a1c18c','#e4c18c','#d5dfd4'][season]||'#a1c18c';return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="5" rx="23" ry="8" fill="#365b4e" opacity=".15"/><path d="M-4 3L-2 -34 4 -33 5 2Z" fill="#977858"/><path d="M0 -11l-12 -20M1 -19l13 -18" stroke="#977858" stroke-width="2"/><path d="M-22 -22Q-34 -36 -19 -48Q-22 -64 -4 -64Q12 -76 23 -58Q41 -49 29 -35Q32 -19 14 -19Q-4 -10 -22 -22Z" fill="${leaf}" stroke="#5d8969" stroke-width="1"/><path d="M-21 -41Q-28 -53 -9 -56Q-3 -70 12 -60Q29 -59 25 -44Q16 -32 6 -40Q-9 -30 -21 -41Z" fill="${light}"/><path d="M-17 -44q8 -8 14 -2m11 -7q8 -4 12 3m-24 19q8 -6 13 -3" stroke="#edf1ce" opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/>${fruit?Array.from({length:7},(_,i)=>`<circle cx="${-18+i*6}" cy="${-34-(i*13)%21}" r="3.3" fill="${fruit}" stroke="#725a49" stroke-opacity=".22"/>`).join(''):''}</g>`;}
+function sceneTree(x,y,s=1,fruit='',season=1){const leaf=['#91b783','#6f9e70','#c3a268','#99b4ad'][season]||'#6f9e70',light=['#c1d7a0','#a1c18c','#e4c18c','#d5dfd4'][season]||'#a1c18c';return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="5" rx="23" ry="8" fill="#365b4e" opacity=".15"/><path d="M-4 3L-2 -34 4 -33 5 2Z" fill="#977858"/><path d="M0 -11l-12 -20M1 -19l13 -18" stroke="#977858" stroke-width="2"/><g class="living-tree" style="--tree-delay:-${(x+y)%9/2}s"><path d="M-22 -22Q-34 -36 -19 -48Q-22 -64 -4 -64Q12 -76 23 -58Q41 -49 29 -35Q32 -19 14 -19Q-4 -10 -22 -22Z" fill="${leaf}" stroke="#5d8969" stroke-width="1"/><path d="M-21 -41Q-28 -53 -9 -56Q-3 -70 12 -60Q29 -59 25 -44Q16 -32 6 -40Q-9 -30 -21 -41Z" fill="${light}"/><path d="M-17 -44q8 -8 14 -2m11 -7q8 -4 12 3m-24 19q8 -6 13 -3" stroke="#edf1ce" opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/>${fruit?Array.from({length:7},(_,i)=>`<circle cx="${-18+i*6}" cy="${-34-(i*13)%21}" r="3.3" fill="${fruit}" stroke="#725a49" stroke-opacity=".22"/>`).join(''):''}</g></g>`;}
 function sceneHouse(x,y,s=1,roof='#b88464',stall=false){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="12" rx="52" ry="14" fill="#455e45" opacity=".14"/><path d="M-44 -33L0 -11 47 -34V8L0 30 -44 9Z" fill="#d9bf92" stroke="#9f8969"/><path d="M-44 -33L0 -11V30L-44 9Z" fill="#f2dfb7"/><path d="M-52 -32L-11 -77 40 -52 0 -7Z" fill="${roof}" stroke="#9e795f"/><path d="M-11 -77L39 -78 55 -33 40 -52Z" fill="#976b55"/><path d="M-46 -33L-10 -72 36 -50 0 -12" fill="none" stroke="#f2d1ad" stroke-width="2" opacity=".6"/>${Array.from({length:4},(_,i)=>`<path d="M${-39+i*9} ${-42-i*8}l47 24" stroke="#785a48" stroke-opacity=".25" fill="none"/>`).join('')}<path d="M-28 -10l15 8v23l-15 -8Z" fill="#83654d"/><path d="M10 -9l18 -9v14L10 5Z" fill="#a5d1d0" stroke="#f7e8cb" stroke-width="2"/><path d="M19 -14v14" stroke="#f7e8cb"/><path d="M-42 5l41 20 46 -22" fill="none" stroke="#aa8a64" stroke-width="2"/>${stall?'<path d="M-49 -12L-8 9 -8 22 -49 1Z" fill="#f4df9f"/><path d="M-49 -12l9 4v13l-9 -4m18 -4l9 4v13l-9 -4m18 -4l5 2v13l-5 -2" fill="#c78678"/><path d="M-48 0v19M-9 20v18" stroke="#927557" stroke-width="2"/>':''}</g>`;}
 function sceneBed(x,y,mode,color){let rows='';for(let j=0;j<3;j++)for(let i=0;i<5;i++){const a=-34+i*13+j*8,b=-8-i*6+j*7;rows+=`<g transform="translate(${a} ${b})"><path d="M0 2Q-8 -7 -5 -10Q0 -9 1 -2Q6 -12 9 -7Q6 0 0 2" fill="#6c9862"/><path d="M0 1v-8" stroke="#557f55" stroke-width="1"/>${mode==='flowers'?`<circle cy="-9" r="4" fill="${color}"/><circle cy="-9" r="1.3" fill="#e6c678"/>`:mode==='rice'||mode==='tea'||mode==='terrace'?`<path d="M0 -7l-3 -5m3 5l3 -6" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`:`<ellipse cx="3" cy="-2" rx="3" ry="2.5" fill="${color}"/>`}</g>`;}return `<g transform="translate(${x} ${y})"><path d="M-60 -3L12 -39 64 -13 -7 23Z" fill="#8b7556" stroke="#b9a27b" stroke-width="3"/><path d="M-60 -3L-7 23 64 -13V-8L-7 29 -60 2Z" fill="#aa8f6a"/>${rows}</g>`;}
 function sceneLantern(x,y){return `<g transform="translate(${x} ${y})"><path d="M0 4V-30l8 -4" stroke="#927457" stroke-width="2.7" fill="none"/><rect x="4" y="-35" width="8" height="12" rx="2" fill="#edc77d" stroke="#a88956"/><path d="M3 -35h10" stroke="#987755" stroke-width="2"/></g>`;}
 function livingRegionArt(id,season=1){const [grass,light,mode,accent]=REGION_SCENES[id]||REGION_SCENES.farm;const water=['jade','coast','springwharf','saltmarsh','moonwharf','riverbank'].includes(id),mountain=['highland','silverpeak','cloud'].includes(id),orchard=mode==='orchard',snow=season===3||mode==='alpine',pal=snow?'#dce5db':season===2?'#d6c69a':light;
- let out=`<svg viewBox="0 0 640 310" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="640" height="310" fill="${pal}"/><path d="M0 70Q70 10 145 42T310 24T470 39T640 14V150H0Z" fill="${grass}" opacity=".82"/><path d="M0 120Q96 45 190 96T390 70T640 70V310H0Z" fill="${grass}"/><path d="M-20 222L337 40 676 211 320 387Z" fill="${pal}" stroke="#b5c3a0" stroke-width="3"/>`;
+ let out=`<svg viewBox="0 0 640 310" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="640" height="310" fill="${pal}"/><path d="M0 70Q70 10 145 42T310 24T470 39T640 14V150H0Z" fill="${grass}" opacity=".82"/><path d="M0 120Q96 45 190 96T390 70T640 70V310H0Z" fill="${grass}"/><g class="living-clouds" fill="#fff8e1" opacity=".3"><ellipse cx="115" cy="36" rx="57" ry="13"/><ellipse cx="497" cy="42" rx="68" ry="15"/></g><path d="M-20 222L337 40 676 211 320 387Z" fill="${pal}" stroke="#b5c3a0" stroke-width="3"/>`;
  if(mountain)out+=`<path d="M-30 93L70 5 127 51 185 -8 279 88 350 19 450 100Z" fill="#799c9b"/><path d="M70 5l-25 39 28 -12 20 11zM185 -8l-39 40 39 -13 33 19zM350 19l-27 33 26 -10 27 10z" fill="#e4ebe2"/>`;
- if(water)out+=`<path d="M-25 147Q90 190 160 133T333 102Q430 112 484 65T655 48L665 110Q560 91 492 122T332 155Q236 159 166 191T-25 212Z" fill="#8bbfc2" stroke="#d7e3c5" stroke-width="7"/><path d="M-10 174Q90 209 170 157T330 128Q430 138 489 90T648 79" fill="none" stroke="#e1f2e5" stroke-width="2" stroke-dasharray="22 14 7 19"/>`;
+ if(water)out+=`<path d="M-25 147Q90 190 160 133T333 102Q430 112 484 65T655 48L665 110Q560 91 492 122T332 155Q236 159 166 191T-25 212Z" fill="#8bbfc2" stroke="#d7e3c5" stroke-width="7"/><path class="living-water" d="M-10 174Q90 209 170 157T330 128Q430 138 489 90T648 79" fill="none" stroke="#e1f2e5" stroke-width="2" stroke-dasharray="22 14 7 19"/>`;
  out+=`<path d="M-20 297L430 71 670 192M102 40L540 263" fill="none" stroke="#b6a07c" stroke-width="29" stroke-linejoin="round"/><path d="M-20 297L430 71 670 192M102 40L540 263" fill="none" stroke="#e5d5ae" stroke-width="24" stroke-linejoin="round"/>`;
  for(let i=0;i<110;i++){const x=12+(i*97)%614,y=12+(i*43)%284;out+=`<path d="M${x} ${y}l4 -3 4 2" fill="none" stroke="#f0edc8" stroke-opacity=".52" stroke-width="1.7" stroke-linecap="round"/>`;}
  // Small engraved paving stones and layered plants give depth without filters or raster assets.
@@ -105,7 +138,7 @@ function livingRegionArt(id,season=1){const [grass,light,mode,accent]=REGION_SCE
  for(const [x,y] of [[356,163],[475,233]])add(y,sceneLantern(x,y));
  add(244,`<g class="living-walker" transform="translate(339 244)"><g><ellipse cy="3" rx="9" ry="4" fill="#48674733"/><path d="M-3 -7l-2 10M3 -7l2 10" stroke="#65584b" stroke-width="3"/><rect x="-6" y="-20" width="12" height="16" rx="5" fill="#b78b70"/><circle cy="-24" r="6" fill="#efcfa8"/><path d="M-9 -28H9" stroke="#957351" stroke-width="4"/></g></g>`);
  out+=objects.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');out+=`<g class="living-bird" fill="none" stroke="#59796c" stroke-width="1.8" stroke-linecap="round"><path d="M245 37q6 -5 12 0q6 -5 12 0M280 28q5 -4 10 0q5 -4 10 0"/></g></svg>`;return out;}
-function atlasLandscape(){let out='<svg viewBox="0 0 400 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="360" fill="#c9d5aa"/><path d="M0 90L70 8 135 83 183 17 265 91 333 18 400 66V0H0Z" fill="#8ca8a1"/><path d="M-15 321Q100 245 151 266T267 178Q310 119 420 116L420 164Q341 157 299 223T159 304Q83 291 -15 356Z" fill="#8abdc2" stroke="#e2e6c7" stroke-width="5"/><path d="M37 36Q127 76 173 155T350 322M37 323Q124 221 207 187T365 32" stroke="#e7d3a9" stroke-width="14" fill="none"/>';for(let i=0;i<17;i++){const x=12+(i*71)%374,y=47+(i*59)%290;out+=sceneTree(x,y,.38,'',1);}return out+'</svg>';}
+function atlasLandscape(){let out='<svg viewBox="0 0 400 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="360" fill="#c9d5aa"/><path d="M0 90L70 8 135 83 183 17 265 91 333 18 400 66V0H0Z" fill="#8ca8a1"/><path d="M-15 321Q100 245 151 266T267 178Q310 119 420 116L420 164Q341 157 299 223T159 304Q83 291 -15 356Z" fill="#8abdc2" stroke="#e2e6c7" stroke-width="5"/><path class="living-water" d="M-8 331Q93 265 144 285T271 201Q335 148 410 139" fill="none" stroke="#ecf9ea" opacity=".65" stroke-width="2" stroke-dasharray="12 24"/><g class="living-clouds" fill="#f7f6e5" opacity=".45"><ellipse cx="94" cy="56" rx="31" ry="8"/><ellipse cx="301" cy="71" rx="38" ry="9"/></g><path d="M37 36Q127 76 173 155T350 322M37 323Q124 221 207 187T365 32" stroke="#e7d3a9" stroke-width="14" fill="none"/>';for(let i=0;i<17;i++){const x=12+(i*71)%374,y=47+(i*59)%290;out+=sceneTree(x,y,.38,'',1);}return out+'</svg>';}
 function syncLivingRegion(now=Date.now()){
  const node=$('livingRegion');
  if(!node||!$('mapPanel').open)return;
@@ -119,7 +152,7 @@ function syncLivingRegion(now=Date.now()){
  setText('livingRegionInfo',name+' · '+SEASONS[w.season].name+' · '+phase+' · '+worldWeatherLabel(w));
 }
 function livingActive(){
- return state.livingMotion===true&&!environmentReducedMotion()&&!document.hidden&&!$('featureDrawer')?.open;
+ return livingEnabled()&&!$('featureDrawer')?.open;
 }
 function livingCanDraw(){
  return livingActive()&&livingVisible&&!$('farmArea').hidden;
@@ -132,11 +165,17 @@ function livingLoop(t){
 }
 function syncLivingWorld(now=Date.now()){
  const motion=state.livingMotion===true;
- document.body.classList.toggle('living-motion',livingActive()&&livingRegionVisible&&$('mapPanel').open);
+ const mapOpen=livingActive()&&$('mapPanel').open;
+ document.body.classList.toggle('living-motion',mapOpen&&livingAtlasVisible);
+ document.body.classList.toggle('living-region-motion',mapOpen&&livingRegionVisible);
+ document.body.classList.toggle('living-ui-motion',livingEnabled());
+ document.body.classList.toggle('living-avatar-motion',livingActive()&&livingAvatarVisible);
+ if(!livingEnabled())livingClearEffects();
+ else for(const [node,animation] of livingEffects)if(!node.getClientRects().length){animation.cancel();livingEffects.delete(node);}
  const toggle=$('livingToggle');
  if(toggle.getAttribute('aria-pressed')!==String(motion))toggle.setAttribute('aria-pressed',String(motion));
  if(toggle.disabled!==saveBlocked)toggle.disabled=saveBlocked;
- setText('livingToggle',motion?'Tắt chuyển động nhẹ':'Bật chuyển động nhẹ');
+ setText('livingToggle',motion?'Tắt chuyển động trong Game':'Bật chuyển động trong Game');
  setText('livingStatus',environmentReducedMotion()?'Thiết bị yêu cầu giảm chuyển động.':motion?
   'Chuyển động khi thấy cảnh. Tối đa '+(environmentCompact()?4:10)+' lần vẽ/giây cho hiệu ứng ở ruộng.':
   'Chế độ tĩnh · tiết kiệm pin');
@@ -160,15 +199,17 @@ function initLivingWorld(){
   ExperienceUI.switchArea('map',true);visitRegion('village');
  };
  if('IntersectionObserver' in window){
-  livingVisible=false;livingRegionVisible=false;
+  livingVisible=false;livingRegionVisible=false;livingAtlasVisible=false;livingAvatarVisible=false;
   const obs=new IntersectionObserver(entries=>{
    for(const e of entries){
     if(e.target===$('farm'))livingVisible=e.isIntersecting;
+    else if(e.target===$('worldAtlas'))livingAtlasVisible=e.isIntersecting;
+    else if(e.target===$('characterArt'))livingAvatarVisible=e.isIntersecting;
     else livingRegionVisible=e.isIntersecting;
    }
    syncLivingWorld();
   });
-  obs.observe($('farm'));obs.observe($('regionScene'));
+  obs.observe($('farm'));obs.observe($('regionScene'));obs.observe($('worldAtlas'));obs.observe($('characterArt'));
  }
  document.addEventListener('visibilitychange',()=>syncLivingWorld());
  environmentMotionQuery?.addEventListener?.('change',()=>{syncLivingWorld();requestDraw();});

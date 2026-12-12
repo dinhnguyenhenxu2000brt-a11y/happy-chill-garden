@@ -28,10 +28,10 @@ const FeatureUnlock=(()=>{
    name:'Thành tựu',icon:'🏅',description:'Xem huy hiệu và nhận phần thưởng.'},
   toolUpgradePanel:{level:TOOL_UPGRADES[2].level,keep:s=>s.toolLevel>1,
    name:'Nâng cấp công cụ',icon:'🛠️',description:'Nâng cấp bình tưới.'},
-  batchPlant:{level:HAND_PLANT_LEVEL,keep:s=>techTier(s)>0,on:['batchPlantTool','startBatchPlant'],
+  batchPlant:{level:1,on:['batchPlantTool','startBatchPlant'],
    route:'@batch',name:'Gieo hàng loạt',icon:'🌾',description:'Chọn nhiều ô và xem chi phí trước khi gieo.'},
   techPanel:{level:TECH_TIERS[0].level,keep:s=>techTier(s)>0,
-   name:'Công nghệ nông nghiệp',icon:'🚜',description:'Mua công nghệ để tăng số ô xử lý mỗi lượt.'},
+   name:'Công nghệ nông nghiệp',icon:'🚜',description:'Mua công nghệ để tăng số ô máy xử lý mỗi lượt.'},
   home:{level:HomeCore.upgrades[1].player,keep:hasHome,
    name:'Nhà & Vườn',icon:'🏡',description:'Mở Nhà phổ thông và sắp xếp nội thất.'},
   infraPanel:{level:INFRA_TIERS.seed[0].level,keep:s=>Object.values(s.infrastructure?.tiers||{}).some(Boolean),
@@ -66,6 +66,7 @@ const FeatureUnlock=(()=>{
   $('unlockTitle').textContent='Đã mở: '+label;
   $('unlockDetail').textContent=pending.map(id=>definitions[id].description).join(' ');
   $('unlockOpen').dataset.feature=openRoute(target);
+  livingFeedback(node,'reward');
  }
  function clear(){pending=[];toast();}
 

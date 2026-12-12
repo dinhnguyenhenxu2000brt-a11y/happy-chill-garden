@@ -18,6 +18,7 @@ const ExperienceUI = (() => {
 
  function switchArea(next,focus=false){
   if(!Object.hasOwn(areas,next)||!FeatureUnlock.available(next,state))return;
+  const changed=next!==area;
   if(next!=='farm')GardenDecoration.exit();
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
   if(area!==next){FarmFeedback.cancel();if(next!=='home'&&area!=='home')PlotDetails.close();}
@@ -35,6 +36,7 @@ const ExperienceUI = (() => {
   }
   syncSeeds();
   if(area==='farm')requestDraw();
+  else if(changed)livingFeedback($(areas[area]));
   plot();
   syncLivingWorld();
   if(focus){
@@ -98,6 +100,7 @@ const ExperienceUI = (() => {
   GardenDecoration.sync();
   $('drawerContent').scrollTop=drawerScroll.get(key)||0;
   $('drawerClose').focus({preventScroll:true});
+  livingFeedback($('drawerContent'));
   syncLivingWorld();
  }
 
@@ -239,8 +242,11 @@ const ExperienceUI = (() => {
   const stage=$('farm').parentElement;
   const fitFrame=()=>{
    if(!stage.clientWidth||!stage.clientHeight)return;
-   const height=portrait.matches?Math.max(460,stage.clientHeight*760/stage.clientWidth):460;
-   renderer.resizeFrame(height);
+   const ratio=stage.clientWidth/stage.clientHeight;
+   const {left,right,top,bottom}=renderer.world;
+   const baseWidth=Math.max(760,460*ratio);
+   const width=Math.min(baseWidth,right-left-72,(bottom-top-36)*ratio);
+   renderer.resizeFrame(width/ratio,width);
    if(typeof FarmCamera!=='undefined')FarmCamera.viewportChanged();
    else requestDraw();
   };

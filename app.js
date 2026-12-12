@@ -82,7 +82,15 @@ function update(persist=true){
  syncFertilizerCaption();
  syncCropCategory();
  ExperienceUI.plot();ExperienceUI.brief();BatchFarm.sync();
-}function setFarmTool(next){
+}
+function selectPlantingSeed(key){
+ if(saveBlocked||!unlocked(state,key))return false;
+ kind=key;
+ if(tool==='batch')BatchFarm.open('plant');
+ else setFarmTool('plant');
+ return true;
+}
+function setFarmTool(next){
  GardenDecoration.exit();
  if(next==='batch'){BatchFarm.open();return;}
  FarmCamera.farmMode();tool=next;

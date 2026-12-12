@@ -288,7 +288,7 @@ const Endless = (() => {
    }
    button.textContent=v.done?'Đã nhận':'Nhận thưởng';
    button.disabled=saveBlocked||v.done||v.locked||v.count<v.target;
-   button.onclick=e=>{if(e.detail<=1&&!saveBlocked&&claimQuest(state,q.id,v.stage))update();};
+   button.onclick=e=>{if(e.detail<=1&&!saveBlocked&&claimQuest(state,q.id,v.stage)){update();livingFeedback($('drawerTitle'),'reward');}};
    fragment.append(row);
   });
   $('endlessQuestList').replaceChildren(fragment);
@@ -329,7 +329,7 @@ const Endless = (() => {
     '/'+numbers.format(b.target)+' · '+b.points+' điểm · '+status({count:n,target:b.target,done});
    button.textContent=done?'Đã nhận':'Nhận điểm';
    button.disabled=done||n<b.target||saveBlocked;
-   button.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id))update();};
+   button.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();livingFeedback($('drawerTitle'),'reward');}};
    fragment.append(row);
   });
   $('endlessBadgeList').replaceChildren(fragment);

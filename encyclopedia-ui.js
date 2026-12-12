@@ -35,6 +35,7 @@ const BotanicalEncyclopedia=(()=>{
    if(!selected||saveBlocked||!claimCollection(state,selected.key))return;
    update();
    assign('collectionNotice','Đã nhận thưởng bộ sưu tập.');
+   livingFeedback($('drawerTitle'),'reward');
    assign('message','Đã nhận thưởng bộ sưu tập.');
   };
  }

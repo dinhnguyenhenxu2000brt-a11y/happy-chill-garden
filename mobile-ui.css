@@ -98,7 +98,7 @@
   width:100%;aspect-ratio:auto;border:0
  }
  #farmArea>.world .farm-stage #farm{
-  width:min(100%,165.217cqh);height:auto;max-height:100%;
+  width:100%;height:100%;max-height:100%;
   aspect-ratio:auto;display:block;border:0;box-shadow:none
  }
  #farmArea:has(#plotCard:not([hidden]))>.world .farm-stage,#farmArea:is([data-batch=true],[data-decor=true])>.world .farm-stage{min-height:0}
@@ -349,3 +349,37 @@
 #farmArea[data-decor=true] #message{display:none}
 #farmArea[data-decor=true]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"world" "batch"}
 #decorPlaced{max-width:140px}
+
+@media (prefers-reduced-motion:no-preference){
+ .living-motion #atlasSurface .living-water,.living-region-motion #livingRegion .living-water{
+  animation:hcg-water-flow 8s linear infinite
+ }
+ .living-motion #atlasSurface .living-clouds,.living-region-motion #livingRegion .living-clouds{
+  animation:hcg-cloud-drift 19s ease-in-out infinite alternate
+ }
+ .living-motion #atlasSurface .living-tree,.living-region-motion #livingRegion .living-tree{
+  transform-origin:0 0;animation:hcg-map-breeze 4.7s ease-in-out infinite;animation-delay:var(--tree-delay,0s)
+ }
+ .living-motion #atlasSurface>button[aria-pressed=true]{
+  animation:hcg-pin-highlight 3.4s ease-in-out infinite
+ }
+ .living-avatar-motion #characterPanel:not([hidden]) #characterArt svg{
+  transform-origin:50% 95%;animation:hcg-avatar-breathe 4.9s ease-in-out infinite
+ }
+ .living-avatar-motion #characterPanel:not([hidden]) #characterArt .avatar-eyes{
+  transform-box:fill-box;transform-origin:center;animation:hcg-avatar-blink 7.3s linear infinite
+ }
+ .living-ui-motion :is(#areaNav,#farmActions,#decorBar,#drawerContent) button:active:not(:disabled){
+  filter:brightness(.92)
+ }
+ .living-ui-motion .farm-fx[data-action=water]::before{
+  content:"";position:absolute;left:-8px;top:-9px;width:17px;height:15px;
+  border-top:2px solid #c9f4f5;border-radius:70%;transform:rotate(40deg);pointer-events:none
+ }
+ @keyframes hcg-water-flow{to{stroke-dashoffset:-72}}
+ @keyframes hcg-cloud-drift{from{transform:translateX(-18px)}to{transform:translateX(29px)}}
+ @keyframes hcg-map-breeze{0%,100%{transform:skewX(-1deg)}50%{transform:skewX(1.4deg)}}
+ @keyframes hcg-pin-highlight{0%,100%{outline:2px solid #efd88e80}50%{outline:3px solid #efd88ed0}}
+ @keyframes hcg-avatar-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.99)}}
+ @keyframes hcg-avatar-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+}

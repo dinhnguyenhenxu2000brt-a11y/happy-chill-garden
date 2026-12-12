@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.9.20 — Living World Evolution
+
+- 2.9.1–2.9.5 — Tách xem trước giống khỏi giống đã xác nhận, cập nhật công cụ ngay và bỏ giới hạn cấp độ, công nghệ đối với gieo thủ công. Giữ giới hạn máy.
+- 2.9.6–2.9.10 — Mở vùng quan sát theo kích thước khung. Dùng chung phép chiếu cho vẽ và vùng chạm. Cho kéo ở 100% trong ranh giới địa hình.
+- 2.9.11–2.9.15 — Làm mềm chuyển động cư dân, thêm biến thiên gió, phản chiếu mặt nước, giọt mưa, cánh hoa và hiệu ứng tưới.
+- 2.9.16–2.9.20 — Thêm chuyển động cho bản đồ, Avatar và chuyển tiếp nhẹ trong các bảng chức năng. Dừng hiệu ứng khi khuất, ẩn tab hoặc bật giảm chuyển động. Kiểm thử bản HTML độc lập.
+
 # Happy Chill Garden 2.8.20 — Garden Decoration
 
 - 2.8.1–2.8.5 — Thêm chế độ trang trí ngoại cảnh và danh mục 12 vật phẩm trong Kho, Cửa hàng.

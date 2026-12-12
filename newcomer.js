@@ -5,7 +5,7 @@ const Newcomer=(()=>{
   seed:['Mở Hạt giống, chọn một giống rồi nhấn Chọn trồng.','#seedToggle, #seeds [data-seed="carrot"], #seedConfirm'],
   supply:['Kiểm tra số hạt đang có. Mua ở Cửa hàng hoặc tiếp tục để Game bổ sung đúng số hạt phổ thông cần gieo.','#seedToggle, #farmMenu'],
   select:['Chạm một ô đất sống đang trống để chọn. Dùng phím mũi tên và Enter trên máy tính.','#farm, #plotInspect'],
-  plant:['Chạm lại ô đã chọn để gieo. Nếu đổi ý, bạn có thể chọn ô trống khác.','#farm'],
+  plant:['Chạm lại ô để gieo giống đã xác nhận. Dùng Gieo hàng loạt để chọn nhiều ô hợp lệ trong ruộng.','#farm'],
   water:['Chạm cây với công cụ Tự động hoặc Tưới.','#farm, #tools [data-tool="water"]'],
   fertilize:['Có sẵn phân. Chọn Bón phân rồi chạm cây.','#farm, #tools [data-tool="fertilize"]'],
   growing:['Theo dõi cây trên ruộng. Khi hiện dấu chín, hãy thu hoạch.','#farm'],
@@ -64,7 +64,10 @@ const Newcomer=(()=>{
   $('guideShop').hidden=active!=='supply';
   $('guideNext').hidden=!['supply','restore','buildings','goals'].includes(active);
   const text=active==='supply'?lesson[0]+' Kho: '+stock(state,kind)+' hạt '+CROPS[kind].name+'.':lesson?.[0]||'';
-  if($('guideText').textContent!==text)$('guideText').textContent=text;
+  if($('guideText').textContent!==text){
+   $('guideText').textContent=text;
+   livingFeedback($('guideText'));
+  }
   const targets=lesson?[...document.querySelectorAll(lesson[1])]:[];
   for(const node of highlighted)if(!targets.includes(node))node.classList.remove('guide-target');
   for(const node of targets)if(!highlighted.includes(node))node.classList.add('guide-target');

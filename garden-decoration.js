@@ -179,7 +179,7 @@ const GardenDecoration=(()=>{
   const p=renderer.clientToWorld(event.clientX,event.clientY);
   if(editing){location(p.x,p.y);return;}
   const objects=layout(state).objects[field]||[];
-  const view=renderer.viewRect(),padX=22*760/view.width/renderer.zoom,padY=22*460/view.height/renderer.zoom;
+  const view=renderer.viewRect(),padX=22*renderer.frameWidth/view.width/renderer.zoom,padY=22*460/view.height/renderer.zoom;
   const found=objects.filter(o=>o.bounds.left<=p.x&&p.x<=o.bounds.right&&o.bounds.top<=p.y&&p.y<=o.bounds.bottom||
    Math.abs(o.x-p.x)<=padX&&Math.abs(o.y-p.y)<=padY).sort((a,b)=>b.depth-a.depth||a.id.localeCompare(b.id))[0];
   if(!found){clear();return;}
@@ -208,7 +208,7 @@ const GardenDecoration=(()=>{
    if(!expected&&['fence','stepping-stones'].includes(assetId)){
     selected=layout(state).items.find(o=>o.assetId===assetId&&!o.pose)||assigned;
    }else selected=assigned;
-   expected=selected.pose;editing=!expected;point=null;update();
+   expected=selected.pose;editing=!expected;point=null;update();livingFeedback($('decorBar'),'item');
   }finally{busy=false;refresh();}
  }
  function key(event){

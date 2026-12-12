@@ -43,7 +43,7 @@ function syncMissions(now=Date.now()){
   button.onclick=()=>{
    if(saveBlocked||!missionAvailable(state,m))return;
    if(claimMission(state,m.id)){
-    update();$('message').textContent='Nhận thưởng +'+money(m.reward);
+    update();livingFeedback($('drawerTitle'),'reward');$('message').textContent='Nhận thưởng +'+money(m.reward);
    }
   };
   row.append(label,button);list.append(row);
@@ -173,7 +173,7 @@ function syncFarmMissions(now=Date.now()){
   label.textContent=farmMissionGroups[m.group]+' · '+m.label;
   bar.max=m.target;bar.setAttribute('aria-label',label.textContent);
   const status=document.createElement('small'),claim=document.createElement('button');
-  claim.type='button';claim.onclick=()=>{if(!saveBlocked&&claimFarmMission(state,m.id))update();};
+  claim.type='button';claim.onclick=()=>{if(!saveBlocked&&claimFarmMission(state,m.id)){update();livingFeedback($('drawerTitle'),'reward');}};
   info.append(label,bar,status);row.append(info,claim);host.append(row);
  }
  const views=FARM_MISSIONS.map(m=>farmMissionView(state,m,now));

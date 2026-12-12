@@ -55,6 +55,9 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Sau mỗi 3 bản cập nhật Game do người dùng yêu cầu đã hoàn thành và kiểm thử đạt, tự động hợp nhất vào `main` và triển khai lên GitHub Pages theo quy trình hiện có. Tính mỗi bản bàn giao là một bản cập nhật. Các Small Update trong cùng đợt và các lượt chỉ sửa tài liệu không tính vào chu kỳ. Nếu yêu cầu của đợt quy định phải chờ xác nhận, vẫn chờ người dùng xác nhận trước khi hợp nhất hoặc triển khai. Nếu kiểm thử không đạt, thiếu quyền hoặc triển khai bị chặn, dừng quy trình và báo rõ trạng thái. Xác minh đúng commit trên `main` và lần triển khai thành công trước khi báo hoàn tất. Giữ nguyên URL và không force push.
 - Cuối mỗi đợt cập nhật Game, báo cáo bàn giao phải có link mở Game để người dùng test đúng phiên bản vừa cập nhật. Ghi rõ phiên bản và trạng thái của link. Nếu đã triển khai, dùng URL Game đã xác minh. Nếu chưa triển khai, dùng link bản xem thử hoặc tệp HTML độc lập của phiên bản đó.
 
+- Từ 2.9, xác nhận chọn trồng phải cập nhật ngay giống đang dùng cho gieo từng ô và gieo hàng loạt. Xem trước giống không đổi lựa chọn đã xác nhận. Không tự quay lại giống vừa gieo. Gieo thủ công không bị giới hạn 3 ô, cấp độ hoặc cấp công nghệ. Người chơi có thể chọn tất cả ô hợp lệ của ruộng đang canh tác nếu đủ tài nguyên. Giữ điều kiện ô đất, giống và giới hạn riêng của máy. Giữ Balanced Harvest Economy.
+- Định hướng hình ảnh toàn Game là **Living 2D Isometric Hand-Painted**, với chuyển động nhẹ ở cảnh quan, nhân vật, bản đồ, công trình, vật phẩm và các bảng chức năng. Giữ phong cách vẽ tay mềm mại, giảm chuyển động khi người chơi yêu cầu và dừng hiệu ứng khi khuất. Thay đổi lớn về phong cách cần bản xem trước và phê duyệt. Không chuyển sang 3D hoặc thay Renderer, Camera hay Game Engine.
+
 ## Nhận diện thương hiệu Veyracosm
 
 - Giữ nguyên tên **Veyracosm Social Media** và luôn dùng gradient ba màu ánh kim đặc trưng đã được phê duyệt cho phần nhận diện thương hiệu.

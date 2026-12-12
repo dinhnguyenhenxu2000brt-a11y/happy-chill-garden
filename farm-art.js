@@ -646,7 +646,7 @@ const FarmArt = (() => {
       c.translate(x,y);
       if(motion&&asset.animation?.kind==='sway'){
         const {period,strength}=asset.animation;
-        c.transform(1,0,Math.sin(now/period+x)*(object.sway??strength),1,0,0);
+        c.transform(1,0,(Math.sin(now/period+x)+.28*Math.sin(now/1390+y))*(object.sway??strength)*(w.weather===2?1.28:w.season===3 ? .78 : 1),1,0,0);
       }
       stamp(c,variant,0,0,size,flip,anchor);
     }
@@ -658,11 +658,13 @@ const FarmArt = (() => {
   }
 
   function resident(r, actor) {
-    const {x,y,flip,step,action}=actor,c=r.ctx;
+    const {x,y,flip,step,action,breath=0,pose=0}=actor,c=r.ctx;
     r.ellipse(x,y-2,15,4,'#38483040');
     c.save();
     c.translate(x,y);
-    c.rotate(step*.012+(action==='plant' ? .08 : 0));
+    c.scale(1+breath*.009,1-breath*.012);
+    const tilt=action==='plant' ? .11 : action==='water' ? .085 : action==='harvest' ? -.055 : 0;
+    c.rotate(step*.012+pose*tilt);
     stamp(c,'resident',0,-Math.abs(step)*3,assetFor('resident').size,flip);
     c.restore();
     const d=flip?-1:1;

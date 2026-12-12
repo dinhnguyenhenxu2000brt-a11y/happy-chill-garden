@@ -83,11 +83,9 @@ const CropCatalog = (() => {
    $('seedGroups').append(button);
   }
   $('seedConfirm').onclick=()=>{
-   if(!seedPreview||!unlocked(state,seedPreview))return;
-   kind=seedPreview;
-   if(tool!=='batch'&&tool!=='smart')tool='plant';
-   FarmCamera.farmMode();
-   PlotDetails.close();controls();
+   if(!selectPlantingSeed(seedPreview||kind))return;
+   seedPreview=kind;
+   render('seed');
    ExperienceUI.seedChosen();Newcomer.event('seed');
   };
   selector(seed,'seedRarity','Độ hiếm',ranks);
@@ -222,7 +220,7 @@ const CropCatalog = (() => {
    const crop=CROPS[seedPreview||kind], key=seedPreview||kind;
    const preview=$('seedPreviewArt');
    if(preview.dataset.crop!==key){preview.dataset.crop=key;preview.replaceChildren(artIcon(key));}
-   const info=money(crop.cost)+'/hạt · '+crop.seconds+' giây · '+badges[rarity(key)];
+   const info=(key===kind?'Đang chọn trồng · ':'Đang xem · ')+stock(state,key)+' hạt trong Kho · '+money(crop.cost)+'/hạt · '+badges[rarity(key)];
    if($('seedPreviewName').textContent!==crop.name)$('seedPreviewName').textContent=crop.name;
    if($('seedPreviewInfo').textContent!==info)$('seedPreviewInfo').textContent=info;
    $('seedConfirm').disabled=!unlocked(state,key);

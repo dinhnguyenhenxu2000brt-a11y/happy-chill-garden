@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.9.20 — Living World Evolution
+
+- Hoàn thành 20 Small Update từ 2.9.1 đến 2.9.20. [Mở bản HTML 2.9.20](happy-chill-garden-v2920.html). Đây là đợt 1/3 kể từ bản phát hành 2.8.20.
+- Xác nhận giống cập nhật ngay công cụ gieo. Có thể gieo thủ công đủ 30 ô hợp lệ của ruộng, kể cả ở cấp 1. Bảng xác nhận hiện giống, hạt trong Kho, hạt cần bổ sung, chi phí và số dư. Giới hạn máy giữ nguyên.
+- Canvas phủ đầy khung hiển thị bằng tọa độ cảnh quan. Chuột và cảm ứng kéo được ở 100%. Đã thử kéo ở 125%, 150%, 175% và thu phóng hai ngón.
+- Thêm nhịp thở, cử chỉ canh tác và chuyển tiếp vào bước đi. Bổ sung gió theo thời tiết, cánh hoa, gợn mưa và ánh đèn. Bản đồ, Avatar, Nhà, Kho, Cửa hàng và các bảng chức năng dùng hoạt ảnh nhẹ khi bật tùy chọn.
+- Chrome đã kiểm thử HTML độc lập trên chín kích thước, gồm màn hình siêu rộng, đủ 120 vùng chạm, chuyển giống, tiền/hạt, giảm chuyển động, Nhà/Kho và tải lại bố cục trang trí. Chưa đo FPS hoặc thử trên thiết bị thật.
+
 # Happy Chill Garden 2.8.20 — Garden Decoration
 
 - Hoàn thành 20 Small Update từ 2.8.1 đến 2.8.20. [Mở bản HTML 2.8.20](happy-chill-garden-v2820.html).

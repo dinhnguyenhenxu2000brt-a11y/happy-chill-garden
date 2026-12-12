@@ -11,16 +11,16 @@ const FarmCamera=(()=>{
  }
  function overviewZoom(){
   const {left,top,right,bottom}=renderer.world;
-  return Math.min(1,760/(right-left),renderer.frameHeight/(bottom-top));
+  return Math.min(1,renderer.frameWidth/(right-left),renderer.frameHeight/(bottom-top));
  }
  const canExplore=()=>mapMode||GardenDecoration.active();
  const minZoom=()=>canExplore()?overviewZoom():Math.min(renderer.zoom,1);
  function clamp(){
   syncMode();
-  const z=renderer.zoom,wide=canExplore()||z<1;
+  const z=renderer.zoom;
   const {left,top,right,bottom,originX,originY}=renderer.world;
-  const [minX,maxX]=wide?landscapeLimits(left,right,originX,0,760,z):[760*(1-z),0];
-  const [minY,maxY]=wide?landscapeLimits(top,bottom,originY,renderer.frameInset,renderer.frameHeight,z):[460*(1-z),0];
+  const [minX,maxX]=landscapeLimits(left,right,originX,renderer.frameInsetX,renderer.frameWidth,z);
+  const [minY,maxY]=landscapeLimits(top,bottom,originY,renderer.frameInset,renderer.frameHeight,z);
   renderer.ox=Math.max(minX,Math.min(maxX,renderer.ox));
   renderer.oy=Math.max(minY,Math.min(maxY,renderer.oy));
   $('zoomReset').textContent=Math.round(z*100)+'%';
@@ -28,11 +28,11 @@ const FarmCamera=(()=>{
   $('zoomIn').disabled=z>=2.5;
   redraw();
  }
- function pos(e){const r=renderer.viewRect();return {x:(e.clientX-r.left)*760/r.width,y:(e.clientY-r.top)*460/r.height,cx:e.clientX,cy:e.clientY};}
+ function pos(e){const r=renderer.viewRect();return {x:(e.clientX-r.left)*renderer.frameWidth/r.width,y:(e.clientY-r.top)*460/r.height,cx:e.clientX,cy:e.clientY};}
  function zoomTo(z,x,y,nx=x,ny=y){z=Math.max(minZoom(),Math.min(2.5,z));const ratio=z/renderer.zoom;renderer.ox=nx-(x-renderer.ox)*ratio;renderer.oy=ny-(y-renderer.oy)*ratio;renderer.zoom=z;clamp();}
  function pair(){const a=Array.from(points.values());return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].cx-a[1].cx,a[0].cy-a[1].cy)};}
  canvas.addEventListener('pointerdown',e=>{if((e.pointerType==='mouse'&&e.button!==0)||points.has(e.pointerId))return;if(points.size>=2||extra.size){extra.add(e.pointerId);dragged=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}return;}if(!points.size){dragged=false;buildingTap=false;origin=pos(e);}else dragged=true;points.set(e.pointerId,pos(e));try{canvas.setPointerCapture(e.pointerId)}catch(_){} });
- canvas.addEventListener('pointermove',e=>{if(extra.size||!points.has(e.pointerId))return;const next=pos(e),old=points.get(e.pointerId);if(points.size>=2){const before=pair();points.set(e.pointerId,next);const after=pair();dragged=true;if(before.d>=12&&after.d>=12)zoomTo(renderer.zoom*after.d/before.d,before.x,before.y,after.x,after.y);}else{points.set(e.pointerId,next);if(!dragged&&Math.hypot(next.cx-origin.cx,next.cy-origin.cy)>8){dragged=true;if(canExplore()||renderer.zoom!==1){renderer.ox+=next.x-origin.x;renderer.oy+=next.y-origin.y;clamp();}}else if(dragged&&(canExplore()||renderer.zoom!==1)){renderer.ox+=next.x-old.x;renderer.oy+=next.y-old.y;clamp();}}});
+ canvas.addEventListener('pointermove',e=>{if(extra.size||!points.has(e.pointerId))return;const next=pos(e),old=points.get(e.pointerId);if(points.size>=2){const before=pair();points.set(e.pointerId,next);const after=pair();dragged=true;if(before.d>=12&&after.d>=12)zoomTo(renderer.zoom*after.d/before.d,before.x,before.y,after.x,after.y);}else{points.set(e.pointerId,next);if(!dragged&&Math.hypot(next.cx-origin.cx,next.cy-origin.cy)>8){dragged=true;renderer.ox+=next.x-origin.x;renderer.oy+=next.y-origin.y;clamp();}else if(dragged){renderer.ox+=next.x-old.x;renderer.oy+=next.y-old.y;clamp();}}});
  // Touch taps already run on pointerup. Suppress the synthetic click on the newly opened panel.
  let buildingTap=false;
  canvas.addEventListener('touchend',e=>{

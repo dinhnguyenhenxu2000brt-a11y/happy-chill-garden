@@ -29,22 +29,22 @@ const SeasonalArt=(()=>{
    precip,oldPrecip,weatherMix:oldPrecip===precip?4:weatherMix
   };
  }
- function wash(c,gradient,height,alpha){
+ function wash(c,gradient,width,height,alpha){
   if(!alpha)return;
   const g=c.createLinearGradient(0,0,760,height);
   g.addColorStop(0,rgba(gradient[0],gradient[1]*alpha));
   g.addColorStop(1,rgba(gradient[2],gradient[3]*alpha));
-  c.fillStyle=g;c.fillRect(0,0,760,height);
+  c.fillStyle=g;c.fillRect(0,0,width,height);
  }
  // Reuse paths for the current canvas size while choosing the same static particle positions.
  let weatherGeometry='',weatherPaths={};
- function precipitationPath(weather,height,compact){
-  const geometry=height+':'+compact;
+ function precipitationPath(weather,width,height,compact){
+  const geometry=width+':'+height+':'+compact;
   if(geometry!==weatherGeometry){weatherGeometry=geometry;weatherPaths={};}
   if(weatherPaths[weather])return weatherPaths[weather];
   const path=new Path2D(),rain=weather==='rain';
   for(let i=0;i<(rain?(compact?24:44):(compact?21:38));i++){
-   const x=(i*(rain?137:127)+31)%760,y=(i*(rain?79:73)+17)%height;
+   const x=(i*.61803398875+.04)%1*width,y=(i*(rain?79:73)+17)%height;
    if(rain){
     path.moveTo(x,y);path.lineTo(x-4,y+8+i%4);
    }else{
@@ -54,12 +54,12 @@ const SeasonalArt=(()=>{
   }
   return weatherPaths[weather]=path;
  }
- function movingPrecip(c,weather,height,compact,time){
-  const rain=weather==='rain',count=compact?18:36;
+ function movingPrecip(c,weather,width,height,compact,time){
+  const rain=weather==='rain',count=Math.round((compact?18:36)*Math.min(1.55,width/760));
   c.beginPath();
   for(let i=0;i<count;i++){
    const drift=time*(rain?198:27);
-   const x=(i*137+31+(rain?-(drift%230)*.24:Math.sin(time+i)*9)+760)%760;
+   const x=((i*.61803398875+.04)%1*width+(rain?-(drift%230)*.24:Math.sin(time+i)*9)+width)%width;
    const y=(i*79+17+drift)%height;
    if(rain){c.moveTo(x,y);c.lineTo(x-4,y+9+i%4);}
    else{
@@ -69,45 +69,45 @@ const SeasonalArt=(()=>{
   }
   if(rain)c.stroke();else c.fill();
  }
- function driftingClouds(c,now,compact,night){
+ function driftingClouds(c,now,width,compact,night){
   if(night)return;
   const time=now/2500;
   c.fillStyle='#fffaf01b';
   c.beginPath();
   for(let i=0;i<(compact?2:3);i++){
-   const x=(time+i*287)%960-95,y=22+i*16;
+   const x=(time+i*width/3)%(width+190)-95,y=22+i*16;
    c.moveTo(x+70,y);c.ellipse(x,y,70,14,0,0,Math.PI*2);
   }
   c.fill();
  }
- function weatherLayer(r,weather,height,alpha,compact,time){
+ function weatherLayer(r,weather,width,height,alpha,compact,time){
   if(weather==='clear'||!alpha)return;
   const c=r.ctx;
   c.globalAlpha=alpha;
   const colors=FarmArt.assetFor(weather)?.colors;
   if(!colors)return;
-  wash(c,colors.wash,height,1);
+  wash(c,colors.wash,width,height,1);
   if(weather==='rain'){
    c.strokeStyle=colors.particle;c.lineWidth=1.15;
-   if(time===null)c.stroke(precipitationPath(weather,height,compact));
-   else movingPrecip(c,weather,height,compact,time);
+   if(time===null)c.stroke(precipitationPath(weather,width,height,compact));
+   else movingPrecip(c,weather,width,height,compact,time);
   }else if(weather==='snow'){
    c.fillStyle=colors.particle;
-   if(time===null)c.fill(precipitationPath(weather,height,compact));
-   else movingPrecip(c,weather,height,compact,time);
+   if(time===null)c.fill(precipitationPath(weather,width,height,compact));
+   else movingPrecip(c,weather,width,height,compact,time);
   }
  }
  function light(r,w,now){
-  const c=r.ctx,a=atmosphere(w,now,environmentReducedMotion()),scale=r.raster||1,height=r.frameHeight||460;
+  const c=r.ctx,a=atmosphere(w,now,environmentReducedMotion()),scale=r.raster||1,width=r.frameWidth||760,height=r.frameHeight||460;
   c.save();c.setTransform(scale,0,0,scale,0,0);
-  wash(c,lights[a.oldLight],height,1-a.lightMix/4);
-  wash(c,lights[a.light],height,a.lightMix/4);
+  wash(c,lights[a.oldLight],width,height,1-a.lightMix/4);
+  wash(c,lights[a.light],width,height,a.lightMix/4);
   const compact=environmentCompact();
   const motion=typeof livingCanDraw==='function'&&livingCanDraw();
   const time=motion?now%600000/1000:null;
-  if(motion)driftingClouds(c,now,compact,w.night);
-  weatherLayer(r,a.oldPrecip,height,1-a.weatherMix/4,compact,time);
-  weatherLayer(r,a.precip,height,a.weatherMix/4,compact,time);
+  if(motion)driftingClouds(c,now,width,compact,w.night);
+  weatherLayer(r,a.oldPrecip,width,height,1-a.weatherMix/4,compact,time);
+  weatherLayer(r,a.precip,width,height,a.weatherMix/4,compact,time);
   c.restore();
  }
  function rgba(hex,a){return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`;}

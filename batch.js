@@ -7,7 +7,7 @@ const BatchFarm=(()=>{
  const plantQuote=(job,crop,selection,now)=>farmBatchQuote(state,job,crop,selection,fieldBatchLimit(state,job),now);
  const ids=()=>[...selected].sort((a,b)=>a-b).map(i=>field*farmSlots(state)+i);
  const issue=(i,now)=>farmActionIssue(state,action,kind,field*farmSlots(state)+i,now);
- const unlockedAction=key=>key==='water'||key==='harvest'||FeatureUnlock.available('batchPlant',state);
+ const unlockedAction=key=>['plant','water','harvest'].includes(key)||fieldCareLimit(state)>0;
 
  function open(next){
   if(typeof next!=='string')next=action;
@@ -65,10 +65,10 @@ const BatchFarm=(()=>{
    :action==='water'?'Tưới tay':names[action];
   const executable=quote.issue?0:quote.ids.length;
   const costs=selected.size+' ô chọn · '+executable+' ô xử lý · '+resource+
-   ' · '+money(quote.cost)+' / Số dư '+money(state.coins);
+   ' · Chi '+money(quote.cost)+' · '+(quote.issue?'Số dư '+money(state.coins):'Còn '+money(state.coins-quote.cost));
   if($('batchCosts').textContent!==costs)$('batchCosts').textContent=costs;
   const reasons=[...new Set(quote.skipped.map(item=>item.reason))];
-  const note=[quote.issue||'Tối đa '+limit+' ô/lượt.',...reasons.filter(reason=>reason!==quote.issue&&
+  const note=[quote.issue||(action==='plant'?'Có thể gieo mọi ô hợp lệ trong ruộng hiện tại.':'Tối đa '+limit+' ô/lượt.'),...reasons.filter(reason=>reason!==quote.issue&&
    reason!=='Giới hạn '+limit+' ô/lượt.'),...(quote.skipped.length?[quote.skipped.length+' ô chờ hoặc bỏ qua.']:[])].join(' ');
   if($('batchIssue').textContent!==note)$('batchIssue').textContent=note;
   const submit=action==='plant'?'Gieo '+executable+' ô':names[action]+' '+quote.ids.length+' ô';
@@ -82,7 +82,7 @@ const BatchFarm=(()=>{
   if(quote.issue){sync();return;}
   busy=true;
   try{
-   if(!confirm(names[job]+' '+quote.ids.length+' ô · '+quote.seeds+' hạt kho · '+quote.needed+' hạt bổ sung · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
+   if(!confirm(names[job]+' '+quote.ids.length+' ô'+(job==='plant'?' '+CROPS[crop].name:'')+' · '+quote.seeds+' hạt kho · '+quote.needed+' hạt bổ sung · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
    if(state!==before||field!==currentField||kind!==crop||job!==action||!active()||saveBlocked)return;
    const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,ids(),now);
    if(check.issue||check.ids.length!==quote.ids.length||check.ids.some((id,i)=>id!==quote.ids[i])||check.seeds!==quote.seeds||check.cost!==quote.cost||check.fertilizer!==quote.fertilizer){

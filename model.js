@@ -236,13 +236,14 @@ function techCapacity(s){
 }
 function technologyValid(s){const t=s.technology;if(t===undefined)return true;return !!t&&t.version===1&&Number.isInteger(t.tier)&&t.tier>=1&&t.tier<=TECH_TIERS.length&&s.xp>=(TECH_TIERS[t.tier-1].level-1)*100&&t.counts&&Object.keys(t.counts).length===TECH_ACTIONS.length&&TECH_ACTIONS.every(k=>Number.isSafeInteger(t.counts[k])&&t.counts[k]>=0);}
 function upgradeTech(s){const tier=techTier(s),d=TECH_TIERS[tier];if(!d||s.xp<(d.level-1)*100||s.coins<d.cost)return false;if(!s.technology)s.technology={version:1,tier:0,counts:Object.fromEntries(TECH_ACTIONS.map(k=>[k,0]))};s.coins-=d.cost;s.technology.tier++;return true;}
-// A manual batch sets its own cap. Machinery retains the tier's existing limits.
-const HAND_PLANT_LEVEL=5,HAND_PLANT_LIMIT=3;
-function fieldPlantLimit(s){
+// Manual sowing is bounded by the active field. Other tool and machine limits remain separate.
+const HAND_CARE_LEVEL=5;
+function fieldPlantLimit(s){return farmSlots(s);}
+function fieldCareLimit(s){
  const tier=techTier(s);
- return tier?Math.min(farmSlots(s),techCapacity(s)):s.xp>=(HAND_PLANT_LEVEL-1)*100?HAND_PLANT_LIMIT:0;
+ return tier?Math.min(farmSlots(s),techCapacity(s)):s.xp>=(HAND_CARE_LEVEL-1)*100?3:0;
 }
-function plantBatchQuote(s,k,ids,limit){
+function plantBatchQuote(s,k,ids,limit,machine=true){
  const crop=CROPS[k];
  const checked=[...new Set(ids)];
  const available=crop?stock(s,k):0;
@@ -257,16 +258,16 @@ function plantBatchQuote(s,k,ids,limit){
   for(const i of checked){issue=plantPlotIssue(s,i,k);if(issue)break;}
   if(!issue&&needed&&localCrop(k))issue='Thiếu hạt giống. Mua tại '+REGIONS.find(r=>r.id===crop.region).name+'.';
   if(!issue&&cost>s.coins)issue='Không đủ tiền.';
-  if(!issue&&techTier(s)&&!Number.isSafeInteger(s.technology.counts.plant+checked.length))issue='Đã đạt giới hạn bộ đếm.';
+  if(!issue&&machine&&techTier(s)&&!Number.isSafeInteger(s.technology.counts.plant+checked.length))issue='Đã đạt giới hạn bộ đếm.';
  }
  return {ids:checked,available,seeds,needed,cost,issue};
 }
-function executePlantBatch(s,k,ids,limit,now=Date.now()){
- const quote=plantBatchQuote(s,k,ids,limit);
+function executePlantBatch(s,k,ids,limit,now=Date.now(),machine=true){
+ const quote=plantBatchQuote(s,k,ids,limit,machine);
  if(quote.issue)return 0;
  // Everything is checked before any resource is spent. The command is synchronous.
  for(const i of quote.ids)act(s,i,'plant',k,now);
- if(techTier(s))s.technology.counts.plant+=quote.ids.length;
+ if(machine&&techTier(s))s.technology.counts.plant+=quote.ids.length;
  return quote.ids.length;
 }
 function techPlan(s,action,k,f,fitOnly=false,now=Date.now()){
@@ -304,7 +305,7 @@ function techExecute(s,action,k,f,fitOnly=false,now=Date.now()){
 
 function fieldBatchLimit(s,action){
  // These two hand operations could already handle a whole field in one command.
- return action==='water'||action==='harvest'?farmSlots(s):fieldPlantLimit(s);
+ return action==='plant'?fieldPlantLimit(s):['water','harvest'].includes(action)?farmSlots(s):fieldCareLimit(s);
 }
 function harvestUnits(s,i){
  const tile=s.tiles[i];
@@ -351,10 +352,13 @@ function farmBatchQuote(s,action,k,selection,limit,now=Date.now(),machine=false)
   if(reason)skipped.push({i,reason});else ids.push(i);
  }
  if(action==='plant'){
+  if(!machine)limit=fieldPlantLimit(s);
+  if(!machine&&ids.length){
+   const slots=farmSlots(s),f=Math.floor(ids[0]/slots);
+   for(let i=ids.length-1;i>=1;i--)if(Math.floor(ids[i]/slots)!==f)skipped.push({i:ids.splice(i,1)[0],reason:'Chỉ gieo trong ruộng đang mở.'});
+  }
   const eligible=ids.length;
   if(!machine&&ids.length&&limit>0){
-   const cap='Giới hạn '+limit+' ô/lượt.';
-   for(const i of ids.splice(limit))skipped.push({i,reason:cap});
    const crop=CROPS[k],available=stock(s,k);
    const local=localCrop(k);
    const affordable=available+(local?0:Math.floor(s.coins/crop.cost));
@@ -363,7 +367,7 @@ function farmBatchQuote(s,action,k,selection,limit,now=Date.now(),machine=false)
     for(const i of ids.splice(affordable))skipped.push({i,reason:shortage});
    }
   }
-  const quote=plantBatchQuote(s,k,ids,limit);
+  const quote=plantBatchQuote(s,k,ids,limit,machine);
   return {...quote,eligible,issue:!ids.length&&skipped.length?skipped[0].reason:quote.issue,skipped,fertilizer:0};
  }
  const cost=action==='compost'?ids.length*20000:0,fertilizer=action==='fertilize'?ids.length:0;
@@ -379,7 +383,7 @@ function farmBatchQuote(s,action,k,selection,limit,now=Date.now(),machine=false)
 function executeFarmBatch(s,action,k,ids,limit,now=Date.now(),machine=false){
  const quote=farmBatchQuote(s,action,k,ids,limit,now,machine);
  if(quote.issue)return 0;
- if(action==='plant')return executePlantBatch(s,k,quote.ids,limit,now);
+ if(action==='plant')return executePlantBatch(s,k,quote.ids,machine?limit:fieldPlantLimit(s),now,machine);
  for(const i of quote.ids){
   if(action==='compost')soilCompost(s,i);
   else if(action==='water'&&s.tiles[i].watered){if(soilRefreshWater(s,i,now)&&typeof recordFarmProgress==='function')recordFarmProgress(s,'water',1,'',now);}

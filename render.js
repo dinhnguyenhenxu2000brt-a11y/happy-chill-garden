@@ -23,34 +23,36 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
  c.fillStyle=palette.grass[0];c.fillRect(left,top,right-left,bottom-top);
  const sky=c.createLinearGradient(0,0,0,250);sky.addColorStop(0,palette.sky[0]);sky.addColorStop(.5,palette.sky[1]);sky.addColorStop(1,palette.grass[0]);c.fillStyle=sky;c.fillRect(0,0,1000,260);const meadow=c.createLinearGradient(0,180,0,650);meadow.addColorStop(0,palette.grass[0]);meadow.addColorStop(1,palette.grass[1]);c.fillStyle=meadow;c.fillRect(0,190,1000,460);for(let i=0;i<280;i++){let x=(i*137+39)%1000,y=(i*83+20)%650;this.ellipse(x,y,2+i%3,1.2,i%3?palette.detail:'#f7f8d480')}this.ellipse(470,322,405,220,'#7ba16b2b');this.ellipse(150,502,210,90,'#79a68a1f');this.ellipse(846,472,180,80,'#739a7e20');SeasonalArt.ground(this,this.groundSeason??0);const leftWater=c.createLinearGradient(0,0,0,120);leftWater.addColorStop(0,palette.water[0]);leftWater.addColorStop(1,palette.water[1]);this.poly([[65,357],[156,405],[229,392],[187,438],[94,473],[39,438]],leftWater,'#71aebc');this.line([[92,378],[154,406],[212,396],[173,431],[96,462]],'#e4fbff',4);const rightWater=c.createLinearGradient(0,0,0,120);rightWater.addColorStop(0,palette.water[0]);rightWater.addColorStop(1,palette.water[1]);this.poly([[792,430],[905,377],[969,421],[934,507],[807,540],[742,496]],rightWater,'#6caebc');this.line([[815,429],[887,397],[939,430],[908,494],[808,521]],'#def8ff',4);this.line([[156,406],[179,436]],'#b88c60',7);this.line([[148,406],[170,436]],'#e4c08a',3);this.line([[840,419],[861,451]],'#b88c60',7);this.line([[831,419],[852,451]],'#e4c08a',3);this.poly([[470,108],[842,300],[470,520],[98,300]],'#d8c49f','#b59a6e');this.poly([[470,122],[818,300],[470,500],[122,300]],palette.path);this.poly([[470,136],[801,300],[470,485],[139,300]],'#ede4c7','#d7caa8');this.line([[139,300],[470,136],[801,300],[470,485],[139,300]],'#f7efdc',1.2);for(let i=0;i<5;i++){this.line([[211+i*72,194+i*37],[737-i*72,194+i*37]],'#e5d4b5',1.3)}this.house(650,184);this.fence(229,126,5,36,-18);this.fence(664,433,5,32,17);this.fence(138,390,4,31,16);this.tree(145,150,0.85);this.tree(210,119,.62);this.tree(875,170,.72);this.tree(132,452,.68);this.tree(802,428,.78);this.tree(185,507,.65);for(let i=0;i<8;i++)this.flower(676+i*13,493+(i%2)*9);for(let i=0;i<7;i++)this.flower(247+i*11,111+(i%2)*5);for(let i=0;i<6;i++)this.flower(708+i*11,163+(i%2)*5);this.poly([[585,144],[652,178],[585,210],[518,176]],'#d5ead7','#9ab696');this.poly([[602,153],[632,169],[602,184],[572,169]],'#f5f2d8','#ccb377');this.line([[298,158],[345,180],[378,167],[354,194]],'#caa67d',4);this.line([[592,444],[652,475],[707,449]],'#caa67d',4);for(const h of this.hits){let {a,b,index}=h;let p=[[a,b-30],[a+61,b],[a,b+30],[a-61,b]];this.poly([[a-61,b],[a,b+30],[a,b+39],[a-61,b+9]],'#98724b');this.poly([[a,b+30],[a+61,b],[a+61,b+9],[a,b+39]],'#7a5b3c');const colors=SOIL_ART[this.groundSoils?.[index]]||SOIL_ART.loam;const soil=c.createLinearGradient(a-50,b-25,a+40,b+30);soil.addColorStop(0,colors[0]);soil.addColorStop(.55,colors[1]);soil.addColorStop(1,colors[2]);this.poly(p,soil,'#8f6d48');for(let j=0;j<18;j++){let u=((j*37+index*11)%79)-39,v=((j*17+index*7)%37)-18;if(Math.abs(u)/61+Math.abs(v)/30<.83)this.ellipse(a+u,b+v,1.6,.9,j%2?'#fff1cd80':'#65432b32');}this.line([[a-56,b-1],[a,b-28],[a+56,b-1]],'#f9edd2',1.5);this.line([[a-56,b+7],[a,b+35],[a+56,b+7]],'#dbc197',1.3);for(let k=-1;k<=1;k++){let x=a+k*14,y=b+k*7;this.line([[x-28,y-14],[x+27,y+13]],'#a17853',2.8);this.line([[x-28,y-10],[x+27,y+17]],'#dec398',1.3);}if(index%5<4){this.line([[a+61,b],[a+116,b+28]],'#bfe3ec',5);this.line([[a+61,b+4],[a+116,b+32]],'#84c8d3',16);this.line([[a+66,b+5],[a+112,b+29]],'#ecfdff',2);}if(index<20){this.line([[a,b+30],[a,b+64]],'#d5bb96',4);}if(index%5===0){this.line([[a-61,b],[a-114,b+28]],'#d5bb96',4);}}this.ctx=main;this.groundReady=true}
  cropSprite(kind,stage){const key=kind+':'+stage;if(this.sprites.has(key)){const sprite=this.sprites.get(key);this.sprites.delete(key);this.sprites.set(key,sprite);return sprite;}const sprite=BotanicalArt.sprite(kind,stage);this.sprites.set(key,sprite);if(this.sprites.size>96)this.sprites.delete(this.sprites.keys().next().value);return sprite;}
- resizeFrame(height){
-  const pixels=Math.round(height*this.raster);
-  if(this.canvas.height===pixels)return false;
-  this.canvas.height=pixels;
+ resizeFrame(height,width=760){
+  const w=Math.round(width*this.raster),h=Math.round(height*this.raster);
+  if(this.canvas.width===w&&this.canvas.height===h)return false;
+  this.canvas.width=w;this.canvas.height=h;
   return true;
  }
+ get frameWidth(){return this.canvas.width/this.raster;}
  get frameHeight(){return this.canvas.height/this.raster;}
+ get frameInsetX(){return (this.frameWidth-760)/2;}
  get frameInset(){return (this.frameHeight-460)/2;}
  viewRect(){
-  const rect=this.canvas.getBoundingClientRect(), yScale=rect.height/this.frameHeight;
-  return {left:rect.left,top:rect.top+this.frameInset*yScale,width:rect.width,height:460*yScale};
+  const rect=this.canvas.getBoundingClientRect(),sx=rect.width/this.frameWidth,sy=rect.height/this.frameHeight;
+  return {left:rect.left+this.frameInsetX*sx,top:rect.top+this.frameInset*sy,width:rect.width,height:460*sy};
  }
  worldToClient(x,y,rect=this.viewRect()){
   const {originX,originY}=this.world;
-  return {x:rect.left+((x-originX)*this.zoom+this.ox)*rect.width/760,
+  return {x:rect.left+((x-originX)*this.zoom+this.ox)*rect.width/this.frameWidth,
    y:rect.top+((y-originY)*this.zoom+this.oy)*rect.height/460};
  }
  clientToWorld(x,y,rect=this.viewRect()){
   const {originX,originY}=this.world;
-  return {x:((x-rect.left)*760/rect.width-this.ox)/this.zoom+originX,
+  return {x:((x-rect.left)*this.frameWidth/rect.width-this.ox)/this.zoom+originX,
    y:((y-rect.top)*460/rect.height-this.oy)/this.zoom+originY};
  }
  worldViewport(){
   const {originX,originY}=this.world;
-  const left=originX-this.ox/this.zoom,top=originY-(this.oy+this.frameInset)/this.zoom;
-  return {left,top,right:left+760/this.zoom,bottom:top+this.frameHeight/this.zoom};
+  const left=originX-(this.ox+this.frameInsetX)/this.zoom,top=originY-(this.oy+this.frameInset)/this.zoom;
+  return {left,top,right:left+this.frameWidth/this.zoom,bottom:top+this.frameHeight/this.zoom};
  }
- draw(state,now=Date.now()){let c=this.ctx;const scale=this.raster;c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,760,this.frameHeight);const w=worldAt(now);const palette=SEASON_ART[w.season],extended=this.frameHeight>461||this.zoom<1;const bg=c.createLinearGradient(0,0,0,this.frameHeight);bg.addColorStop(0,extended?palette.grass[0]:palette.sky[0]);bg.addColorStop(.24,extended?palette.grass[1]:palette.sky[1]);bg.addColorStop(1,extended?palette.grass[0]:palette.grass[1]);c.fillStyle=bg;c.fillRect(0,0,760,this.frameHeight);c.setTransform(scale*this.zoom,0,0,scale*this.zoom,scale*(this.ox-this.world.originX*this.zoom),scale*(this.oy-this.world.originY*this.zoom+this.frameInset));const homeTier=state.home?.level||1;const soilKey=(state.soilColors||[]).join(',');if(!this.groundReady||this.groundSeason!==w.season||this.groundSoilKey!==soilKey){this.groundSeason=w.season;this.groundSoilKey=soilKey;this.groundSoils=state.soilColors;this.buildGround();}const {left,top,right,bottom}=this.world;c.drawImage(this.ground,left,top,right-left,bottom-top);
+ draw(state,now=Date.now()){let c=this.ctx;const scale=this.raster;c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,this.frameWidth,this.frameHeight);const w=worldAt(now);const palette=SEASON_ART[w.season],extended=this.frameHeight>461||this.zoom<1;const bg=c.createLinearGradient(0,0,0,this.frameHeight);bg.addColorStop(0,extended?palette.grass[0]:palette.sky[0]);bg.addColorStop(.24,extended?palette.grass[1]:palette.sky[1]);bg.addColorStop(1,extended?palette.grass[0]:palette.grass[1]);c.fillStyle=bg;c.fillRect(0,0,this.frameWidth,this.frameHeight);c.setTransform(scale*this.zoom,0,0,scale*this.zoom,scale*(this.ox+this.frameInsetX-this.world.originX*this.zoom),scale*(this.oy-this.world.originY*this.zoom+this.frameInset));const homeTier=state.home?.level||1;const soilKey=(state.soilColors||[]).join(',');if(!this.groundReady||this.groundSeason!==w.season||this.groundSoilKey!==soilKey){this.groundSeason=w.season;this.groundSoilKey=soilKey;this.groundSoils=state.soilColors;this.buildGround();}const {left,top,right,bottom}=this.world;c.drawImage(this.ground,left,top,right-left,bottom-top);
  if(typeof drawLivingGround==='function')drawLivingGround(this,w,now);
  const viewport=this.worldViewport(),layers=state.visualLayers??FarmArt.scene(homeTier,state.activeDecor).layers;
  const motion=typeof livingCanDraw==='function'&&livingCanDraw();

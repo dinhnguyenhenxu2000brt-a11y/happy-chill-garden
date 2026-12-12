@@ -47,6 +47,7 @@ function syncHomeOverview(h){
  const tier=homePreviewTier||h.level||1, key=tier+':'+h.level;
  if(key!==homeExteriorSignature){
   homeExteriorSignature=key;
+  livingFeedback($('homeExterior'),'item');
   $('homeExterior').innerHTML=HomeArt.exterior(tier)+'<p>'+(h.level===tier?'Nhà của bạn · ':'Xem trước · ')+HomeCore.upgrades[tier].name+'</p>';
  }
  const track=$('homeTierTrack');
@@ -112,6 +113,7 @@ function syncHomeRoom(h){
  const artKey=JSON.stringify([homeRoom,h.theme,h.wall,items,rotations,homeFrom]);
  if(artKey!==homeRoomArtSignature){
   homeRoomArtSignature=artKey;$('homeRoomArt').innerHTML=HomeArt.room(h,homeRoom,homeFrom);
+  livingFeedback($('homeRoomArt'),'item');
   $('homeRoomArt').setAttribute('aria-label',HomeCore.rooms[homeRoom].name+' · '+items.filter(Boolean).length+' vật phẩm đang đặt');
  }
  for(const id of ['homeTheme','homeWall','homeMode'])$(id).disabled=saveBlocked;
