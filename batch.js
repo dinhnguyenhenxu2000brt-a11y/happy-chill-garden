@@ -12,6 +12,7 @@ const BatchFarm=(()=>{
  function open(next){
   if(typeof next!=='string')next=action;
   if(saveBlocked||!unlockedAction(next))return;
+  GardenDecoration.exit();
   const starting=!active()||action!==next;
   action=next;$('batchAction').value=action;
   if(selectionField!==field||selectionState!==state||starting){

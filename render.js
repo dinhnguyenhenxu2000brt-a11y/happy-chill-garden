@@ -52,7 +52,7 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
  }
  draw(state,now=Date.now()){let c=this.ctx;const scale=this.raster;c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,760,this.frameHeight);const w=worldAt(now);const palette=SEASON_ART[w.season],extended=this.frameHeight>461||this.zoom<1;const bg=c.createLinearGradient(0,0,0,this.frameHeight);bg.addColorStop(0,extended?palette.grass[0]:palette.sky[0]);bg.addColorStop(.24,extended?palette.grass[1]:palette.sky[1]);bg.addColorStop(1,extended?palette.grass[0]:palette.grass[1]);c.fillStyle=bg;c.fillRect(0,0,760,this.frameHeight);c.setTransform(scale*this.zoom,0,0,scale*this.zoom,scale*(this.ox-this.world.originX*this.zoom),scale*(this.oy-this.world.originY*this.zoom+this.frameInset));const homeTier=state.home?.level||1;const soilKey=(state.soilColors||[]).join(',');if(!this.groundReady||this.groundSeason!==w.season||this.groundSoilKey!==soilKey){this.groundSeason=w.season;this.groundSoilKey=soilKey;this.groundSoils=state.soilColors;this.buildGround();}const {left,top,right,bottom}=this.world;c.drawImage(this.ground,left,top,right-left,bottom-top);
  if(typeof drawLivingGround==='function')drawLivingGround(this,w,now);
- const viewport=this.worldViewport(),layers=FarmArt.scene(homeTier,state.activeDecor).layers;
+ const viewport=this.worldViewport(),layers=state.visualLayers??FarmArt.scene(homeTier,state.activeDecor).layers;
  const motion=typeof livingCanDraw==='function'&&livingCanDraw();
  let resident=typeof livingResident==='function'?livingResident(now):null;
  if(resident&&(resident.x<viewport.left-70||resident.x>viewport.right+70||
@@ -84,7 +84,7 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
   c.drawImage(this.cropSprite(t.kind,stage),a-size/2,b-size*73/96,size,size);
  }}
  paintThrough(Infinity);
- if(typeof drawLivingWorld==='function')drawLivingWorld(this,state,now);SeasonalArt.light(this,w,now);for(const {a,b,index} of this.hits){if(!tileVisible(a,b))continue;const t=state.tiles[index];
+ if(typeof drawLivingWorld==='function')drawLivingWorld(this,state,now);SeasonalArt.light(this,w,now);FarmArt.drawPlacement(this,state.decorPlan,w,now);for(const {a,b,index} of this.hits){if(!tileVisible(a,b))continue;const t=state.tiles[index];
  if(this.batchSelection){
   const chosen=this.batchSelection.has(index),unavailable=this.batchUnavailable?.has(index);
   if(chosen||unavailable){
@@ -94,7 +94,7 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
    c.restore();
   }
  }
- if(this.selected===index){c.save();c.lineWidth=2.5;const points=[[a,b-28],[a+57,b],[a,b+28],[a-57,b]];this.poly(points,'#fff8df15','#554629');c.lineWidth=1.5;this.poly(points,'#00000000','#fff4ba');c.restore();}if(!t)continue;const q=this.cropProgress[index];if(q<1){
+ if(this.selected===index&&!state.decorMode){c.save();c.lineWidth=2.5;const points=[[a,b-28],[a+57,b],[a,b+28],[a-57,b]];this.poly(points,'#fff8df15','#554629');c.lineWidth=1.5;this.poly(points,'#00000000','#fff4ba');c.restore();}if(!t)continue;const q=this.cropProgress[index];if(q<1){
   const close=this.zoom>=1.3||this.selected===index;
   if(close||q>=.8){
    this.line([[a-15,b+14],[a+15,b+14]],'#334735bd',3);

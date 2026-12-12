@@ -102,14 +102,14 @@ const FarmArt = (() => {
     registry.set(id,Object.freeze({
       id,get name(){return typeof name==='function'?name():name;},category,ref:Object.freeze(ref),size,anchor,foot:anchor,
       footprint:Object.freeze({width,depth}),interaction:null,animation:null,seasonal:null,
-      placement:decorate?placement:null,...display
+      placement:decorate?(decorate===true?placement:decorate):null,...display
     }));
   }
   function atlas(id,name,category,cell,size,options){
     addAsset(id,name,category,{kind:'atlas',cell},size,options);
   }
-  function surface(id,name,category,cell,mirror=false,animation=null){
-    addAsset(id,name,category,{kind:'material',cell,mirror},256,{seasonal:surfaceSeason,animation});
+  function surface(id,name,category,cell,mirror=false,animation=null,options={}){
+    addAsset(id,name,category,{kind:'material',cell,mirror},256,{seasonal:surfaceSeason,animation,...options});
   }
   const sway=Object.freeze({kind:'sway',period:830,strength:.022});
   const ripple=Object.freeze({kind:'flow',period:1720});
@@ -128,7 +128,9 @@ const FarmArt = (() => {
   atlas('fence','Hàng rào gỗ','fence',9,82,{decorate:true,width:57,depth:13});
   atlas('stepping-stones','Phiến đá lối đi','path',10,51,{decorate:true});
   atlas('pond','Ao nhỏ viền đá','water',11,161,{animation:ripple});
-  surface('grass-texture','Nền thảm cỏ','grass',28,true);
+  surface('grass-texture','Thảm cỏ','grass',28,true,null,{
+    decorate:Object.freeze({...placement,orientation:'fixed'}),placementSize:58,width:55,depth:27
+  });
   surface('soil-texture','Nền đất nâu','path',29);
   surface('trail-texture','Mặt đường lát đá','path',30);
   surface('water-texture','Vân mặt nước','water',31,true,ripple);
@@ -218,17 +220,46 @@ const FarmArt = (() => {
     }
     return sceneCache.get(key);
   }
-  function placementPreview(instanceId,assetId,x,y,{scale=1,flip=false}={},occupied=[]){
-    const asset=assetFor(assetId),policy=asset?.placement;
-    if(!policy||typeof instanceId!=='string'||!instanceId||!Number.isFinite(x)||!Number.isFinite(y)||
-      !Number.isFinite(scale)||scale<policy.scale[0]||scale>policy.scale[1]||typeof flip!=='boolean')return null;
+  function objectFootprint(asset,x,y,scale){
     const {width,depth}=asset.footprint;
-    const footprint={left:x-width*scale/2,top:y-depth*scale/2,right:x+width*scale/2,bottom:y+depth*scale/2};
-    if(!terrain.clearings.some(p=>footprint.left>=p.left&&footprint.right<=p.right&&footprint.top>=p.top&&footprint.bottom<=p.bottom))return null;
-    const overlaps=other=>other.id===instanceId||(other.footprint&&footprint.left<other.footprint.right&&
-      footprint.right>other.footprint.left&&footprint.top<other.footprint.bottom&&footprint.bottom>other.footprint.top);
-    if(occupied.some(overlaps))return null;
-    return computedObject(makeObject(instanceId,'decoration',assetId,x,y,asset.size*scale,{flip,footprint}));
+    return {left:x-width*scale/2,top:y-depth*scale/2,right:x+width*scale/2,bottom:y+depth*scale/2};
+  }
+  const scenicObstacles=objects.concat(edgeScenery.map(([asset,x,y,size],i)=>
+    makeObject('edge-'+i,'decoration',asset==='tree'?'tree-summer':asset,x,y,size)))
+    .map(o=>({id:o.id,footprint:objectFootprint(assetFor(o.assetId),o.x,o.y,o.size/assetFor(o.assetId).size)}));
+  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  function decorationVisual(id,assetId,x,y,{scale=1,flip=false}={}){
+    const asset=assetFor(assetId);
+    if(!asset?.placement)return null;
+    return computedObject(makeObject(id,'decoration',assetId,x,y,(asset.placementSize??asset.size)*scale,
+      {flip,footprint:objectFootprint(asset,x,y,scale)}));
+  }
+  function placementResult(id,assetId,x,y,{scale=1,flip=false}={},occupied=[]){
+    const asset=assetFor(assetId),policy=asset?.placement;
+    if(!policy||typeof id!=='string'||!id||!Number.isFinite(x)||!Number.isFinite(y)||
+      !Number.isFinite(scale)||scale<policy.scale[0]||scale>policy.scale[1]||typeof flip!=='boolean'||
+      (flip&&policy.orientation!=='mirror-x'))return {reason:'invalid'};
+    const object=decorationVisual(id,assetId,x,y,{scale,flip}),p=object.footprint;
+    const inside=box=>p.left>=box.left&&p.right<=box.right&&p.top>=box.top&&p.bottom<=box.bottom;
+    if(!inside(world))return {reason:'outside',object};
+    if(!terrain.clearings.some(inside))return {reason:'protected',object};
+    if(scenicObstacles.some(o=>overlaps(p,o.footprint))||
+      occupied.some(o=>o.id===id||(o.footprint&&overlaps(p,o.footprint))))return {reason:'occupied',object};
+    return {reason:'',object};
+  }
+  function placementPreview(...args){
+    const result=placementResult(...args);
+    return result.reason?null:result.object;
+  }
+  function drawPlacement(r,plan,w,now){
+    if(!plan?.object)return;
+    const {object,reason}=plan,{left,top,right,bottom}=object.footprint,c=r.ctx;
+    const color=reason==='occupied'?'#ebba53':reason?'#e67662':'#c2ed86';
+    c.save();c.globalAlpha=.63;
+    if(!plan.outlineOnly)drawObject(r,object,w,now,false);
+    c.globalAlpha=1;c.lineWidth=2;
+    r.poly([[(left+right)/2,top],[right,(top+bottom)/2],[(left+right)/2,bottom],[left,(top+bottom)/2]],color+'48',color);
+    c.restore();
   }
   function objectBounds(object){
     return {left:object.x-object.size*object.anchor.x,top:object.y-object.size*object.anchor.y,
@@ -575,6 +606,14 @@ const FarmArt = (() => {
   function drawObject(r,object,w,now,motion){
     const {type,assetId,x,y,size,flip,anchor,tier}=object,c=r.ctx;
     const asset=assetFor(assetId);
+    if(assetId==='grass-texture'){
+      c.save();c.translate(x,y-size*.13);
+      const patch=new Path2D();
+      patch.ellipse(0,0,size*.47,size*.23,0,0,2*Math.PI);
+      c.fillStyle=SEASON_ART[w.season].grass[0];c.fill(patch);
+      material(c,assetId,patch,.78,[.54,0,0,.48,0,0]);c.restore();
+      return;
+    }
     if(asset?.ref.kind==='vector'){
       c.save();c.translate(x,y);c.scale((flip?-1:1)*size/asset.size,size/asset.size);
       vectorDecor(r,assetId,w);c.restore();
@@ -698,6 +737,6 @@ const FarmArt = (() => {
     loaded.then(show);
   }
 
-  return {loaded,world,terrain,landscapeZone,scene,assets,categories,assetFor,assetVariant,placementPreview,
+  return {loaded,world,terrain,landscapeZone,scene,assets,categories,assetFor,assetVariant,placementPreview,placementResult,decorationVisual,drawPlacement,gardenObjects,drawPreview,
     initPreview,waterRipple,lampGlow,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
 })();

@@ -1,6 +1,6 @@
 const key='farm-v062';let state=fresh(true),storageOK=true,saveBlocked=false,loadWarning='';
 function validState(v){const num=n=>Number.isSafeInteger(n)&&n>=0;return !!v&&num(v.coins)&&num(v.xp)&&landLayoutValid(v)&&v.tiles.every(t=>t===null||(t&&Object.prototype.hasOwnProperty.call(CROPS,t.kind)&&Number.isFinite(t.start)&&t.start>=0&&typeof t.watered==='boolean'&&(t.harvestSeed===undefined||(num(t.harvestSeed)&&t.harvestSeed<=0xffffffff))&&(t.remaining===undefined||(Number.isInteger(t.remaining)&&t.remaining>=1&&t.remaining<=(CROPS[t.kind].regrow||1)))))&&v.inventory&&typeof v.inventory==='object'&&!Array.isArray(v.inventory)&&Object.keys(CROPS).every(k=>num(v.inventory[k])||(CROPS[k].level&&v.inventory[k]===undefined));}
-function checkSave(parsed){if(!validState(parsed)||!missionValid(parsed)||!farmProgressValid(parsed)||!Endless.valid(parsed)||(parsed.guide!==undefined&&!Newcomer.valid(parsed))||!shopValid(parsed)||!facilityValid(parsed)||(parsed.infrastructure!==undefined&&!infrastructureValid(parsed)))throw Error('invalid save');if((parsed.character!==undefined&&!CharacterCore.valid(parsed))||(parsed.home!==undefined&&!HomeCore.valid(parsed))||(parsed.regional!==undefined&&!regionalValid(parsed))||!technologyValid(parsed)||!agricultureValid(parsed)||!soilPlanValid(parsed)||!ultraSaveValid(parsed)||!discoveryValid(parsed)||!explorationValid(parsed)||!collectionValid(parsed)||!toolsValid(parsed)||!gardenValid(parsed)||!productionValid(parsed)||!seasonValid(parsed)||!seasonPlusValid(parsed)||!seasonMedalsValid(parsed)||(parsed.village!==undefined&&!villageValid(parsed))||(parsed.tradePlus!==undefined&&!tradePlusValid(parsed)))throw Error('invalid extras');}
+function checkSave(parsed){if(!validState(parsed)||!missionValid(parsed)||!farmProgressValid(parsed)||!Endless.valid(parsed)||!GardenDecoration.valid(parsed)||(parsed.guide!==undefined&&!Newcomer.valid(parsed))||!shopValid(parsed)||!facilityValid(parsed)||(parsed.infrastructure!==undefined&&!infrastructureValid(parsed)))throw Error('invalid save');if((parsed.character!==undefined&&!CharacterCore.valid(parsed))||(parsed.home!==undefined&&!HomeCore.valid(parsed))||(parsed.regional!==undefined&&!regionalValid(parsed))||!technologyValid(parsed)||!agricultureValid(parsed)||!soilPlanValid(parsed)||!ultraSaveValid(parsed)||!discoveryValid(parsed)||!explorationValid(parsed)||!collectionValid(parsed)||!toolsValid(parsed)||!gardenValid(parsed)||!productionValid(parsed)||!seasonValid(parsed)||!seasonPlusValid(parsed)||!seasonMedalsValid(parsed)||(parsed.village!==undefined&&!villageValid(parsed))||(parsed.tradePlus!==undefined&&!tradePlusValid(parsed)))throw Error('invalid extras');}
 function decodeSave(raw){const parsed=JSON.parse(raw);
  const heritage=CROPS.heritageSapodilla;
  // Previously explored Bến Trăng saves already qualify for its additional seed.
@@ -21,7 +21,8 @@ function requestDraw(sceneOnly=false){
   drawFrame=0;
   if(document.hidden||$('farmArea').hidden)return;
   const slots=farmSlots(state),start=field*slots,tiles=state.tiles.slice(start,start+slots);
-  renderer.draw({...state,tiles,activeDecor:state.decor?.[field],
+  renderer.draw({...state,tiles,visualLayers:GardenDecoration.layers(state,field,state.home?.level||1),
+   decorPlan:GardenDecoration.marker(),decorMode:GardenDecoration.active(),
    deadPlots:tiles.map((_,i)=>restorationQuote(state,start+i)),
    restoredPlots:tiles.map((_,i)=>state.reclaimed?.includes(plotId(start+i))),
    soilColors:tiles.map((_,i)=>soilAt(state,start+i).soil)});
@@ -56,7 +57,7 @@ function update(persist=true){
  lastMissionDay=worldAt(now).day;
  hadGrowing=farms.some(f=>f.growing>0);
  lastVisibleGrowth=farms[field].growing>0;
- $('coins').textContent='🪙 '+money(state.coins);$('level').textContent='⭐ Cấp '+(1+Math.floor(state.xp/100))+' · '+state.xp+' XP';$('sell').disabled=!syncInventoryArt(state);requestDraw();syncTiles();const rewardCount=syncMissions(now);syncShop();syncSupplies();syncLand();syncWarehouse();syncFacilities();syncFieldSummary(now,farms);syncRestorationMilestone();syncCollection();syncToolUpgrade();syncGarden();syncProduction();syncWorld(now);syncSeasonPlus(now,farms);syncSeasonFinish(now);syncMap();syncVillage();syncHome();syncCharacter();syncAgriculture();syncBotanical();syncTechnology();syncInfrastructure();syncLivingWorld();ExperienceUI.plot();ExperienceUI.brief();BatchFarm.sync();FeatureUnlock.sync(state,rewardCount);Newcomer.sync();if(persist)save();FarmFeedback.progress(state);startTimer()}function controls(){
+ $('coins').textContent='🪙 '+money(state.coins);$('level').textContent='⭐ Cấp '+(1+Math.floor(state.xp/100))+' · '+state.xp+' XP';$('sell').disabled=!syncInventoryArt(state);requestDraw();syncTiles();const rewardCount=syncMissions(now);syncShop();syncSupplies();syncLand();syncWarehouse();GardenDecoration.sync();syncFacilities();syncFieldSummary(now,farms);syncRestorationMilestone();syncCollection();syncToolUpgrade();syncGarden();syncProduction();syncWorld(now);syncSeasonPlus(now,farms);syncSeasonFinish(now);syncMap();syncVillage();syncHome();syncCharacter();syncAgriculture();syncBotanical();syncTechnology();syncInfrastructure();syncLivingWorld();ExperienceUI.plot();ExperienceUI.brief();BatchFarm.sync();FeatureUnlock.sync(state,rewardCount);Newcomer.sync();if(persist)save();FarmFeedback.progress(state);startTimer()}function controls(){
  $('mode').textContent=tool==='smart'?'Chạm để gieo / tưới / hái':tool==='batch'?'Chọn các ô cần xử lý':tool==='inspect'?'Chọn ô để xem':tool==='plant'?'Gieo '+CROPS[kind].name:tool==='water'?'Tưới nước':tool==='fertilize'?'Bón phân':'Thu hoạch';
  if(!$('tools').querySelector('[data-tool]')){
   for(const [id,name,title] of [
@@ -82,6 +83,7 @@ function update(persist=true){
  syncCropCategory();
  ExperienceUI.plot();ExperienceUI.brief();BatchFarm.sync();
 }function setFarmTool(next){
+ GardenDecoration.exit();
  if(next==='batch'){BatchFarm.open();return;}
  FarmCamera.farmMode();tool=next;
  if(next!=='inspect')PlotDetails.close();
@@ -153,7 +155,7 @@ function tap(local,explicit){
  if(tool==='batch')BatchFarm.sync(now);
  startTimer();
 }
-function startTimer(growing=hadGrowing){if(document.hidden)return;const delay=growing||($('productionPanel').open&&productionPending(state))?1000:5000;if(timer&&timerDelay===delay)return;stopTimer();timerDelay=delay;timer=setInterval(tick,delay)}document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!storageOK&&!saveBlocked)save();stopTimer();if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0}}else{tick();requestDraw();syncTiles()}});$('accessible').parentElement.addEventListener('toggle',syncTiles);CropCatalog.init();WarehouseSale.init();initShop();initLand();initBatch();initFacilities();initExtras();initGarden();Endless.init();initProduction();initSeasons();initSeasonPlus();initSeasonFinish();initRestore();initMap();initVillage();initHome();initCharacter();initAgriculture();initBotanical();initTechnology();initRegional();initInfrastructure();initLivingWorld();FarmArt.initPreview();PlotDetails.init();Newcomer.init();ExperienceUI.init();controls();update(false);if(loadWarning){$('saveStatus').textContent=loadWarning;$('message').textContent=loadWarning;}$('boot').hidden=true;window.addEventListener('pagehide',()=>{if(!saveBlocked&&!storageOK)save()});
+function startTimer(growing=hadGrowing){if(document.hidden)return;const delay=growing||($('productionPanel').open&&productionPending(state))?1000:5000;if(timer&&timerDelay===delay)return;stopTimer();timerDelay=delay;timer=setInterval(tick,delay)}document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!storageOK&&!saveBlocked)save();stopTimer();if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0}}else{tick();requestDraw();syncTiles()}});$('accessible').parentElement.addEventListener('toggle',syncTiles);CropCatalog.init();WarehouseSale.init();initShop();initLand();initBatch();initFacilities();initExtras();initGarden();Endless.init();initProduction();initSeasons();initSeasonPlus();initSeasonFinish();initRestore();initMap();initVillage();initHome();initCharacter();initAgriculture();initBotanical();initTechnology();initRegional();initInfrastructure();initLivingWorld();FarmArt.initPreview();GardenDecoration.init();PlotDetails.init();Newcomer.init();ExperienceUI.init();controls();update(false);if(loadWarning){$('saveStatus').textContent=loadWarning;$('message').textContent=loadWarning;}$('boot').hidden=true;window.addEventListener('pagehide',()=>{if(!saveBlocked&&!storageOK)save()});
 
 function syncSupplies(){
  if(!unlocked(state,kind)){kind='carrot';controls();}

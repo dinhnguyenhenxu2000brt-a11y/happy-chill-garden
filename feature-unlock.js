@@ -5,7 +5,7 @@ const FeatureUnlock=(()=>{
  const hasHome=s=>HomeCore.get(s).level>0;
  const badgeReady=s=>BADGES.some(b=>b.test(s)&&!(s.badges||[]).includes(b.id));
  const definitions={
-  farm:{level:1},seeds:{level:1},warehouse:{level:1},shop:{level:1},character:{level:1},
+  decorate:{level:1},farm:{level:1},seeds:{level:1},warehouse:{level:1},shop:{level:1},character:{level:1},
   settingsPanel:{level:1},accessiblePanel:{level:1},fieldOverview:{level:1},
   landPanel:{level:LAND[1].level,keep:s=>s.tiles.length>farmSlots(s)||canRecover(s)},
   agriculturePanel:{level:1},seasonPanel:{level:1},menu:{level:1},

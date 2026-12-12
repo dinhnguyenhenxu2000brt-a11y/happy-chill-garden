@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.8.20 — Garden Decoration
+
+- Hoàn thành 20 Small Update từ 2.8.1 đến 2.8.20. [Mở bản HTML 2.8.20](happy-chill-garden-v2820.html).
+- Có 12 vật phẩm thuộc 9 nhóm. Cửa hàng và Kho có mục riêng cho trang trí. Vào Tiện ích → Trang trí ngoại cảnh để chọn vật phẩm và một trong bốn khoảng đất.
+- Giữ quyền sở hữu bồn hoa, ghế và đèn đã mua. Các vật thể cũ vẫn ở vị trí cũ cho đến khi người chơi di chuyển hoặc thu hồi. Bố cục dùng ID tài nguyên, tọa độ, hướng, tỷ lệ và ruộng tương ứng.
+- Kiểm thử Chrome trên chín kích thước, gồm mua và hủy mua, đặt hợp lệ, chặn chồng lấn, di chuyển, đổi hướng, thu hồi, kéo, vuốt, chụm, Nhà/Kho và tải lại bản lưu cũ. Đã xác minh bỏ vẽ vật thể ngoài khung và tái sử dụng Canvas nền. Chưa đo FPS trên thiết bị thật.
+- Đây là đợt thứ ba của chu kỳ phát hành sau 2.5.20.
+
 # Happy Chill Garden 2.7.20 — Visual Asset Library
 
 - Hoàn thành 20 Small Update từ 2.7.1 đến 2.7.20. [Mở bản xem thử 2.7.20](happy-chill-garden-v2720.html). Đây là đợt 2/3 kể từ bản phát hành 2.5.20.

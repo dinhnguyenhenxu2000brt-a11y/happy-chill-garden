@@ -89,7 +89,7 @@
  #guideText{flex:1 1 100px;font-size:11px;overflow-wrap:anywhere;min-width:0}
 
  #farmArea{gap:3px}
- #farmArea:not([data-batch=true]):not(:has(#plotCard:not([hidden]))){
+ #farmArea:not(:is([data-batch=true],[data-decor=true])):not(:has(#plotCard:not([hidden]))){
   height:100%;min-height:0;grid-template-rows:minmax(min-content,1fr) auto auto;padding-bottom:2px
  }
  #farmArea>.world{grid-template-rows:auto auto minmax(min-content,1fr) auto auto;border-radius:12px;overflow:hidden}
@@ -101,8 +101,8 @@
   width:min(100%,165.217cqh);height:auto;max-height:100%;
   aspect-ratio:auto;display:block;border:0;box-shadow:none
  }
- #farmArea:has(#plotCard:not([hidden]))>.world .farm-stage,#farmArea[data-batch=true]>.world .farm-stage{min-height:0}
- #farmArea:has(#plotCard:not([hidden]))>.world,#farmArea[data-batch=true]>.world{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ #farmArea:has(#plotCard:not([hidden]))>.world .farm-stage,#farmArea:is([data-batch=true],[data-decor=true])>.world .farm-stage{min-height:0}
+ #farmArea:has(#plotCard:not([hidden]))>.world,#farmArea:is([data-batch=true],[data-decor=true])>.world{grid-template-rows:auto auto minmax(0,1fr) auto auto}
  #fieldLabel{font-size:11px}
  #worldClock{font-size:11px;background:#e3efeb;padding:3px 7px;color:#294e49}
  .world .field-nav{background:#f4efd9}
@@ -325,3 +325,27 @@
 #assetPreview summary,#assetPreview select{min-height:44px}
 #assetCanvas{display:block;margin-block:8px 4px;max-width:100%;background:#eceddb;border-radius:8px}
 #assetFacts{margin:4px 0 8px;overflow-wrap:anywhere}
+
+#decorBar{grid-area:batch;min-width:0;padding:4px 6px;border:1px solid var(--garden-line);border-radius:11px;background:#f5f1db}
+.decor-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.decor-actions button,.decor-actions select,.decor-row button{min-height:44px}
+#decorSelected{flex:1 1 115px;font-size:.82em}
+#decorStatus{display:block;font-size:.75em;line-height:1.25}
+#decorStatus:empty{display:none}
+#decorBar[data-status]:not([data-status=""]) #decorStatus{color:#883e2f}
+.decor-catalog{margin-block:4px 8px;border:1px solid #d9d4ac;border-radius:10px;padding:4px 8px}
+.decor-catalog summary{min-height:44px}
+.decor-row img{max-width:50px;background:#e7e9d3;border-radius:6px}
+.decor-row div{flex:1;min-width:0}
+.decor-row small{display:block}
+@media(max-width:540px),(orientation:landscape) and (max-height:510px){
+ .decor-actions button,.decor-actions select{font-size:11px;padding-inline:5px}
+ #decorZone{max-width:130px}
+}
+
+/* Decoration replaces the farming controls while keeping the existing camera. */
+#farmWorkspace:has(#farmArea[data-decor=true]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#farmWorkspace:has(#farmArea[data-decor=true])>#farmStatus,#farmArea[data-decor=true] #toolRail,
+#farmArea[data-decor=true] #message{display:none}
+#farmArea[data-decor=true]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"world" "batch"}
+#decorPlaced{max-width:140px}

@@ -217,14 +217,14 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 .batch-options button{flex:1;min-width:44px;padding:3px 6px}
 #batchExit{min-width:44px;padding:0 2px;font-size:18px}
 #batchSow{padding:3px 6px}
-#farmArea[data-batch=true]{grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"world" "tools" "batch"}
-#farmArea[data-batch=true] #farmBrief{display:none}
+#farmArea:is([data-batch=true],[data-decor=true]){grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"world" "tools" "batch"}
+#farmArea:is([data-batch=true],[data-decor=true]) #farmBrief{display:none}
 @media(orientation:portrait) and (max-width:850px),(max-width:540px){
  #farmArea{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"world" "tools" "brief"}
  #farmArea .rail-extras{display:none}
- #farmArea[data-batch=true]>.world{grid-template-rows:auto auto minmax(0,1fr) auto}
- #farmArea[data-batch=true] .farm-stage{container-type:size}
- #farmArea[data-batch=true] .world .farm-stage #farm{width:min(100%,165.217cqh)}
+ #farmArea:is([data-batch=true],[data-decor=true])>.world{grid-template-rows:auto auto minmax(0,1fr) auto}
+ #farmArea:is([data-batch=true],[data-decor=true]) .farm-stage{container-type:size}
+ #farmArea:is([data-batch=true],[data-decor=true]) .world .farm-stage #farm{width:min(100%,165.217cqh)}
  #batchPlantControls{flex-wrap:wrap}
  #batchQuote{flex-basis:100%}
  #batchQuick{margin-inline-end:auto}
@@ -233,8 +233,8 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #farmArea{grid-template-rows:minmax(0,1fr);grid-template-areas:"tools world"}
  #farmArea[data-seeds=true]{grid-template-areas:"tools world seeds"}
  #farmArea #tools{grid-template-columns:minmax(0,1fr)}
- #farmArea[data-batch=true]{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"tools world" "batch batch"}
- #farmArea[data-batch=true][data-seeds=true]{grid-template-areas:"tools world seeds" "batch batch batch"}
+ #farmArea:is([data-batch=true],[data-decor=true]){grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"tools world" "batch batch"}
+ #farmArea:is([data-batch=true],[data-decor=true])[data-seeds=true]{grid-template-areas:"tools world seeds" "batch batch batch"}
  #farmActions>button{max-width:175px}
  #farmActions{justify-content:center}
 }
@@ -329,10 +329,10 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 #seedPanel{padding-block-end:12px}
 #seedQuery{position:static}
 @media(orientation:portrait) and (max-width:850px),(max-width:540px){
- #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]){
+ #farmArea:not(:has(#plotCard:not([hidden]))):not(:is([data-batch=true],[data-decor=true])){
   height:auto;min-height:100%;grid-template-rows:max-content max-content minmax(min-content,1fr);padding-bottom:6px;
  }
- #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]) #farmBrief{display:flex}
+ #farmArea:not(:has(#plotCard:not([hidden]))):not(:is([data-batch=true],[data-decor=true])) #farmBrief{display:flex}
  .shell>header .brand .cosmic-brand{display:none}
  #areaNav button{flex-direction:row}
 }

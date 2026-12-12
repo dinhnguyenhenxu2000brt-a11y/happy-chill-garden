@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.8.20 — Garden Decoration
+
+- 2.8.1–2.8.5 — Thêm chế độ trang trí ngoại cảnh và danh mục 12 vật phẩm trong Kho, Cửa hàng.
+- 2.8.6–2.8.10 — Xem trước và xác nhận vị trí tại bốn khoảng đất. Kiểm tra ranh giới, ruộng, đường đi, công trình và chồng lấn. Hỗ trợ di chuyển, đổi hướng và tỷ lệ phù hợp.
+- 2.8.11–2.8.15 — Thu hồi về Kho, đặt liên tiếp hàng rào và phiến đá, giữ ID khi di chuyển và dùng chung thứ tự chiều sâu, hoạt ảnh.
+- 2.8.16–2.8.20 — Thêm chọn vật thể đã đặt, hỗ trợ cảm ứng và bàn phím, lưu bố cục trên khóa hiện có. Đã kiểm thử HTML độc lập.
+
 # Happy Chill Garden 2.7.20 — Visual Asset Library
 
 - 2.7.1–2.7.5 — Mở rộng FarmArt thành thư viện dùng chung với mã ổn định, nhóm, hình tham chiếu, kích thước, điểm neo, điểm chân và hình dự phòng.
