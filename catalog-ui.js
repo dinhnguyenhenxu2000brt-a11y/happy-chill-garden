@@ -147,7 +147,7 @@ const CropCatalog = (() => {
   const isSeed=side==='seed';
   if(isSeed?$('seedRail').hidden:!$('warehouse').open)return;
   const view=ui[side],selected=renderer.selected;
-  const index=field*25+(Number.isInteger(selected)?selected:0);
+  const index=field*farmSlots(state)+(Number.isInteger(selected)?selected:0);
   const tokens=fold($(side+'Query').value).split(/\s+/).filter(Boolean);
   const group=$(isSeed?'cropCategory':'stockGroup').value;
   const rank=$(side+'Rarity').value,location=$(side+'Region').value;

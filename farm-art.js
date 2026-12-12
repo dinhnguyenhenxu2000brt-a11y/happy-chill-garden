@@ -149,7 +149,7 @@ const FarmArt = (() => {
 
     creek(c, [[22, 0], [142, 0], [102, 147], [155, 221], [182, 279], [152, 361], [78, 440], [110, 537], [93, 650], [22, 650], [30, 539], [0, 458], [66, 333], [93, 279], [64, 234], [15, 162]], palette, winter);
     creek(c, [[1000, 245], [1000, 650], [559, 650], [584, 571], [705, 518], [786, 447], [823, 343], [927, 265]], palette, winter);
-    const plot = outline([r.project(-.62, -.62), r.project(4.63, -.62), r.project(4.63, 4.63), r.project(-.62, 4.63)], .025);
+    const plot = outline([r.project(-.62, -.62), r.project(4.63, -.62), r.project(4.63, (r.rows||5)-.37), r.project(-.62, (r.rows||5)-.37)], .025);
     c.lineWidth = 6;
     c.strokeStyle = '#74664c78';
     c.stroke(plot);

@@ -30,8 +30,8 @@ const FarmCamera=(()=>{
    if(event.shiftKey){
     renderer.ox-=step[0]*40;renderer.oy-=step[1]*40;clamp();
    }else{
-    const limit=n=>Math.max(0,Math.min(4,n));
-    renderer.selected=Number.isInteger(cursor)?limit(cursor%5+step[0])+5*limit(Math.floor(cursor/5)+step[1]):0;
+    const limit=(n,max)=>Math.max(0,Math.min(max,n));
+    renderer.selected=Number.isInteger(cursor)?limit(cursor%5+step[0],4)+5*limit(Math.floor(cursor/5)+step[1],renderer.rows-1):0;
     ExperienceUI.plot();CropCatalog.seed();requestDraw();
    }
   }else if(event.key==='Enter'||event.key===' '){

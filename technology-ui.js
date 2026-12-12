@@ -2,7 +2,7 @@
 let techSelected='carrot',techAction='plant',techScope='field',techFit=true;
 function syncTechnology(now=Date.now()){
  if(!$('techPanel').open)return;const tier=techTier(state),next=TECH_TIERS[tier],level=1+Math.floor(state.xp/100),set=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v;};
- set('techTier',tier?`Cấp ${tier} · ${TECH_TIERS[tier-1].name} · tối đa ${TECH_TIERS[tier-1].limit} ô/lượt`:'Chưa sở hữu công nghệ');
+ set('techTier',tier?`Cấp ${tier} · ${TECH_TIERS[tier-1].name} · tối đa ${techCapacity(state)} ô/lượt`:'Chưa sở hữu công nghệ');
  set('techUpgrade',next?`Mở cấp ${tier+1} · người chơi cấp ${next.level} · ${money(next.cost)}`:'✓ Đã đạt cấp tối đa');$('techUpgrade').disabled=saveBlocked||!next||level<next.level||state.coins<next.cost;
  $('techScope').querySelector('[value="all"]').disabled=tier<4;if(tier<4&&techScope==='all'){techScope='field';$('techScope').value='field';}
  const f=techScope==='all'?-1:field;const plan=techPlan(state,techAction,techSelected,f,techFit,now);$('techCrop').disabled=techAction!=='plant';$('techFit').disabled=techAction!=='plant';

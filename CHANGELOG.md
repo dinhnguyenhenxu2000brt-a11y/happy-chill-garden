@@ -1,3 +1,12 @@
+# Happy Chill Garden 1.17.20 — Hồi sinh Thung Lũng Xanh
+
+- 1.17.1–1.17.3 — Chốt quy tắc, mở sức chứa 4 × 30 và giữ ID ô cũ trong bố cục isometric 5 × 6.
+- 1.17.4–1.17.7 — Thêm mốc cải tạo 1/6/11/16/21, hiển thị đất chết, báo giá và giao dịch theo ô.
+- 1.17.8–1.17.10 — Canh tác tối đa 30 ô hợp lệ mỗi ruộng, kiểm tra đất đặc biệt và chuyển bản lưu 25 ô sang 30.
+- 1.17.11–1.17.15 — Thêm nhiệm vụ hằng ngày, hằng tuần, hành trình, mùa vụ, làng và đặc biệt thông qua panel cũ.
+- 1.17.16–1.17.18 — Thêm thành tựu theo nhóm. Chăm sóc và hồi sinh có năm bậc. Hiện tiến độ và bộ lọc.
+- 1.17.19–1.17.20 — Giới hạn vẽ từng ruộng, kiểm thử giao dịch, migration, nhận thưởng và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.16.20 — Hoàn thiện chu kỳ 1.16
 
 - 1.16.2 — Chặn chạm lặp theo ô và công cụ, kể cả khi chạm xen kẽ ô khác.

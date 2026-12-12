@@ -43,42 +43,88 @@ function soilConfigWrite(s){const a=agricultureGet(s);return a.soilPlan||(a.soil
 function fieldSoilId(s,f){return soilConfig(s).fields[f]||SOIL_TYPES[f]?.soil||'loam';}
 function soilFit(s,k,i){return CROPS[k].preferredSoils.includes(soilAt(s,i).soil);}
 function plantingAllowed(s,k,i){return habitatAllowed(s,k,i)&&(soilAt(s,i).soil!=='saline'||SALT_TOLERANT.has(k));}
-function soilChangeCost(s,i,target){if(!Number.isInteger(i)||i<0||i>=s.tiles.length||!BASIC_SOILS.includes(target)||!BASIC_SOILS.includes(soilAt(s,i).soil)||!BASIC_SOILS.includes(fieldSoilId(s,Math.floor(i/25)))||soilAt(s,i).soil===target||s.tiles[i])return null;return 50000;}
-function changePlotSoil(s,i,target){const cost=soilChangeCost(s,i,target);if(cost===null||s.coins<cost)return false;const p=soilConfigWrite(s);if(target===fieldSoilId(s,Math.floor(i/25)))delete p.plots[i];else p.plots[i]=target;s.coins-=cost;return true;}
-function fieldRebuildCost(s,f,target){if(!Number.isInteger(f)||f<0||f>=s.tiles.length/25||!Object.hasOwn(SOIL_BY_ID,target)||s.tiles.slice(f*25,f*25+25).some(Boolean))return null;const current=fieldSoilId(s,f);if(BASIC_SOILS.includes(current)&&BASIC_SOILS.includes(target)||current===target)return null;return SOIL_REBUILD_COST[target];}
-function rebuildFieldSoil(s,f,target){const cost=fieldRebuildCost(s,f,target);if(cost===null||s.coins<cost)return false;const p=soilConfigWrite(s);p.fields[f]=target;for(let i=f*25;i<f*25+25;i++){delete p.plots[i];soilWrite(s,i,{fertility:80,last:null});}s.coins-=cost;return true;}
+function soilChangeCost(s,i,target){if(!plotLive(s,i)||!BASIC_SOILS.includes(target)||!BASIC_SOILS.includes(soilAt(s,i).soil)||!BASIC_SOILS.includes(fieldSoilId(s,Math.floor(i/farmSlots(s))))||soilAt(s,i).soil===target||s.tiles[i])return null;return 50000;}
+function changePlotSoil(s,i,target){const cost=soilChangeCost(s,i,target);if(cost===null||s.coins<cost)return false;const p=soilConfigWrite(s);if(target===fieldSoilId(s,Math.floor(i/farmSlots(s))))delete p.plots[i];else p.plots[i]=target;s.coins-=cost;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'soil');return true;}
+function fieldRebuildCost(s,f,target){if(!Number.isInteger(f)||f<0||f>=s.tiles.length/farmSlots(s)||!Object.hasOwn(SOIL_BY_ID,target)||s.tiles.slice(f*farmSlots(s),(f+1)*farmSlots(s)).some(Boolean))return null;if(Array.from({length:farmSlots(s)},(_,i)=>f*farmSlots(s)+i).some(i=>!plotLive(s,i)))return null;const current=fieldSoilId(s,f);if(BASIC_SOILS.includes(current)&&BASIC_SOILS.includes(target)||current===target)return null;return SOIL_REBUILD_COST[target];}
+function rebuildFieldSoil(s,f,target){const cost=fieldRebuildCost(s,f,target);if(cost===null||s.coins<cost)return false;const p=soilConfigWrite(s);p.fields[f]=target;for(let i=f*farmSlots(s);i<(f+1)*farmSlots(s);i++){delete p.plots[i];soilWrite(s,i,{fertility:80,last:null});}s.coins-=cost;return true;}
 function soilYield(s,k,i){if(!soilFit(s,k,i))return {extra:0,bonus:0};const p=soilConfigWrite(s),count=(p.yield[k]||0)+1,extra=count===4?1:0,bonus=Math.floor(CROPS[k].price*.15);if(!Number.isSafeInteger(s.inventory[k]+extra)||!Number.isSafeInteger(p.extra+extra))return {extra:0,bonus:0};p.yield[k]=count%4;s.inventory[k]+=extra;p.extra+=extra;const paid=Number.isSafeInteger(s.coins+bonus)&&Number.isSafeInteger(p.bonus+bonus)?bonus:0;s.coins+=paid;p.bonus+=paid;return {extra,bonus:paid};}
-function soilPlanValid(s){const p=s.agriculture?.soilPlan;if(p===undefined)return true;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),num=n=>Number.isSafeInteger(n)&&n>=0,idx=(k,n)=>/^(0|[1-9]\d*)$/.test(k)&&Number(k)<n;if(!p||!obj(p.fields)||!obj(p.plots)||!obj(p.yield)||!num(p.extra)||!num(p.bonus))return false;return Object.entries(p.fields).every(([k,v])=>idx(k,s.tiles.length/25)&&Object.hasOwn(SOIL_BY_ID,v))&&Object.entries(p.plots).every(([k,v])=>idx(k,s.tiles.length)&&BASIC_SOILS.includes(v)&&BASIC_SOILS.includes(fieldSoilId(s,Math.floor(Number(k)/25))))&&Object.entries(p.yield).every(([k,v])=>Object.hasOwn(CROPS,k)&&num(v)&&v<4)&&s.tiles.every((t,i)=>!t||plantingAllowed(s,t.kind,i));}
+function soilPlanValid(s){const p=s.agriculture?.soilPlan;if(p===undefined)return true;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),num=n=>Number.isSafeInteger(n)&&n>=0,idx=(k,n)=>/^(0|[1-9]\d*)$/.test(k)&&Number(k)<n;if(!p||!obj(p.fields)||!obj(p.plots)||!obj(p.yield)||!num(p.extra)||!num(p.bonus))return false;return Object.entries(p.fields).every(([k,v])=>idx(k,s.tiles.length/farmSlots(s))&&Object.hasOwn(SOIL_BY_ID,v))&&Object.entries(p.plots).every(([k,v])=>idx(k,s.tiles.length)&&BASIC_SOILS.includes(v)&&BASIC_SOILS.includes(fieldSoilId(s,Math.floor(Number(k)/farmSlots(s)))))&&Object.entries(p.yield).every(([k,v])=>Object.hasOwn(CROPS,k)&&num(v)&&v<4)&&s.tiles.every((t,i)=>!t||plantingAllowed(s,t.kind,i));}
 const CROP_FAMILIES={root:'carrot goldenCarrot blackCarrot purpleCarrot radish beet goldenBeet turnip potato purplePotato bluePotato sweetPotato onion garlic leek',leaf:'lettuce cabbage purpleCabbage spinach celery broccoli cauliflower purpleCauliflower bokChoy mint basil asparagus tea heritageTea',fruit:'tomato blackTomato goldenTomato pepper goldenPepper blackPepper eggplant whiteEggplant stripedEggplant cucumber zucchini pumpkin pinkPumpkin whitePumpkin strawberry whiteStrawberry blueberry apple orange heritageOrange heritagePear heritageMulberry coffee okra',grain:'corn purpleCorn redCorn rice heritageRice',legume:'pea greenBean',flower:'snowBloom silverBloom rose bonsai'};
 function cropFamily(k){if(CROPS[k]?.family)return CROPS[k].family;if(CROPS[k]?.botanicalArt&&CROPS[k].category!=='food')return 'flower';return Object.keys(CROP_FAMILIES).find(f=>CROP_FAMILIES[f].split(' ').includes(k))||'fruit';}
-function soilAt(s,i){const f=Math.floor(i/25),id=soilConfig(s).plots[i]||fieldSoilId(s,f);return {...SOIL_BY_ID[id],climate:f===3&&s.exploration?.highland?'alpine':'temperate'};}
+function soilAt(s,i){const f=Math.floor(i/farmSlots(s)),id=soilConfig(s).plots[i]||fieldSoilId(s,f);return {...SOIL_BY_ID[id],climate:f===3&&s.exploration?.highland?'alpine':'temperate'};}
 function soilRecord(s,i){return s.agriculture?.plots?.[i]||{fertility:80,last:null};}
 function agricultureGet(s){return s.agriculture||(s.agriculture={version:1,plots:{},greenhouses:[],quality:{standard:0,basic:0,premium:0,bonus:0}});}
 function soilWrite(s,i,patch){const a=agricultureGet(s);return a.plots[i]={...soilRecord(s,i),...patch};}
 function soilMoisture(s,i,now=Date.now()){const t=s.tiles[i],d=soilAt(s,i);if(!t?.watered)return d.base;const wet=t.wetAt;if(!Number.isFinite(wet))return Math.min(100,d.base+40);const elapsed=Math.max(0,now-wet)/1000;return Math.round(d.base+40*Math.max(0,1-elapsed/d.retention));}
-function soilCompost(s,i){if(!Number.isInteger(i)||i<0||i>=s.tiles.length||s.tiles[i]||soilRecord(s,i).fertility>=100||s.coins<20000)return false;soilWrite(s,i,{fertility:Math.min(100,soilRecord(s,i).fertility+25)});s.coins-=20000;return true;}
+function soilCompost(s,i){if(!plotLive(s,i)||s.tiles[i]||soilRecord(s,i).fertility>=100||s.coins<20000)return false;soilWrite(s,i,{fertility:Math.min(100,soilRecord(s,i).fertility+25)});s.coins-=20000;return true;}
 function soilRefreshWater(s,i,now=Date.now()){const t=s.tiles[i];if(!t?.watered||soilMoisture(s,i,now)>=45)return false;t.wetAt=now;return true;}
 function soilFeed(s,i){soilWrite(s,i,{fertility:Math.min(100,soilRecord(s,i).fertility+12)});}
 function soilCycle(s,i,now){const t=s.tiles[i],r=soilRecord(s,i);if(t.watered)t.wetAt=now;const bonus=r.fertility>=95?.05:r.fertility<40?-.05:0;t.start=Math.max(0,t.start-CROPS[t.kind].seconds*1000*bonus);}
 function soilHarvest(s,i,t,now){const r=soilRecord(s,i),a=agricultureGet(s),family=cropFamily(t.kind),rotated=r.last!==null&&r.last!==family;let grade=r.fertility>=90&&soilMoisture(s,i,now)>=45?'premium':r.fertility<40?'basic':'standard';const bonus=grade==='premium'?Math.floor(CROPS[t.kind].price*.1):0;const paid=Number.isSafeInteger(s.coins+bonus)&&Number.isSafeInteger(a.quality.bonus+bonus)?bonus:0;s.coins+=paid;a.quality.bonus+=paid;if(Number.isSafeInteger(a.quality[grade]+1))a.quality[grade]++;soilWrite(s,i,{fertility:Math.max(0,Math.min(100,r.fertility+(family==='legume'?6:-8)+(rotated?8:0))),last:family});return paid;}
 function greenhouse3(s,f){return !!s.agriculture?.greenhouses?.includes(f);}
-function buyGreenhouse3(s,f){if(!Number.isInteger(f)||f<0||f>=s.tiles.length/25||s.xp<1100||!gardenOwned(s,'buildUp',f,'greenhouse')||greenhouse3(s,f)||s.coins<1200000)return false;agricultureGet(s).greenhouses.push(f);s.coins-=1200000;return true;}
-function agricultureValid(s){const a=s.agriculture,num=n=>Number.isSafeInteger(n)&&n>=0;if(!s.tiles.every(t=>!t||t.wetAt===undefined||(t.watered&&num(t.wetAt))))return false;if(a===undefined)return true;if(!a||a.version!==1||!a.plots||typeof a.plots!=='object'||Array.isArray(a.plots)||!Array.isArray(a.greenhouses)||new Set(a.greenhouses).size!==a.greenhouses.length||!a.quality||!['standard','basic','premium','bonus'].every(k=>num(a.quality[k])))return false;return Object.entries(a.plots).every(([k,r])=>/^(0|[1-9]\d*)$/.test(k)&&Number(k)<s.tiles.length&&r&&num(r.fertility)&&r.fertility<=100&&(r.last===null||Object.hasOwn(CROP_FAMILIES,r.last)))&&a.greenhouses.every(f=>num(f)&&f<s.tiles.length/25&&s.xp>=1100&&gardenOwned(s,'buildUp',f,'greenhouse'));}
+function buyGreenhouse3(s,f){if(!Number.isInteger(f)||f<0||f>=s.tiles.length/farmSlots(s)||s.xp<1100||!gardenOwned(s,'buildUp',f,'greenhouse')||greenhouse3(s,f)||s.coins<1200000)return false;agricultureGet(s).greenhouses.push(f);s.coins-=1200000;return true;}
+function agricultureValid(s){const a=s.agriculture,num=n=>Number.isSafeInteger(n)&&n>=0;if(!s.tiles.every(t=>!t||t.wetAt===undefined||(t.watered&&num(t.wetAt))))return false;if(a===undefined)return true;if(!a||a.version!==1||!a.plots||typeof a.plots!=='object'||Array.isArray(a.plots)||!Array.isArray(a.greenhouses)||new Set(a.greenhouses).size!==a.greenhouses.length||!a.quality||!['standard','basic','premium','bonus'].every(k=>num(a.quality[k])))return false;return Object.entries(a.plots).every(([k,r])=>/^(0|[1-9]\d*)$/.test(k)&&Number(k)<s.tiles.length&&r&&num(r.fertility)&&r.fertility<=100&&(r.last===null||Object.hasOwn(CROP_FAMILIES,r.last)))&&a.greenhouses.every(f=>num(f)&&f<s.tiles.length/farmSlots(s)&&s.xp>=1100&&gardenOwned(s,'buildUp',f,'greenhouse'));}
 function rarity(k){const c=CROPS[k];return c?.heritage?'heritage':c?.ultra?'ultra':c?.rare?'rare':'common';}
 function localCrop(k){return !!(CROPS[k]?.heritage||CROPS[k]?.ultra);}
-function habitatAt(s,index){const d=soilAt(s,index);return index>=75&&!s.exploration?.highland?{soil:'loam',climate:'temperate'}:{soil:d.soil,climate:d.climate};}
+function habitatAt(s,index){const d=soilAt(s,index);return index>=3*farmSlots(s)&&!s.exploration?.highland?{soil:'loam',climate:'temperate'}:{soil:d.soil,climate:d.climate};}
 function habitatAllowed(s,k,index){const h=CROPS[k]?.habitat;if(!h)return true;const a=habitatAt(s,index);return a.soil===h.soil&&a.climate===h.climate;}
 function ultraSaveValid(s){return s.tiles.every((t,i)=>!t||!CROPS[t.kind].ultra||(unlocked(s,t.kind)&&habitatAllowed(s,t.kind,i)))&&Object.keys(CROPS).filter(k=>CROPS[k].ultra).every(k=>!(s.inventory[k]>0||s.supplies?.[k]>0)||unlocked(s,k));}
 function discoveryValid(s){return s.discovered===undefined||(Array.isArray(s.discovered)&&new Set(s.discovered).size===s.discovered.length&&s.discovered.every(k=>CROPS[k]?.heritage===true&&s.xp>=((CROPS[k].level-1)*100)&&s.exploration?.[CROPS[k].region]===true));}
 for(const v of Object.values(CROPS)){v.cost*=1000;v.price*=1000;}
 const money=n=>Number(n).toLocaleString('vi-VN')+' đ';
+const FIELD_SLOTS=30,LEGACY_SLOTS=25;
+const LAND_RESTORATION=[{level:1,cost:0},{level:6,cost:35000},{level:11,cost:60000},{level:16,cost:90000},{level:21,cost:120000}];
+function farmSlots(s){return s.landVersion===1?FIELD_SLOTS:LEGACY_SLOTS;}
+function plotId(index,slots=FIELD_SLOTS){
+ const field=Math.floor(index/slots),local=index%slots;
+ return local<LEGACY_SLOTS?field*LEGACY_SLOTS+local:100+field*5+local-LEGACY_SLOTS;
+}
+function plotLive(s,index){
+ return Number.isInteger(index)&&index>=0&&index<s.tiles.length&&
+  (s.landVersion!==1||index%FIELD_SLOTS<6||s.reclaimed.includes(plotId(index)));
+}
+function restorationQuote(s,index){
+ if(!Number.isInteger(index)||index<0||index>=s.tiles.length||plotLive(s,index))return null;
+ const {level,cost}=LAND_RESTORATION[Math.floor((index%FIELD_SLOTS)/6)];
+ return {level,cost,eligible:s.xp>=(level-1)*100,affordable:s.coins>=cost};
+}
+function restorePlot(s,index){
+ const q=restorationQuote(s,index);
+ if(!q?.eligible||!q.affordable||s.tiles[index])return false;
+ s.coins-=q.cost;s.reclaimed.push(plotId(index));
+ if(typeof recordFarmProgress==='function')recordFarmProgress(s,'restore');
+ return true;
+}
+function landLayoutValid(s){
+ if(!Array.isArray(s.tiles))return false;
+ if(s.landVersion===undefined)return [25,50,75,100].includes(s.tiles.length)&&s.reclaimed===undefined;
+ if(s.landVersion!==1||![30,60,90,120].includes(s.tiles.length)||!Array.isArray(s.reclaimed))return false;
+ const allowed=new Set(s.tiles.map((_,index)=>index).filter(index=>index%FIELD_SLOTS>=6).map(index=>plotId(index)));
+ return new Set(s.reclaimed).size===s.reclaimed.length&&s.reclaimed.every(id=>allowed.has(id))&&
+  s.tiles.every((tile,index)=>!tile||plotLive(s,index));
+}
+function migrateLand(s){
+ if(s.landVersion===1)return s;
+ const expandedIndex=i=>Math.floor(i/LEGACY_SLOTS)*FIELD_SLOTS+i%LEGACY_SLOTS;
+ const count=s.tiles.length/LEGACY_SLOTS;
+ const tiles=Array(count*FIELD_SLOTS).fill(null),reclaimed=[];
+ s.tiles.forEach((tile,index)=>{
+  tiles[expandedIndex(index)]=tile;
+  if(index%LEGACY_SLOTS>=6)reclaimed.push(index);
+ });
+ const remap=map=>Object.fromEntries(Object.entries(map).map(([i,value])=>[expandedIndex(Number(i)),value]));
+ if(s.agriculture?.plots)s.agriculture.plots=remap(s.agriculture.plots);
+ if(s.agriculture?.soilPlan?.plots)s.agriculture.soilPlan.plots=remap(s.agriculture.soilPlan.plots);
+ if(Number.isInteger(s.guide?.plot))s.guide.plot=expandedIndex(s.guide.plot);
+ return Object.assign(s,{landVersion:1,tiles,reclaimed});
+}
 const SIZE=5;
 function unlocked(s,k){return Object.prototype.hasOwnProperty.call(CROPS,k)&&1+Math.floor(s.xp/100)>=(CROPS[k].level||1)&&(!CROPS[k].heritage||(s.discovered||[]).includes(k))&&(!CROPS[k].ultra||s.exploration?.[CROPS[k].region]===true)}
-function fresh(){return {coins:200000,currencyVersion:1,xp:0,tiles:Array.from({length:SIZE*SIZE},()=>null),inventory:Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]))}}
+function fresh(expanded=false){return {...(expanded?{landVersion:1,reclaimed:[]}:{}),coins:200000,currencyVersion:1,xp:0,tiles:Array.from({length:expanded?FIELD_SLOTS:LEGACY_SLOTS},()=>null),inventory:Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]))}}
 function progress(tile,now=Date.now()){return tile?Math.max(0,Math.min(1,(now-tile.start)/(CROPS[tile.kind].seconds*1000))):0}
 // Plant eligibility is shared by a single tap, the selected field batch and machinery.
-function plantPlotIssue(state,index,kind){if(!unlocked(state,kind))return 'Chưa mở khóa hạt giống.';if(!Number.isInteger(index)||index<0||index>=state.tiles.length)return 'Ô đất không hợp lệ.';if(state.tiles[index])return 'Ô đất đã có cây.';if(!habitatAllowed(state,kind,index))return 'Cần đúng sinh cảnh: '+SOIL_BY_ID[CROPS[kind].habitat.soil].name+' · '+(CROPS[kind].habitat.climate==='alpine'?'núi cao lạnh':'ôn hòa')+'.';if(!plantingAllowed(state,kind,index))return 'Giống này không chịu được đất ngập mặn.';return ''; }
-function act(state,index,tool,kind,now=Date.now()){const tile=state.tiles[index];if(tool==='plant'){const issue=plantPlotIssue(state,index,kind);if(issue)return issue;if(state.supplies&&state.supplies[kind]>0){state.supplies[kind]--;}else{if(localCrop(kind))return 'Thiếu hạt giống. Hãy mua tại '+REGIONS.find(r=>r.id===CROPS[kind].region).name+'.';if(state.coins<CROPS[kind].cost)return 'Không đủ tiền.';state.coins-=CROPS[kind].cost;}state.tiles[index]={kind,start:now,watered:false};prepareCycle(state,index,now);return 'Đã gieo '+CROPS[kind].name;}if(!tile)return 'Ô đất chưa có cây.';if(tool==='water'){if(tile.watered)return 'Cây đã được tưới.';if(progress(tile,now)>=1)return 'Cây đã chín, hãy thu hoạch!';tile.watered=true;tile.wetAt=now;tile.start-=CROPS[tile.kind].seconds*(250+50*((state.toolLevel||1)-1));return 'Đã tưới! Cây lớn nhanh hơn.'}if(progress(tile,now)<1)return 'Cây chưa chín.';if(!Number.isSafeInteger(state.xp+10)||!Number.isSafeInteger(state.inventory[tile.kind]+harvestUnits(state,index)))return 'Kho hoặc XP đã đạt giới hạn.';state.inventory[tile.kind]++;const qualityBonus=soilHarvest(state,index,tile,now);const fit=soilYield(state,tile.kind,index);const remaining=tile.remaining??CROPS[tile.kind].regrow??1;state.tiles[index]=remaining>1?{kind:tile.kind,start:now,watered:false,remaining:remaining-1}:null;if(state.tiles[index])prepareCycle(state,index,now);recordSeasonHarvest(state,tile.kind,now);state.xp+=10;return 'Thu hoạch thành công! +10 XP'+(qualityBonus?' · chất lượng cao +'+money(qualityBonus):'')+(fit.bonus?' · đúng đất +'+money(fit.bonus):'')+(fit.extra?' · +1 sản phẩm thưởng':'')}
+function plantPlotIssue(state,index,kind){if(!unlocked(state,kind))return 'Chưa mở khóa hạt giống.';if(!Number.isInteger(index)||index<0||index>=state.tiles.length)return 'Ô đất không hợp lệ.';if(!plotLive(state,index))return 'Đất chết cần cải tạo.';if(state.tiles[index])return 'Ô đất đã có cây.';if(!habitatAllowed(state,kind,index))return 'Cần đúng sinh cảnh: '+SOIL_BY_ID[CROPS[kind].habitat.soil].name+' · '+(CROPS[kind].habitat.climate==='alpine'?'núi cao lạnh':'ôn hòa')+'.';if(!plantingAllowed(state,kind,index))return 'Giống này không chịu được đất ngập mặn.';return ''; }
+function act(state,index,tool,kind,now=Date.now()){const tile=state.tiles[index];if(!plotLive(state,index))return 'Đất chưa thể canh tác.';if(tool==='plant'){const issue=plantPlotIssue(state,index,kind);if(issue)return issue;if(state.supplies&&state.supplies[kind]>0){state.supplies[kind]--;}else{if(localCrop(kind))return 'Thiếu hạt giống. Hãy mua tại '+REGIONS.find(r=>r.id===CROPS[kind].region).name+'.';if(state.coins<CROPS[kind].cost)return 'Không đủ tiền.';state.coins-=CROPS[kind].cost;}state.tiles[index]={kind,start:now,watered:false};prepareCycle(state,index,now);if(typeof recordFarmProgress==='function')recordFarmProgress(state,'plant',1,kind,now);return 'Đã gieo '+CROPS[kind].name;}if(!tile)return 'Ô đất chưa có cây.';if(tool==='water'){if(tile.watered)return 'Cây đã được tưới.';if(progress(tile,now)>=1)return 'Cây đã chín, hãy thu hoạch!';tile.watered=true;tile.wetAt=now;tile.start-=CROPS[tile.kind].seconds*(250+50*((state.toolLevel||1)-1));if(typeof recordFarmProgress==='function')recordFarmProgress(state,'water',1,'',now);return 'Đã tưới! Cây lớn nhanh hơn.'}if(progress(tile,now)<1)return 'Cây chưa chín.';if(!Number.isSafeInteger(state.xp+10)||!Number.isSafeInteger(state.inventory[tile.kind]+harvestUnits(state,index)))return 'Kho hoặc XP đã đạt giới hạn.';state.inventory[tile.kind]++;const qualityBonus=soilHarvest(state,index,tile,now);const fit=soilYield(state,tile.kind,index);const remaining=tile.remaining??CROPS[tile.kind].regrow??1;state.tiles[index]=remaining>1?{kind:tile.kind,start:now,watered:false,remaining:remaining-1}:null;if(state.tiles[index])prepareCycle(state,index,now);recordSeasonHarvest(state,tile.kind,now);state.xp+=10;if(typeof recordFarmProgress==='function')recordFarmProgress(state,'harvest',1,'',now);if(CROPS[tile.kind].category==='flower'){if(typeof recordFarmProgress==='function')recordFarmProgress(state,'flower',1,'',now);}return 'Thu hoạch thành công! +10 XP'+(qualityBonus?' · chất lượng cao +'+money(qualityBonus):'')+(fit.bonus?' · đúng đất +'+money(fit.bonus):'')+(fit.extra?' · +1 sản phẩm thưởng':'')}
 
 
 
@@ -88,13 +134,17 @@ function explorationValid(s){if(Object.entries(CROPS).some(([k,c])=>c.heritage&&
 const TECH_TIERS=[{level:8,cost:750000,limit:5,name:'Dụng cụ bán tự động'},{level:16,cost:2400000,limit:10,name:'Máy canh tác'},{level:24,cost:6800000,limit:25,name:'Máy canh tác nâng cao'},{level:35,cost:18000000,limit:100,name:'Trạm quản lý toàn nông trại'}];
 const TECH_ACTIONS=['plant','water','fertilize','harvest','compost'];
 function techTier(s){return s.technology?.tier||0;}
+function techCapacity(s){
+ const tier=techTier(s);
+ return tier>=3?farmSlots(s)*(tier===4?4:1):(TECH_TIERS[tier-1]?.limit||0);
+}
 function technologyValid(s){const t=s.technology;if(t===undefined)return true;return !!t&&t.version===1&&Number.isInteger(t.tier)&&t.tier>=1&&t.tier<=TECH_TIERS.length&&s.xp>=(TECH_TIERS[t.tier-1].level-1)*100&&t.counts&&Object.keys(t.counts).length===TECH_ACTIONS.length&&TECH_ACTIONS.every(k=>Number.isSafeInteger(t.counts[k])&&t.counts[k]>=0);}
 function upgradeTech(s){const tier=techTier(s),d=TECH_TIERS[tier];if(!d||s.xp<(d.level-1)*100||s.coins<d.cost)return false;if(!s.technology)s.technology={version:1,tier:0,counts:Object.fromEntries(TECH_ACTIONS.map(k=>[k,0]))};s.coins-=d.cost;s.technology.tier++;return true;}
 // A manual batch sets its own cap. Machinery retains the tier's existing limits.
 const HAND_PLANT_LEVEL=5,HAND_PLANT_LIMIT=3;
 function fieldPlantLimit(s){
  const tier=techTier(s);
- return tier?Math.min(25,TECH_TIERS[tier-1].limit):s.xp>=(HAND_PLANT_LEVEL-1)*100?HAND_PLANT_LIMIT:0;
+ return tier?Math.min(farmSlots(s),techCapacity(s)):s.xp>=(HAND_PLANT_LEVEL-1)*100?HAND_PLANT_LIMIT:0;
 }
 function plantBatchQuote(s,k,ids,limit){
  const crop=CROPS[k];
@@ -124,8 +174,8 @@ function executePlantBatch(s,k,ids,limit,now=Date.now()){
  return quote.ids.length;
 }
 function techPlan(s,action,k,f,fitOnly=false,now=Date.now()){
- const tier=techTier(s),empty={ids:[],cost:0,seeds:0,fertilizer:0};if(!tier||!TECH_ACTIONS.includes(action)||!Number.isInteger(f)||f< -1||f>=s.tiles.length/25||(f===-1&&tier<4))return empty;
- const start=f<0?0:f*25,end=f<0?s.tiles.length:start+25,limit=TECH_TIERS[tier-1].limit,ids=[];
+ const tier=techTier(s),empty={ids:[],cost:0,seeds:0,fertilizer:0};if(!tier||!TECH_ACTIONS.includes(action)||!Number.isInteger(f)||f< -1||f>=s.tiles.length/farmSlots(s)||(f===-1&&tier<4))return empty;
+ const start=f<0?0:f*farmSlots(s),end=f<0?s.tiles.length:start+farmSlots(s),limit=techCapacity(s),ids=[];
  if(action==='plant'){
   if(!unlocked(s,k))return empty;
   const available=stock(s,k),cash=s.coins;
@@ -153,12 +203,12 @@ function techPlan(s,action,k,f,fitOnly=false,now=Date.now()){
 function techExecute(s,action,k,f,fitOnly=false,now=Date.now()){
  const plan=techPlan(s,action,k,f,fitOnly,now);
  if(!plan.ids.length)return 0;
- return executeFarmBatch(s,action,k,plan.ids,TECH_TIERS[techTier(s)-1].limit,now,true);
+ return executeFarmBatch(s,action,k,plan.ids,techCapacity(s),now,true);
 }
 
 function fieldBatchLimit(s,action){
  // These two hand operations could already handle a whole field in one command.
- return action==='water'||action==='harvest'?25:fieldPlantLimit(s);
+ return action==='water'||action==='harvest'?farmSlots(s):fieldPlantLimit(s);
 }
 function harvestUnits(s,i,priorMatches=0){
  const tile=s.tiles[i],plan=soilConfig(s);
@@ -185,6 +235,7 @@ function farmActionIssue(s,action,k,i,now,refresh=false){
  if(action==='plant')return plantPlotIssue(s,i,k);
  if(!Number.isInteger(i)||i<0||i>=s.tiles.length)return 'Ô đất không hợp lệ.';
  const tile=s.tiles[i];
+ if(!plotLive(s,i))return 'Đất chết cần cải tạo.';
  if(action==='compost'){
   if(tile)return 'Ô đất đã có cây.';
   return soilRecord(s,i).fertility>=100?'Đất đã đủ màu mỡ.':'';
@@ -223,7 +274,7 @@ function executeFarmBatch(s,action,k,ids,limit,now=Date.now(),machine=false){
  if(action==='plant')return executePlantBatch(s,k,quote.ids,limit,now);
  for(const i of quote.ids){
   if(action==='compost')soilCompost(s,i);
-  else if(action==='water'&&s.tiles[i].watered)soilRefreshWater(s,i,now);
+  else if(action==='water'&&s.tiles[i].watered){if(soilRefreshWater(s,i,now)&&typeof recordFarmProgress==='function')recordFarmProgress(s,'water',1,'',now);}
   else if(action==='fertilize')fertilize(s,i,now);
   else act(s,i,action,k,now);
  }

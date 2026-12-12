@@ -3,7 +3,7 @@ function shopValid(s){const valid=(o,keys)=>o===undefined||(o&&typeof o==='objec
 function stock(s,k){return s.supplies?.[k]||0;}
 function validShopQuantity(k,q){return k==='fertilizer'?[1,5,10].includes(q):Number.isSafeInteger(q)&&q>=1&&q<=25;}
 function buyGoods(s,k,q){if(!Object.prototype.hasOwnProperty.call(GOODS,k)||!validShopQuantity(k,q))return false;if(k!=='fertilizer'&&(!unlocked(s,k)||localCrop(k)))return false;const cost=GOODS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;return true;}
-function fertilize(s,i,now=Date.now()){const t=s.tiles[i];if(!t)return 'Ô đất chưa có cây.';if(progress(t,now)>=1)return 'Cây đã chín.';if(t.fertilized)return 'Cây đã được bón phân.';if(!stock(s,'fertilizer'))return 'Hết phân bón. Hãy mua trong cửa hàng.';s.supplies.fertilizer--;t.fertilized=true;soilFeed(s,i);t.start-=CROPS[t.kind].seconds*200;return 'Đã bón phân · giảm 20% thời gian sinh trưởng.';}
+function fertilize(s,i,now=Date.now()){if(!plotLive(s,i))return 'Đất chưa thể canh tác.';const t=s.tiles[i];if(!t)return 'Ô đất chưa có cây.';if(progress(t,now)>=1)return 'Cây đã chín.';if(t.fertilized)return 'Cây đã được bón phân.';if(!stock(s,'fertilizer'))return 'Hết phân bón. Hãy mua trong cửa hàng.';s.supplies.fertilizer--;t.fertilized=true;soilFeed(s,i);t.start-=CROPS[t.kind].seconds*200;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'fertilize',1,'',now);return 'Đã bón phân · giảm 20% thời gian sinh trưởng.';}
 const shopRows=new Map();
 function syncShop(){
  if(!$('shop').open)return;

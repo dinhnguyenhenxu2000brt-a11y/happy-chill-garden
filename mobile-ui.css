@@ -159,3 +159,7 @@
 @media (orientation:portrait) and (max-width:850px),(max-width:540px),(orientation:landscape) and (max-height:510px){
  .shell>header .brand .cosmic-brand{display:block;margin:1px 0;font-size:9px}
 }
+
+#badgeList button small,#badgeList button progress{display:block}
+#badgeList button progress{width:100%;height:9px}
+#badgeGroup,#badgeStatus,#restorePlot{min-height:44px}

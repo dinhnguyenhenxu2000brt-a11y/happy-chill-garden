@@ -29,9 +29,9 @@ const FarmFeedback=(()=>{
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
   const canvas=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
-  const visible=ids.filter(i=>Math.floor(i/25)===field);
+  const visible=ids.filter(i=>Math.floor(i/farmSlots(state))===field);
   for(const i of visible.slice(0,action==='harvest'?1:3)){
-   const hit=renderer.hits.find(h=>h.index===i%25);
+   const hit=renderer.hits.find(h=>h.index===i%farmSlots(state));
    const x=canvas.left+((hit.a-90)*renderer.zoom+renderer.ox)*canvas.width/760;
    const y=canvas.top+((hit.b-85)*renderer.zoom+renderer.oy)*canvas.height/460;
    if(x<visibleFrame.left||x>visibleFrame.right||y<visibleFrame.top||y>visibleFrame.bottom)continue;
@@ -79,7 +79,26 @@ const PlotDetails=(()=>{
   $('plotCard').hidden=!valid||!opened||tool==='batch';
   $('plotInspect').setAttribute('aria-pressed',String(tool==='inspect'));
   if(!valid)return;
-  const index=field*25+local,tile=state.tiles[index],soil=soilAt(state,index);
+  const index=field*farmSlots(state)+local,tile=state.tiles[index],soil=soilAt(state,index);
+  const dead=restorationQuote(state,index);
+  $('restorePlot').hidden=!dead;
+  if(dead){
+   const status=dead.eligible?'Đủ cấp cải tạo':'Chưa đủ cấp cải tạo';
+   text('plotSummary','Ô '+(local+1)+' · Đất chết');
+   text('plotTime',status+' · Cấp '+dead.level);
+   $('plotThumb').replaceChildren();delete $('plotThumb').dataset.crop;
+   if($('plotCard').hidden)return;
+   $('plotArt').replaceChildren();artKey='';
+   text('plotName','Ô '+(local+1)+' · Đất chết');
+   text('plotSoil',status+' · Cấp '+dead.level);
+   text('plotGrowth','Chi phí: '+money(dead.cost)+' · Số dư: '+money(state.coins));
+   for(const id of ['plotCare','plotYield','plotEffects','plotLore'])text(id,'');
+   $('plotSpecies').hidden=true;
+   for(const button of $('plotActions').children)button.hidden=true;
+   $('restorePlot').disabled=saveBlocked||!dead.eligible||!dead.affordable;
+   return;
+  }
+  $('plotSpecies').hidden=false;
   const progressValue=progress(tile,now),condition=stage(tile,progressValue),crop=CROPS[tile?.kind||kind];
   const prefix='Ô '+(local+1)+' · ';
   const seconds=tile?Math.ceil((1-progressValue)*crop.seconds):0;
@@ -105,7 +124,7 @@ const PlotDetails=(()=>{
   if(hasFacility(state,field,'greenhouse'))influences.push('Nhà kính');
   if(hasFacility(state,field,'irrigation'))influences.push('Tưới tự động');
   if(seasonBonus(cropKey,now))influences.push('Mùa hiện tại hợp giống');
-  if(techTier(state))influences.push('Máy: '+TECH_TIERS[techTier(state)-1].limit+' ô/lượt');
+  if(techTier(state))influences.push('Máy: '+techCapacity(state)+' ô/lượt');
   text('plotEffects',influences.join(' · '));
   text('plotLore',crop.biography||('Giá hạt '+money(crop.cost)+' · Chu kỳ gốc '+crop.seconds+' giây'));
   for(const button of $('plotActions').children){
@@ -119,6 +138,14 @@ const PlotDetails=(()=>{
  function open(){opened=true;sync();}
  function close(){opened=false;sync();}
  function init(){
+  $('restorePlot').onclick=()=>{
+   if(saveBlocked||!Number.isInteger(renderer.selected))return;
+   const i=field*farmSlots(state)+renderer.selected;
+   const quote=restorationQuote(state,i);
+   if(!quote?.eligible||!quote.affordable||!restorePlot(state,i))return;
+   FarmFeedback.message('Đã cải tạo ô đất · −'+money(quote.cost),'ok');
+   update();
+  };
   $('plotToggle').onclick=open;
   $('plotClose').onclick=()=>{close();$('farm').focus({preventScroll:true});};
   $('plotInspect').onclick=()=>{setFarmTool(tool==='inspect'?'smart':'inspect');$('farm').focus({preventScroll:true});};

@@ -4,8 +4,8 @@ const BatchFarm=(()=>{
  const selected=new Set();
  let selectionField=-1,selectionState,busy=false,action='plant';
  const active=()=>tool==='batch';
- const ids=()=>[...selected].sort((a,b)=>a-b).map(i=>field*25+i);
- const issue=(i,now)=>farmActionIssue(state,action,kind,field*25+i,now);
+ const ids=()=>[...selected].sort((a,b)=>a-b).map(i=>field*farmSlots(state)+i);
+ const issue=(i,now)=>farmActionIssue(state,action,kind,field*farmSlots(state)+i,now);
  const unlockedAction=key=>key==='water'||key==='harvest'||FeatureUnlock.available('batchPlant',state);
 
  function open(next){
@@ -29,7 +29,7 @@ const BatchFarm=(()=>{
   if(axis&&!Number.isInteger(local)){FarmFeedback.message('Chọn một ô làm mốc cho hàng hoặc cột.','blocked');return;}
   selectionField=field;selected.clear();
   const now=Date.now();
-  for(let i=0;i<25&&selected.size<count;i++){
+  for(let i=0;i<farmSlots(state)&&selected.size<count;i++){
    if(axis==='row'&&Math.floor(i/5)!==Math.floor(local/5)||axis==='col'&&i%5!==local%5)continue;
    if(!issue(i,now))selected.add(i);
   }
@@ -52,7 +52,7 @@ const BatchFarm=(()=>{
   for(const option of $('batchAction').options)option.hidden=option.disabled=!unlockedAction(option.value);
   const limit=fieldBatchLimit(state,action),quote=farmBatchQuote(state,action,kind,ids(),limit,now);
   renderer.batchSelection=selected;
-  renderer.batchUnavailable=new Set(Array.from({length:25},(_,i)=>i).filter(i=>issue(i,now)));
+  renderer.batchUnavailable=new Set(Array.from({length:farmSlots(state)},(_,i)=>i).filter(i=>issue(i,now)));
   const resource=action==='plant'?CROPS[kind].name+' · Kho '+quote.available+' hạt · Bổ sung '+quote.needed
    :action==='fertilize'?quote.fertilizer+' phân · Kho '+stock(state,'fertilizer')
    :action==='water'?'Tưới tay':names[action];
@@ -99,13 +99,13 @@ const BatchFarm=(()=>{
   for(const [id,job] of [['batchWater','water'],['batchHarvest','harvest']]){
    $(id).onclick=()=>{
     $('featureDrawer').close();ExperienceUI.switchArea('farm');
-    open(job);choose(25);
+    open(job);choose(farmSlots(state));
    };
   }
   $('batchAction').onchange=()=>{action=$('batchAction').value;sync();requestDraw();};
   $('batchQuick').addEventListener('click',event=>{
    const button=event.target.closest('[data-count],[data-axis]');
-   if(button&&active()&&!saveBlocked)choose(Number(button.dataset.count??25),button.dataset.axis);
+   if(button&&active()&&!saveBlocked)choose(Number(button.dataset.count??farmSlots(state)),button.dataset.axis);
   });
   $('batchSow').onclick=run;
   $('batchExit').onclick=()=>{tool='smart';controls();requestDraw();};

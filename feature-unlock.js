@@ -7,7 +7,7 @@ const FeatureUnlock=(()=>{
  const definitions={
   farm:{level:1},seeds:{level:1},warehouse:{level:1},shop:{level:1},character:{level:1},
   settingsPanel:{level:1},accessiblePanel:{level:1},fieldOverview:{level:1},
-  landPanel:{level:LAND[1].level,keep:s=>s.tiles.length>25||canRecover(s)},
+  landPanel:{level:LAND[1].level,keep:s=>s.tiles.length>farmSlots(s)||canRecover(s)},
   agriculturePanel:{level:1},seasonPanel:{level:1},menu:{level:1},
   collection:{level:1},missions:{level:1},batchPanel:{level:1},
   map:{level:villageLevel,keep:s=>Object.keys(s.exploration||{}).some(k=>k!=='farm'&&s.exploration[k]),
@@ -16,7 +16,7 @@ const FeatureUnlock=(()=>{
    name:'Làng & Chợ',icon:'🏘️',description:'Gặp cư dân và giao thương.'},
   gardenPanel:{level:DECOR.flowers.level,keep:s=>s.decor?.some(Boolean)||s.buildUp?.some(Boolean),
    name:'Trang trí & công trình',icon:'🌿',description:'Trang trí các ruộng và nâng cấp công trình.'},
-  fieldExpansion:{level:LAND[1].level,keep:s=>s.tiles.length>25,on:['expand']},
+  fieldExpansion:{level:LAND[1].level,keep:s=>s.tiles.length>farmSlots(s),on:['expand']},
   facilityPanel:{level:FACILITIES.irrigation.level,keep:s=>facilityOwned(s,'irrigation')||facilityOwned(s,'greenhouse')},
   irrigation:{level:FACILITIES.irrigation.level,keep:s=>facilityOwned(s,'irrigation'),on:['facility-irrigation'],
    route:'facilityPanel',name:'Tưới tự động',icon:'💧',description:'Lắp tưới tự động trên từng ruộng.'},
@@ -85,7 +85,7 @@ const FeatureUnlock=(()=>{
   for(const group of $('featureMenu').children){
    group.hidden=!group.querySelector('[data-feature]:not([hidden])');
   }
-  $('missionDot').hidden=saveBlocked||!missionRewards(s).length;
+  $('missionDot').hidden=saveBlocked||(!missionRewards(s).length&&!farmMissionRewardCount(s));
   $('badgeDot').hidden=saveBlocked||!badgeReady(s);
   const upcoming=Object.entries(definitions).filter(([id,d])=>d.name&&!current.has(id)&&d.level>1+Math.floor(s.xp/100))
    .sort((a,b)=>a[1].level-b[1].level)[0];

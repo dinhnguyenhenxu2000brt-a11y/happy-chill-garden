@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.17.20
+
+Ruộng có 30 ô, mở đầu 6 ô sống trên mỗi ruộng đã mua. Chạm ô đất chết để xem cấp và phí cải tạo. Giá một ô ở cấp 6/11/16/21 lần lượt là 35.000/60.000/90.000/120.000 đ. Bản lưu cũ giữ toàn bộ ô đã sở hữu.
+
+Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v11720.html` độc lập. Kiểm tra bằng `node test-valley11720.cjs` và `python3 test-browser11720.py`.
+
 # Happy Chill Garden 1.16.20
 
 Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11620.html` độc lập. Chạy `python3 test-browser11620.py` để kiểm thử với Chromium.
