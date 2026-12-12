@@ -127,12 +127,14 @@ const ExperienceUI = (() => {
  }
  function syncFullscreen(){
   const full=!!fullscreenElement(), expanded=document.body.classList.contains('play-expanded');
-  const button=$('landscapeButton');
   const label=full?'Thoát toàn màn hình':expanded?'Thoát mở rộng vùng chơi':fullscreenRequest()?'Toàn màn hình':'Mở rộng vùng chơi';
-  button.title=label;
-  button.setAttribute('aria-label',label);
-  button.setAttribute('aria-pressed',String(full||expanded));
-  button.textContent=full||expanded?'×':'⛶';
+  for(const id of ['landscapeButton','characterFullscreen']){
+   const button=$(id);
+   button.title=label;
+   button.setAttribute('aria-label',label);
+   button.setAttribute('aria-pressed',String(full||expanded));
+   button.textContent=id==='characterFullscreen'?label:full||expanded?'×':'⛶';
+  }
  }
  function expandPlay(on){
   document.body.classList.toggle('play-expanded',on);
@@ -239,7 +241,7 @@ const ExperienceUI = (() => {
   new ResizeObserver(fitFrame).observe(stage);
   portrait.addEventListener('change',fitFrame);
   $('experience').append($('seedShade'));
-  $('landscapeButton').onclick=fullscreen;
+  $('landscapeButton').onclick=$('characterFullscreen').onclick=fullscreen;
   document.addEventListener('fullscreenchange',syncFullscreen);
   document.addEventListener('webkitfullscreenchange',syncFullscreen);
   document.addEventListener('webkitfullscreenerror',()=>expandPlay(true));

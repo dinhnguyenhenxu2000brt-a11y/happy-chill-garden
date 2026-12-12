@@ -6,9 +6,30 @@ const CharacterCore=(()=>{
  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),level=s=>1+Math.floor(s.xp/100),get=s=>s.character??initial();
  const nameOK=n=>typeof n==='string'&&n.trim()===n&&n.length>=1&&n.length<=24&&!/[\u0000-\u001f\u007f]/.test(n);
  function valid(s){const c=s.character;if(c===undefined)return true;return !!c&&c.version===1&&nameOK(c.name)&&Number.isInteger(c.skin)&&c.skin>=0&&c.skin<skins.length&&Number.isInteger(c.hair)&&c.hair>=0&&c.hair<hairs.length&&styles.includes(c.style)&&Array.isArray(c.owned)&&new Set(c.owned).size===c.owned.length&&c.owned.includes('shirt')&&c.owned.includes('none')&&c.owned.every(k=>has(items,k)&&level(s)>=items[k].level)&&['outfit','accessory'].every(slot=>c.owned.includes(c[slot])&&items[c[slot]]?.slot===slot);}
- function edit(s,patch){if(!patch||typeof patch!=='object'||Object.keys(patch).some(k=>!['name','skin','hair','style'].includes(k)))return false;const c={...get(s),...patch};if(!valid({...s,character:c}))return false;s.character=c;return true;}
- function buy(s,k){if(!has(items,k))return false;const c=get(s),i=items[k];if(c.owned.includes(k)||level(s)<i.level||s.coins<i.cost)return false;s.character={...c,owned:[...c.owned,k]};s.coins-=i.cost;return true;}
- function equip(s,k){const c=get(s);if(!has(items,k)||!c.owned.includes(k))return false;s.character={...c,[items[k].slot]:k};return true;}
+ const appearanceKeys=['name','skin','hair','style'];
+ function appearance(c){return Object.fromEntries(appearanceKeys.map(k=>[k,c[k]]));}
+ function edit(s,patch){
+  if(!patch||typeof patch!=='object'||Object.keys(patch).some(k=>!appearanceKeys.includes(k)))return false;
+  const old=get(s),c={...old,...patch};
+  if(!appearanceKeys.some(k=>c[k]!==old[k])||!valid({...s,character:c}))return false;
+  s.character=c;return true;
+ }
+ function quote(s,k){
+  if(!has(items,k))return null;
+  const item=items[k],c=get(s);
+  return {...item,owned:c.owned.includes(k),active:c[item.slot]===k,unlocked:Number.isSafeInteger(s.xp)&&level(s)>=item.level,
+   affordable:Number.isSafeInteger(s.coins)&&s.coins>=item.cost};
+ }
+ function buy(s,k){
+  const offer=quote(s,k);
+  if(!offer||offer.owned||!offer.unlocked||!offer.affordable)return false;
+  const c=get(s);s.character={...c,owned:[...c.owned,k]};s.coins-=offer.cost;return true;
+ }
+ function equip(s,k){
+  const offer=quote(s,k);
+  if(!offer?.owned||offer.active)return false;
+  s.character={...get(s),[offer.slot]:k};return true;
+ }
  function collection(c){const keys=Object.keys(items).filter(k=>k!=='none');return {owned:keys.filter(k=>c.owned.includes(k)).length,total:keys.length,seasonal:keys.filter(k=>items[k].theme==='season'&&c.owned.includes(k)).length,festival:keys.filter(k=>items[k].theme==='festival'&&c.owned.includes(k)).length};}
- return Object.freeze({items,skins,hairs,styles,initial,get,valid,edit,buy,equip,collection});
+ return Object.freeze({items,skins,hairs,styles,initial,get,valid,appearance,edit,quote,buy,equip,collection});
 })();

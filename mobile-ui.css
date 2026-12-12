@@ -186,3 +186,23 @@
  #homePanel .home-tier strong{font-size:11px}
  #homePanel .home-tier small{font-size:10px}
 }
+
+/* Farmer profile and wardrobe reuse the existing scrollable area. */
+.character-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#characterPanel .character-nav button,.home-avatar button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.character-overview{display:grid;grid-template-columns:minmax(108px,.7fr) minmax(0,1.3fr);align-items:center;gap:12px}
+#characterPanel .character-preview{width:min(100%,176px);padding:8px clamp(9px,3vw,24px)}
+.character-preview-state{text-align:center;overflow-wrap:anywhere}
+#characterXP{display:block;width:100%;accent-color:#5b8054}
+.character-custom{padding:8px 10px;border:1px solid #dcd1b7;border-radius:12px}
+.character-custom summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+#characterPanel input,#characterPanel select{width:100%;min-height:44px;min-width:0;padding:7px;border:1px solid #b5c2a2;border-radius:8px;background:#fffdf2;color:#304731;font:inherit}
+#characterPanel .character-options label{flex-basis:135px}
+#characterPanel .character-shop{max-block-size:min(30rem,55dvh);overflow:auto;scroll-padding:6px;padding:4px;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr))}
+#characterPanel .character-shop button[data-equipped=true]{color:#294f38;border-color:#4d7f5a}
+.character-offer{display:grid;gap:6px;margin-top:10px;padding:10px;border-radius:12px;background:#edf2df;overflow-wrap:anywhere}
+.home-avatar{flex-wrap:wrap}
+@media(max-width:375px){.character-overview{grid-template-columns:minmax(96px,.65fr) minmax(0,1.35fr);gap:6px}}
+.character-offer{grid-template-columns:minmax(54px,86px) minmax(0,1fr);align-items:center}
+.character-offer small{display:block;margin:4px 0 7px}
+#characterOfferArt svg{width:100%;height:auto;display:block}

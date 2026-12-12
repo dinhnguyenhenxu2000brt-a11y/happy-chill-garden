@@ -62,7 +62,7 @@ function syncMissions(){
 }
 
 // New missions use events that have already committed and the existing game calendar.
-const FARM_EVENTS=['plant','water','fertilize','harvest','flower','restore','sell','revenue','soil','daily','collect','seedCost','sowCost','restorationCost','homeUpgrade','homeBuy','homePlace'];
+const FARM_EVENTS=['plant','water','fertilize','harvest','flower','restore','sell','revenue','soil','daily','collect','seedCost','sowCost','restorationCost','homeUpgrade','homeBuy','homePlace','avatarAppearance','avatarAccessory'];
 const FARM_PERIODS=['day','week','season'];
 function farmPeriod(mode,now){
  const w=worldAt(now);
@@ -87,7 +87,7 @@ function recordFarmProgress(s,event,amount=1,crop='',now=Date.now()){
  const add=(counts,key,n)=>{counts[key]=Math.min(Number.MAX_SAFE_INTEGER,(counts[key]||0)+n);};
  const variety=list=>{if(event==='plant'&&Object.hasOwn(CROPS,crop)&&!list.includes(crop))list.push(crop);};
  add(b.total,event,amount);variety(b.varieties);
- if(event.endsWith('Cost')||event.startsWith('home'))return;
+ if(event.endsWith('Cost')||event.startsWith('home')||event.startsWith('avatar'))return;
  for(const mode of FARM_PERIODS){
   const id=farmPeriod(mode,now),old=b.periods[mode];
   if(old&&old.id>id)continue;
@@ -154,6 +154,11 @@ function homeActivity(s){
  const total=s.farmProgress?.total||{};
  return 'Mở/nâng '+(total.homeUpgrade||0)+' lần · Mua '+(total.homeBuy||0)+' món · Đặt '+(total.homePlace||0)+' lượt';
 }
+function avatarActivity(s){
+ const c=CharacterCore.get(s),stats=CharacterCore.collection(c),total=s.farmProgress?.total||{};
+ return 'Tủ đồ '+stats.owned+'/'+stats.total+' · '+CharacterCore.items[c.accessory].name+' · Lưu ngoại hình '+
+  (total.avatarAppearance||0)+' lần · Trang bị phụ kiện '+(total.avatarAccessory||0)+' lần';
+}
 function syncFarmMissions(){
  const host=$('farmMissionList');
  if(!host||!$('missions').open)return;
@@ -167,7 +172,7 @@ function syncFarmMissions(){
   info.append(label,bar,status);row.append(info,claim);host.append(row);
  }
  const views=FARM_MISSIONS.map(m=>farmMissionView(state,m));
- const signature=JSON.stringify([saveBlocked,views,homeActivity(state)]);
+ const signature=JSON.stringify([saveBlocked,views,homeActivity(state),avatarActivity(state)]);
  if(signature===farmMissionSignature)return;
  farmMissionSignature=signature;
  FARM_MISSIONS.forEach((m,i)=>{
@@ -176,7 +181,7 @@ function syncFarmMissions(){
   if(!view)return;
   const ready=view.count>=m.target;
   row.firstElementChild.children[1].value=Math.min(view.count,m.target);
-  row.firstElementChild.lastElementChild.textContent=(view.done?'Đã nhận':ready?'Hoàn thành':'Đang thực hiện')+' · '+Math.min(view.count,m.target)+'/'+m.target+(m.id==='j-home'?' · '+homeActivity(state):'');
+  row.firstElementChild.lastElementChild.textContent=(view.done?'Đã nhận':ready?'Hoàn thành':'Đang thực hiện')+' · '+Math.min(view.count,m.target)+'/'+m.target+(m.id==='j-home'?' · '+homeActivity(state):m.id==='x-character'?' · '+avatarActivity(state):'');
   row.lastElementChild.textContent=view.done?'Đã nhận':'Nhận '+money(m.reward);
   row.lastElementChild.disabled=saveBlocked||view.done||!ready;
  });

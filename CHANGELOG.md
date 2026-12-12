@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.20.20 — Cuộc sống người nông dân
+
+- 1.20.1–1.20.5 — Đồng bộ hồ sơ, cấp độ và XP với CharacterCore. Xem trước màu da, màu tóc, kiểu tóc và lưu ngoại hình theo xác nhận. Giữ bản nháp khi đóng bảng hoặc chuyển khu.
+- 1.20.6–1.20.10 — Tìm kiếm có dấu và không dấu. Lọc trang phục theo loại và trạng thái sở hữu. Xem trước vật phẩm và xác nhận trang bị hoặc tháo phụ kiện.
+- 1.20.11–1.20.17 — Hiện giá, cấp mở khóa và số dư. Xác nhận mua, chặn giao dịch lặp và nối hồ sơ với Nhà & Vườn. Tích hợp tiến độ tủ đồ, ngoại hình và phụ kiện vào các mục nhiệm vụ, thành tựu nhân vật hiện có.
+- 1.20.18–1.20.20 — Giữ vùng chạm và cuộn tủ đồ trên điện thoại, dùng lại chế độ toàn màn hình và cập nhật có chọn lọc. Giữ dữ liệu cũ và kiểm thử tải lại, điều hướng, thưởng, giao dịch trên ba kích thước Chromium.
+
 # Happy Chill Garden 1.19.20 — Happy Home
 
 - 1.19.1–1.19.5 — Đồng bộ báo giá với HomeCore, hiển thị năm cấp nhà và quyền lợi, trở về Ruộng trong cùng phiên. Yêu cầu xác nhận giao dịch trả phí và từ chối xác nhận nâng cấp đã lỗi thời.

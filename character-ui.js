@@ -1,5 +1,5 @@
 // Host adapter; render only when avatar changes, no independent animation loop.
-let characterSignature='',homeAvatarSignature='',characterFilter='all',characterArtSignature='';
+
 // CharacterArt: static layered 2D ink and wash illustrations; no state mutations.
 const CharacterArt=(()=>{
  const stroke='#665747';
@@ -16,7 +16,183 @@ const CharacterArt=(()=>{
  return Object.freeze({picture,item,npc});
 })();
 function avatarSVG(c){return CharacterArt.picture(c);}
-function characterAction(fn){if(!saveBlocked&&fn()){update();return true;}return false;}
-function syncCharacter(){const c=CharacterCore.get(state),sig=JSON.stringify(c),panel=$('characterPanel');if($('characterNameSummary').textContent!==c.name)$('characterNameSummary').textContent=c.name;const home=$('homeAvatar');if($('homePanel').open){const hs=JSON.stringify([sig,HomeCore.get(state).level]);if(hs!==homeAvatarSignature){homeAvatarSignature=hs;home.hidden=HomeCore.get(state).level===0;home.querySelector('.avatar-art').innerHTML=avatarSVG(c);home.querySelector('span').textContent=c.name;}}
- if(!panel.open)return;const signature=JSON.stringify([sig,state.coins,state.xp,saveBlocked,characterFilter,state.collection,state.exploration,state.tiles.length,HomeCore.get(state).level,achievementPoints(state)]);if(signature===characterSignature)return;characterSignature=signature;const artSig=JSON.stringify([c.skin,c.hair,c.style,c.outfit,c.accessory]);if(artSig!==characterArtSignature){characterArtSignature=artSig;$('characterArt').innerHTML=avatarSVG(c);}if(document.activeElement!==$('characterName'))$('characterName').value=c.name;for(const [id,k] of [['characterSkin','skin'],['characterHair','hair'],['characterStyle','style']])$(id).value=String(c[k]);const stats=CharacterCore.collection(c);$('characterCount').textContent=stats.owned+'/'+stats.total+' vật phẩm · Theo mùa '+stats.seasonal+'/4 · Lễ hội '+stats.festival+'/2';$('characterProfile').textContent='Cấp '+(1+Math.floor(state.xp/100))+' · '+state.xp+' XP · '+achievementPoints(state)+' điểm thành tựu · '+(state.collection||[]).length+' giống đã nhận thưởng · '+state.tiles.length+' ô đất · '+(HomeCore.get(state).level?'Nhà cấp '+HomeCore.get(state).level:'Chưa mở nhà'); const list=$('characterShop');for(const [k,item] of Object.entries(CharacterCore.items)){let b=list.querySelector('[data-item="'+k+'"]');if(!b){b=document.createElement('button');b.dataset.item=k;const art=document.createElement('span');art.className='wardrobe-art';art.innerHTML=CharacterArt.item(k);const label=document.createElement('span');label.className='wardrobe-label';b.append(art,label);b.onclick=()=>characterAction(()=>CharacterCore.get(state).owned.includes(k)?CharacterCore.equip(state,k):CharacterCore.buy(state,k));list.append(b);}const owned=c.owned.includes(k),active=c[item.slot]===k;b.hidden=characterFilter==='owned'?!owned:characterFilter==='outfit'||characterFilter==='accessory'?item.slot!==characterFilter:characterFilter==='season'?item.theme!=='season':characterFilter==='festival'?item.theme!=='festival':false;b.querySelector('.wardrobe-label').textContent=item.name+(item.theme==='season'?' · '+SEASONS[item.season].name:item.theme==='festival'?' · Lễ hội':'')+' · '+(active?'Đang mặc':owned?'Mặc':money(item.cost)+' · Cấp '+item.level);b.disabled=saveBlocked||active||(!owned&&(state.coins<item.cost||1+Math.floor(state.xp/100)<item.level));b.setAttribute('aria-pressed',String(active));b.dataset.owned=String(owned);}}
-function initCharacter(){$('characterFilter').onchange=()=>{characterFilter=$('characterFilter').value;syncCharacter();};$('characterPanel').addEventListener('toggle',syncCharacter);$('homePanel').addEventListener('toggle',syncCharacter);$('characterSaveName').onclick=()=>{const ok=characterAction(()=>CharacterCore.edit(state,{name:$('characterName').value.trim()}));$('characterStatus').textContent=ok?'Đã lưu tên.':'Tên cần từ 1–24 ký tự hợp lệ.';};for(const [id,k] of [['characterSkin','skin'],['characterHair','hair'],['characterStyle','style']])$(id).onchange=()=>characterAction(()=>CharacterCore.edit(state,{[k]:k==='style'?$(id).value:Number($(id).value)}));}
+const characterFields={characterName:'name',characterSkin:'skin',characterHair:'hair',characterStyle:'style'};
+const wardrobeButtons=new Map();
+let characterOwner,characterDraft,characterPreview=null,characterBusy=false;
+let characterArtSignature='',homeAvatarSignature='',characterShopSignature='',characterOfferSignature='';
+const characterFold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+
+function characterText(id,value){
+ const node=$(id);
+ if(node.textContent!==value)node.textContent=value;
+}
+
+function wardrobeAvailability(offer){
+ if(offer.active)return offer.slot==='outfit'?'Đang mặc':'Đang dùng';
+ if(offer.owned)return 'Đã sở hữu';
+ return money(offer.cost)+' · Cấp '+offer.level+(offer.unlocked?'':' · Chưa mở khóa');
+}
+
+function syncWardrobe(c){
+ const query=characterFold($('characterQuery').value.trim()),filter=$('characterFilter').value,ownership=$('characterOwnership').value;
+ const signature=JSON.stringify([query,filter,ownership,state.coins,state.xp,c.owned,c.outfit,c.accessory,characterPreview]);
+ if(signature===characterShopSignature)return;
+ characterShopSignature=signature;
+ let visible=0;
+ for(const [k,button] of wardrobeButtons){
+  const offer=CharacterCore.quote(state,k);
+  const group=offer.theme==='season'?SEASONS[offer.season].name:offer.theme==='festival'?'Lễ hội':'';
+  const matchesGroup=filter==='all'||filter===offer.slot||filter===offer.theme;
+  const matchesStatus=ownership==='all'||(ownership==='owned'&&offer.owned)||(ownership==='equipped'&&offer.active)||
+   (ownership==='available'&&!offer.owned&&offer.unlocked)||(ownership==='locked'&&!offer.unlocked);
+  button.hidden=!(matchesGroup&&matchesStatus&&characterFold(offer.name+' '+group).includes(query));
+  if(!button.hidden)visible++;
+  button.dataset.owned=String(offer.owned);
+  button.dataset.equipped=String(offer.active);
+  button.setAttribute('aria-pressed',String(characterPreview===k));
+  button.lastElementChild.textContent=[offer.name,group,wardrobeAvailability(offer)].filter(Boolean).join(' · ');
+ }
+ $('characterEmpty').hidden=visible>0;
+}
+
+function syncCharacter(){
+ const c=CharacterCore.get(state);
+ characterText('characterNameSummary',c.name);
+ if($('homePanel').open){
+  const home=$('homeAvatar'),level=HomeCore.get(state).level;
+  const signature=JSON.stringify([level,c.name,c.skin,c.hair,c.style,c.outfit,c.accessory]);
+  if(signature!==homeAvatarSignature){
+   homeAvatarSignature=signature;
+   home.hidden=!level;
+   if(level){
+    home.querySelector('.avatar-art').innerHTML=avatarSVG(c);
+    home.querySelector('span').textContent=c.name;
+   }
+  }
+ }
+ if(characterOwner!==state){
+  characterOwner=state;
+  characterDraft=CharacterCore.appearance(c);
+  characterPreview=null;
+  characterText('characterStatus','');
+ }
+ if(!$('characterPanel').open||$('characterPanel').hidden)return;
+ const draft=characterDraft,offer=CharacterCore.quote(state,characterPreview);
+ const pending=Object.values(characterFields).some(k=>c[k]!==draft[k]);
+ const display={...c,...draft};
+ if(offer)display[offer.slot]=characterPreview;
+ const artSignature=JSON.stringify([display.skin,display.hair,display.style,display.outfit,display.accessory]);
+ if(artSignature!==characterArtSignature){
+  characterArtSignature=artSignature;
+  $('characterArt').innerHTML=avatarSVG(display);
+ }
+ characterText('characterPreviewState',offer?'Đang xem trước: '+offer.name:pending?'Ngoại hình chưa lưu':'Ngoại hình đang dùng');
+ const avatarLabel='Ảnh nhân vật '+c.name+(offer||pending?' · Bản xem trước':'');
+ if($('characterArt').getAttribute('aria-label')!==avatarLabel)$('characterArt').setAttribute('aria-label',avatarLabel);
+ for(const [id,k] of Object.entries(characterFields)){
+  if($(id).value!==String(draft[k]))$(id).value=String(draft[k]);
+ }
+ $('characterSaveName').disabled=saveBlocked||!pending;
+ $('characterReset').disabled=!pending;
+ const level=1+Math.floor(state.xp/100),homeLevel=HomeCore.get(state).level;
+ const stats=CharacterCore.collection(c);
+ characterText('characterProfile',c.name+' · Cấp '+level+' · '+state.xp+' XP · '+achievementPoints(state)+' điểm thành tựu · '+
+  (state.collection||[]).length+' giống đã nhận thưởng · '+state.tiles.length+' ô đất · '+(homeLevel?'Nhà cấp '+homeLevel:'Chưa sở hữu nhà'));
+ $('characterXP').value=state.xp%100;
+ $('characterHome').hidden=!FeatureUnlock.available('home',state);
+ characterText('characterCount',stats.owned+'/'+stats.total+' vật phẩm · Theo mùa '+stats.seasonal+'/4 · Lễ hội '+stats.festival+'/2');
+ $('characterOffer').hidden=!offer;
+ if(offer){
+  if(characterOfferSignature!==artSignature){
+   characterOfferSignature=artSignature;
+   $('characterOfferArt').innerHTML=$('characterArt').innerHTML;
+  }
+  characterText('characterOfferName',offer.name);
+  characterText('characterOfferDetails',wardrobeAvailability(offer)+(offer.owned?'':' · Số dư '+money(state.coins)+
+   (offer.unlocked&&!offer.affordable?' · Thiếu '+money(offer.cost-state.coins):'')));
+  characterText('characterApply',offer.active?'Đang dùng':!offer.owned?'Mua vật phẩm':characterPreview==='none'?'Tháo phụ kiện':'Trang bị');
+ }
+ $('characterApply').disabled=saveBlocked||!offer||offer.active||(!offer.owned&&(!offer.unlocked||!offer.affordable));
+ syncWardrobe(c);
+}
+
+function finishCharacterChange(text,event,spent=false){
+ if(event)recordFarmProgress(state,event);
+ if(spent)$('coins').textContent='🪙 '+money(state.coins);
+ save();
+ syncCharacter();
+ characterText('characterStatus',text);
+}
+
+function applyCharacterItem(){
+ if(saveBlocked||characterBusy||!characterPreview)return;
+ const k=characterPreview,offer=CharacterCore.quote(state,k);
+ if(!offer||offer.active)return;
+ if(offer.owned){
+  if(!CharacterCore.equip(state,k))return;
+  characterPreview=null;
+  finishCharacterChange(k==='none'?'Đã tháo phụ kiện.':'Đã trang bị '+offer.name+'.',offer.slot==='accessory'&&k!=='none'?'avatarAccessory':null);
+  return;
+ }
+ if(!offer.unlocked||!offer.affordable)return;
+ characterBusy=true;
+ try{
+  if(!confirm('Mua '+offer.name+' với '+money(offer.cost)+'?'))return;
+  if(CharacterCore.buy(state,k))finishCharacterChange('Đã mua '+offer.name+'. Chọn Trang bị để sử dụng.',null,true);
+  else characterText('characterStatus','Giao dịch chưa thực hiện. Hãy kiểm tra số dư và tủ đồ.');
+ }finally{characterBusy=false;}
+}
+
+function initCharacter(){
+ for(const k of Object.keys(CharacterCore.items)){
+  const button=document.createElement('button'),art=document.createElement('span'),label=document.createElement('span');
+  button.type='button';
+  button.dataset.item=k;
+  art.className='wardrobe-art';
+  art.innerHTML=CharacterArt.item(k);
+  label.className='wardrobe-label';
+  button.append(art,label);
+  wardrobeButtons.set(k,button);
+  $('characterShop').append(button);
+ }
+ $('characterShop').onclick=event=>{
+  const button=event.target.closest('button[data-item]');
+  if(!button)return;
+  characterPreview=button.dataset.item;
+  characterText('characterStatus','');
+  syncCharacter();
+  $('characterOffer').scrollIntoView({block:'nearest'});
+ };
+ $('characterCancel').onclick=()=>{
+  const button=wardrobeButtons.get(characterPreview);
+  characterPreview=null;
+  syncCharacter();
+  if(button&&!button.hidden)button.focus();
+ };
+ $('characterApply').onclick=applyCharacterItem;
+ $('characterQuery').oninput=$('characterFilter').onchange=$('characterOwnership').onchange=syncCharacter;
+ $('characterPanel').addEventListener('toggle',syncCharacter);
+ $('homePanel').addEventListener('toggle',syncCharacter);
+ $('characterReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
+ $('characterHome').onclick=()=>ExperienceUI.switchArea('home',true);
+ $('characterSaveName').onclick=()=>{
+  if(saveBlocked)return;
+  const old=CharacterCore.get(state),draft={...characterDraft,name:characterDraft.name.trim()};
+  const newLook=['skin','hair','style'].some(k=>draft[k]!==old[k]);
+  if(CharacterCore.edit(state,draft)){
+   characterDraft=CharacterCore.appearance(CharacterCore.get(state));
+   finishCharacterChange('Đã lưu ngoại hình.',newLook?'avatarAppearance':null);
+  }else if(draft.name===old.name&&!newLook){
+   characterDraft=CharacterCore.appearance(old);
+   syncCharacter();
+  }else characterText('characterStatus','Tên cần từ 1–24 ký tự hợp lệ.');
+ };
+ $('characterReset').onclick=()=>{
+  characterDraft=CharacterCore.appearance(CharacterCore.get(state));
+  syncCharacter();
+  characterText('characterStatus','Đã bỏ thay đổi ngoại hình chưa lưu.');
+ };
+ for(const [id,k] of Object.entries(characterFields)){
+  $(id).oninput=()=>{characterDraft[k]=['skin','hair'].includes(k)?Number($(id).value):$(id).value;syncCharacter();};
+ }
+}
