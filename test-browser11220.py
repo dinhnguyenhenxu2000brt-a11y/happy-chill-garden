@@ -33,7 +33,7 @@ def walkthrough(page, url, boot):
       Date.now=()=>now;
       state.supplies={fertilizer:1};
     }""")
-    tap_plot = lambda: page.mouse.click(*core["point"](page, 12))
+    tap_plot = lambda: page.mouse.click(*core["point"](page, 0))
     tap_plot()
     expect(page.locator("#guideText")).to_contain_text("Tưới")
     page.locator('[data-tool="water"]').click()

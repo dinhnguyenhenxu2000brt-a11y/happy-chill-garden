@@ -47,15 +47,21 @@ function badgePoints(s){return BADGES.reduce((n,b)=>n+((s.badges||[]).includes(b
 function syncGarden(){
  const level=1+Math.floor(state.xp/100);$('xpBar').value=state.xp%100;$('xpDetail').textContent=(state.xp%100)+'/100 XP · còn '+(100-state.xp%100)+' XP lên cấp '+(level+1);
  if(!$('gardenPanel').open&&!$('achievements')?.open)return;
- $('badgeCount').textContent=achievementPoints(state)+' điểm · '+BADGES.filter(b=>b.test(state)&&!(state.badges||[]).includes(b.id)).length+' thưởng';if($('gardenPanel').open)for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs)){const b=$(group+'-'+k),owned=gardenOwned(state,group,field,k);b.textContent=owned?'✓ '+r.name:r.name+' · '+money(r.cost)+' · Cấp '+r.level;b.disabled=owned||saveBlocked||state.coins<r.cost||level<r.level||(group==='buildUp'&&!hasFacility(state,field,k));}const score=$('badgeScore');if(score)score.textContent=$('badgeCount').textContent;if(!$('achievements')?.open)return;for(const b of BADGES){const el=$('badge-'+b.id),done=(state.badges||[]).includes(b.id);const ready=b.test(state),filter=$('badgeGroup')?.value||'all',status=$('badgeStatus')?.value||'all';
+ $('badgeCount').textContent=achievementPoints(state)+' điểm · '+BADGES.filter(b=>b.test(state)&&!(state.badges||[]).includes(b.id)).length+' thưởng';if($('gardenPanel').open)for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs)){const b=$(group+'-'+k),owned=gardenOwned(state,group,field,k);b.textContent=owned?'✓ '+r.name:r.name+' · '+money(r.cost)+' · Cấp '+r.level;b.disabled=owned||saveBlocked||state.coins<r.cost||level<r.level||(group==='buildUp'&&!hasFacility(state,field,k));}const score=$('badgeScore');if(score)score.textContent=$('badgeCount').textContent;if(!$('achievements')?.open)return;
+ let next=null;
+ for(const b of BADGES){const el=$('badge-'+b.id),done=(state.badges||[]).includes(b.id);const ready=b.test(state),filter=$('badgeGroup')?.value||'all',status=$('badgeStatus')?.value||'all';
  el.hidden=(filter!=='all'&&filter!==(b.group||'Cũ'))||(status!=='all'&&status!==(done?'done':ready?'ready':'active'));
  el.disabled=done||saveBlocked||!ready;
- const value=done?'Đã nhận':money(b.reward)+' +'+b.points+' điểm';
+ if(!el.hidden&&!done&&(!next||ready&&!next.ready))next={badge:b,ready};
+ const value=done?'Đã nhận':(ready?'Có thể nhận · ':'Phần thưởng · ')+money(b.reward)+' +'+b.points+' điểm';
  if(!b.goal){el.textContent=b.label+' · '+value;continue;}
  const progress=el.querySelector('progress'),text=el.querySelector('span'),count=Math.min(b.measure(state),b.goal);
  progress.value=count;progress.max=b.goal;
  text.textContent=b.icon+' '+b.label+(b.tier?' · '+b.tier:'')+' · '+value;
- el.querySelector('small').textContent=b.description+' · '+count+'/'+b.goal+(b.id==='valley-home'?' · '+homeActivity(state):b.id==='valley-legend'?' · '+avatarActivity(state):'');}}
+ el.querySelector('small').textContent=b.description+' · '+count+'/'+b.goal+(b.id==='valley-home'?' · '+homeActivity(state):b.id==='valley-legend'?' · '+avatarActivity(state):'');}
+ $('badgeNext').hidden=!next;
+ if(next)setText('badgeNext',(next.ready?'Có thể nhận · ':'Mục tiêu tiếp theo · ')+next.badge.label);
+}
 function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs))$(group+'-'+k).onclick=()=>{if(!saveBlocked&&gardenBuy(state,group,field,k)){update();$('message').textContent='Đã mua '+r.name+' cho ruộng '+(field+1);}};for(const b of BADGES){const el=document.createElement('button');el.id='badge-'+b.id;
  if(b.goal){const progress=document.createElement('progress');progress.setAttribute('aria-label',b.label);el.append(document.createElement('span'),document.createElement('small'),progress);}
  el.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();$('message').textContent='Đã nhận thành tựu '+b.label;}};$('badgeList').append(el);}for(const g of ['Cũ',...Object.keys(valleyCounts)])$('badgeGroup').append(new Option(g,g));

@@ -56,13 +56,16 @@ const FeatureUnlock=(()=>{
   return areaKeys.has(route)?'@'+route:route;
  }
  function toast(){
-  const node=$('unlockToast'), rule=definitions[pending[0]];
+  const guide=session?.guide;
+  const learningMap=guide&&!guide.paused&&['level','explore'].includes(guide.step);
+  const target=learningMap&&pending.includes('map')?'map':pending[0];
+  const node=$('unlockToast'), rule=definitions[target];
   node.hidden=!rule;
   if(!rule)return;
   const label=pending.map(id=>definitions[id].icon+' '+definitions[id].name).join(' · ');
   $('unlockTitle').textContent='Đã mở: '+label;
   $('unlockDetail').textContent=pending.map(id=>definitions[id].description).join(' ');
-  $('unlockOpen').dataset.feature=openRoute(pending[0]);
+  $('unlockOpen').dataset.feature=openRoute(target);
  }
  function clear(){pending=[];toast();}
 
@@ -85,6 +88,8 @@ const FeatureUnlock=(()=>{
   for(const group of $('featureMenu').children){
    group.hidden=!group.querySelector('[data-feature]:not([hidden])');
   }
+  const queued=pending.filter(id=>current.has(id));
+  if(queued.length!==pending.length){pending=queued;toast();}
   $('missionDot').hidden=saveBlocked||!(rewardCount??(missionRewards(s).length+farmMissionRewardCount(s)));
   $('badgeDot').hidden=saveBlocked||!badgeReady(s);
   const upcoming=Object.entries(definitions).filter(([id,d])=>d.name&&!current.has(id)&&d.level>1+Math.floor(s.xp/100))

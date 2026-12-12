@@ -91,11 +91,13 @@ const PlotDetails=(()=>{
    $('plotArt').replaceChildren();artKey='';
    text('plotName','Ô '+(local+1)+' · Đất chết');
    text('plotSoil',status+' · Cấp '+dead.level);
-   text('plotGrowth','Chi phí: '+money(dead.cost)+' · Số dư: '+money(state.coins));
+   const shortfall=dead.eligible&&!dead.affordable?' · Còn thiếu '+money(dead.cost-state.coins):'';
+   text('plotGrowth','Chi phí '+money(dead.cost)+' · Số dư '+money(state.coins)+shortfall);
    for(const id of ['plotCare','plotYield','plotEffects','plotLore'])text(id,'');
    $('plotSpecies').hidden=true;
    for(const button of $('plotActions').children)button.hidden=true;
    $('restorePlot').disabled=saveBlocked||!dead.eligible||!dead.affordable;
+   $('restorePlot').setAttribute('aria-describedby','plotSoil plotGrowth');
    return;
   }
   $('plotSpecies').hidden=false;

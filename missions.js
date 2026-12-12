@@ -184,7 +184,7 @@ function syncFarmMissions(now=Date.now()){
   const ready=view.count>=m.target;
   row.firstElementChild.children[1].value=Math.min(view.count,m.target);
   row.firstElementChild.lastElementChild.textContent=(view.done?'Đã nhận':ready?'Hoàn thành':'Đang thực hiện')+' · '+Math.min(view.count,m.target)+'/'+m.target+(m.id==='j-home'?' · '+homeActivity(state):m.id==='x-character'?' · '+avatarActivity(state):m.mode==='season'?' · Mùa '+season:'');
-  row.lastElementChild.textContent=view.done?'Đã nhận':'Nhận '+money(m.reward);
+  row.lastElementChild.textContent=view.done?'Đã nhận':(ready?'Nhận ':'Thưởng ')+money(m.reward);
   row.lastElementChild.disabled=saveBlocked||view.done||!ready;
  });
 }

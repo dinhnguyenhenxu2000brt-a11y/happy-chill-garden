@@ -78,6 +78,7 @@ const ExperienceUI = (() => {
   if(drawer.open&&feature)drawerScroll.set(feature,$('drawerContent').scrollTop);
   if(!drawer.open){opener=source;drawer.showModal();}
   if(portrait.matches&&!$('seedRail').hidden)setSeeds(false);
+  if(feature===key){$('drawerClose').focus({preventScroll:true});return;}
   if(feature&&feature!=='menu'){
    const prior=$(feature);
    prior.hidden=true;
@@ -91,6 +92,7 @@ const ExperienceUI = (() => {
    const node=$(key);
    node.hidden=false;
    if(node.tagName==='DETAILS')node.open=true;
+   if(key==='fieldOverview')syncSeasonPlus();
    if(key==='warehouse'){syncWarehouse();Newcomer.event('warehouse');}
    if(key==='missions')syncMissions();
    if(key==='collection')syncCollection();
@@ -183,7 +185,8 @@ const ExperienceUI = (() => {
    }
    feature='';
    syncLivingWorld();
-   if(opener?.isConnected&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});
+   if(opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});
+   else if(opener)$('areaNav').querySelector('[aria-current]')?.focus({preventScroll:true});
    opener=null;
   });
   $('areaNav').addEventListener('click',event=>{
@@ -216,7 +219,7 @@ const ExperienceUI = (() => {
     if(document.body.classList.contains('play-expanded')){event.preventDefault();expandPlay(false);}
     return;
    }
-   if(area!=='farm'||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
+   if(event.defaultPrevented||area!=='farm'||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
     event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable=false])'))return;
    const next={1:'plant',2:'water',3:'fertilize',4:'harvest',5:'batch',i:'inspect'}[event.key];
    if(next&&(next!=='batch'||FeatureUnlock.available('batchPlant',state))){event.preventDefault();setFarmTool(next);}

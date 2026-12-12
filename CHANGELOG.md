@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.24.20 — Complete Edition
+
+- 1.24.1–1.24.5 — Mở tổng quan từ tên ruộng. Xem ô chín, mẻ chế biến, thưởng nhiệm vụ và đường dẫn mở rộng. Bổ sung hướng dẫn bán nông sản và số tiền còn thiếu để cải tạo.
+- 1.24.6–1.24.10 — Xác nhận bộ sưu tập hiển thị tiến độ, độ hiếm và điều kiện mở khóa. Nối sản xuất với kho, làm rõ trạng thái thưởng và mục tiêu thành tựu tiếp theo.
+- 1.24.11–1.24.15 — Thêm đường dẫn từ Nhà đến kho và chế tác, từ Avatar đến thành tựu, từ Bản đồ đến giao thương. Xác nhận hệ thống mùa vụ và nhận diện hiện có.
+- 1.24.16–1.24.20 — Ưu tiên Bản đồ trong thông báo mở khóa theo bước hướng dẫn. Cải thiện vùng chạm và trả tiêu điểm khi đóng bảng. Kiểm thử tích hợp, bản lưu cũ, lỗi ghi và bản HTML độc lập.
+
 # Happy Chill Garden 1.23.20 — Tối ưu chuyên sâu
 
 - 1.23.1–1.23.5 — Hoãn tạo tủ đồ và danh sách cửa hàng đến khi mở. Chỉ tạo ảnh hàng đang hiển thị. Dùng lại dữ liệu ô đất trong một lần vẽ và giảm nhịp cập nhật khi bảng sản xuất đóng.

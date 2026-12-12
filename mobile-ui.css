@@ -233,3 +233,12 @@
  .world .camera button{min-width:44px;min-height:44px}
  #worldClock{padding-inline:8px}
 }
+
+/* Keep the overview shortcut usable beside the plot navigation. */
+.world .field-nav #fieldLabel{
+ flex:1 1 auto;min-width:0;height:auto;min-height:44px;
+ padding-inline:4px;white-space:normal;line-height:1.2;overflow-wrap:anywhere
+}
+#overviewLinks button,.character-nav [data-feature]{min-height:44px;white-space:normal}
+#featureDrawer,#drawerContent{min-width:0}
+#badgeNext{overflow-wrap:anywhere}

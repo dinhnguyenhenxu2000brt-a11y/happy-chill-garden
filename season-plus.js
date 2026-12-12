@@ -22,6 +22,12 @@ function fieldMetrics(s,now){
 }
 function setText(id,label){const el=$(id);if(el.textContent!==label)el.textContent=label;}
 function syncSeasonPlus(now=Date.now(),farms){if($('seasonPanel').open){const e=plusEvent(state,now),w=worldAt(now);const lines=calendarAt(now).map((x,i)=>SEASONS[x.season].icon+' '+SEASONS[x.season].name+' — '+(i===0?'đang diễn ra':'sau '+Math.ceil((x.start-now)/60000)+' phút'));setText('farmCalendar',lines.join(' · '));$('plusProgress').value=e.count;setText('plusStatus',e.count+'/'+BONUS_GOAL+' · Điểm thử thách: '+e.points);$('plusClaim').disabled=saveBlocked||e.cycle!==w.cycle||e.claimed||e.count<BONUS_GOAL;setText('plusClaim',e.claimed?'Đã nhận thưởng':'Nhận '+money(BONUS_CASH)+' + '+BONUS_POINTS+' điểm');}if($('fieldOverview').open){const m=farms||fieldMetrics(state,now);
+ const rewards=$('missionCount').textContent;
+ setText('overviewMissions',rewards?'Nhiệm vụ · '+rewards:'Nhiệm vụ');
+ const jobs=Object.values(state.production?.jobs||{});
+ const ready=jobs.filter(job=>job.end<=now).length;
+ setText('overviewProduction','Chế biến'+(ready?' · '+ready+' mẻ có thể nhận':'')+
+  (jobs.length>ready?' · '+(jobs.length-ready)+' mẻ đang chạy':''));
  const totals=state.farmProgress?.total||{};
  setText('farmActivity','Đã gieo '+(totals.plant||0)+' · Đã hái '+(totals.harvest||0)+' · Doanh thu nông sản '+money(totals.revenue||0)+' · Sưu tầm '+(state.collection?.length||0)+'/'+Object.keys(CROPS).length);
  setText('farmExpenses','Đã ghi từ 1.18: mua hạt '+money(totals.seedCost||0)+' · trả khi gieo '+money(totals.sowCost||0)+' · cải tạo '+money(totals.restorationCost||0));

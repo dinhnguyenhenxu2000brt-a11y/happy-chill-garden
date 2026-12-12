@@ -9,7 +9,7 @@ const Newcomer=(()=>{
   growing:['Theo dõi cây trên ruộng. Khi hiện dấu chín, hãy thu hoạch.','#farm'],
   harvest:['Cây đã chín. Chạm để hái bằng Tự động hoặc Hái.','#farm, #tools [data-tool="harvest"]'],
   warehouse:['Mở Kho để xem nông sản vừa thu.','#farmActions [data-feature="warehouse"]'],
-  sell:['Bán một loại nông sản hoặc chọn bán tất cả.','#warehouseList button:not([hidden]), #sell'],
+  sell:['Bán nông sản để kiếm tiền mua hạt, chăm cây và mở rộng ruộng.','#warehouseList button:not([hidden]), #sell'],
   level:['Mỗi lượt hái cho 10 XP. Tiếp tục thu hoạch để lên cấp 2.','#level'],
   explore:['Bản đồ đã mở. Mở Bản đồ để khám phá địa phương.','#areaNav [data-area="map"]']
  };
@@ -57,7 +57,7 @@ const Newcomer=(()=>{
  }
  function init(){
   $('guideStart').onclick=()=>{step('seed');sync();save();};
-  $('guidePause').onclick=()=>{current().paused=true;sync();save();};
+  $('guidePause').onclick=()=>{const guide=current();if(!guide)return;guide.paused=true;sync();save();};
   function resume(restart){
    if(saveBlocked)return;
    if(restart||!current()||current().step==='done')state.guide={step:'welcome'};
