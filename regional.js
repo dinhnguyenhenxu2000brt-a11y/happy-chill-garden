@@ -21,10 +21,10 @@ function regionalProfile(id){return Object.hasOwn(REGION_PROFILES,id)?REGION_PRO
 function regionalEntry(s,id){return s.regional?.entries?.[id]||{quest:false,day:-1,festival:-1,seedDay:-1,trades:0,badge:false};}
 function regionalOffer(s,id,type,now=Date.now()){
  const p=regionalProfile(id);if(!p)return null;
- const [land,quest,common,special,n,m,offset]=p,d=worldAt(now).day,e=regionalEntry(s,id),cycle=Math.floor(d/4),reward=(k,q,pct)=>Math.floor(CROPS[k].price*q*pct/100);
- if(type==='quest')return {name:quest,key:common,qty:n,reward:reward(common,n,125),done:e.quest,available:true};
- if(type==='trade')return {name:'Đơn đặc sản hôm nay',key:common,qty:n,reward:reward(common,n,115),done:e.day===d,available:true};
- if(type==='festival')return {name:'Hội chợ địa phương',key:special,qty:m,reward:reward(special,m,125),done:e.festival===cycle,available:d%4===offset};
+ const [land,quest,common,special,n,m,offset]=p,d=worldAt(now).day,e=regionalEntry(s,id),cycle=Math.floor(d/4),reward=(k,q,pct)=>cropPriceOffer(k,pct).unit*q;
+ if(type==='quest')return {name:quest,key:common,qty:n,reward:Math.floor(CROPS[common].price*n*125/100),done:e.quest,available:true};
+ if(type==='trade')return {name:'Đơn đặc sản hôm nay',key:common,qty:n,reward:reward(common,n,HARVEST_ECONOMY.rates.regionalTrade),done:e.day===d,available:true};
+ if(type==='festival')return {name:'Hội chợ địa phương',key:special,qty:m,reward:cropPriceOffer(special,100,{festival:HARVEST_ECONOMY.rates.regionalFestival}).unit*m,done:e.festival===cycle,available:d%4===offset};
  if(type==='seed')return {name:'Quầy hạt giống địa phương',key:common,qty:5,reward:Math.floor(CROPS[common].cost*5*.9),done:e.seedDay===d,available:unlocked(s,common)&&!localCrop(common)};
  if(type==='badge')return {name:'Huy hiệu bạn của địa phương',reward:REGION_BADGE,done:e.badge,available:e.quest&&e.trades>=3};
  return null;

@@ -26,7 +26,7 @@ for(const key of keys){
  const crop=CROPS[key];
  const rank=rarity(key);
  counts[rank==='common'?crop.category:rank]++;
- assert(crop.price>crop.cost&&crop.seconds>0&&crop.level>1);
+ assert(crop.price>=crop.cost&&crop.seconds>0&&crop.level>1);
  assert(crop.preferredSoils.every(id=>Object.hasOwn(SOIL_BY_ID,id)));
  assert(BotanicalArt.profile(key).form);
  assert.equal(SEASONS.filter(season=>season.crops.includes(key)).length,1);

@@ -121,7 +121,7 @@ const PlotDetails=(()=>{
   const remaining=tile?(tile.remaining??crop.regrow??1):0;
   text('plotGrowth',condition+(tile?' · '+Math.floor(progressValue*100)+'%'+(seconds?' · '+seconds+' giây':''):''));
   text('plotCare','Ẩm '+soilMoisture(state,index,now)+'%'+(tile?' · '+(tile.watered?'Đã tưới':'Chưa tưới')+' · '+(tile.fertilized?'Đã bón':'Chưa bón'):''));
-  text('plotYield',tile?'Dự kiến '+harvestUnits(state,index)+' nông sản/lượt'+(crop.regrow?' · '+remaining+' lượt thu còn lại':''):'');
+  text('plotYield',tile?(crop.category==='ornamental'?'1 sản phẩm/lượt':'1–5 nông sản/lượt')+(crop.regrow?' · '+remaining+' lượt thu còn lại':''):'');
   const influences=[];
   if(hasFacility(state,field,'greenhouse'))influences.push('Nhà kính');
   if(hasFacility(state,field,'irrigation'))influences.push('Tưới tự động');

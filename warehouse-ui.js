@@ -6,8 +6,8 @@ const WarehouseSale=(()=>{
   owner=state;key='';describe=null;selected=new Map();
   $('stockItem').hidden=true;
  }
- function quote(items){
-  return saveBlocked?null:cropSaleQuote(state,items);
+ function quote(items,now=Date.now()){
+  return saveBlocked?null:cropSaleQuote(state,items,now);
  }
  function transact(items,confirmBatch){
   if(selling)return;
@@ -16,7 +16,13 @@ const WarehouseSale=(()=>{
   selling=true;
   try{
   if(confirmBatch&&!confirm('Bán '+items.size+' loại nông sản lấy '+money(total)+'?'))return;
-  if(state!==currentState||quote(items)!==total||!sellCrops(state,items))return;
+  const now=Date.now();
+  if(state!==currentState||quote(items,now)!==total){
+   $('warehouseNotice').textContent='Báo giá hoặc tồn kho đã thay đổi. Kiểm tra lại giao dịch.';
+   sync();
+   return;
+  }
+  if(!sellCrops(state,items,now))return;
   for(const item of items.keys())selected.delete(item);
   if(items.has(key))$('saleQty').value='';
   Newcomer.event('sell',false);update();
@@ -30,7 +36,9 @@ const WarehouseSale=(()=>{
   if(key){
    const qty=state.inventory[key];
    $('saleQty').max=qty;
-   $('stockItemInfo').textContent='Đang có '+qty+' · '+money(CROPS[key].price)+'/đơn vị';
+   const offer=marketCropOffer(key);
+   $('stockItemInfo').textContent='Đang có '+qty+' · Giá gốc '+money(offer.base)+'/đơn vị · Giá hiện tại '+
+    money(offer.unit)+'/đơn vị · '+marketPriceNames[offer.mode]+' '+offer.percent+'%';
    const total=quote(new Map([[key,current()]]));
    $('saleTotal').textContent=total===null?'Nhập số lượng từ 1 đến '+qty:('Dự kiến '+money(total));
    $('saleOne').disabled=$('saleAdd').disabled=total===null;
@@ -59,7 +67,7 @@ const WarehouseSale=(()=>{
    $('saleQty').value=qty?Math.max(1,Math.floor(qty/100)*percentage+Math.floor((qty%100)*percentage/100)):0;
    sync();
   };
-  $('saleOne').onclick=()=>transact(new Map([[key,current()]]),false);
+  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),false);};
   $('saleAdd').onclick=()=>{if(quote(new Map([[key,current()]]))!==null){selected.set(key,current());sync();}};
   $('saleClear').onclick=()=>{selected.clear();sync();};
   $('sellSelected').onclick=()=>transact(new Map(selected),true);

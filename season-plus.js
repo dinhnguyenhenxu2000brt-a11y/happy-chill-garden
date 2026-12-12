@@ -14,7 +14,7 @@ function fieldMetrics(s,now){
    live++;
    const t=s.tiles[i];
    if(!t)empty++;
-   else if(progress(t,now)>=1){ready++;value+=CROPS[t.kind].price;}
+   else if(progress(t,now)>=1){ready++;value+=marketCropOffer(t.kind,now).unit*harvestUnits(s,i);}
    else if(!t.watered)dry++;
   }
   return {empty,ready,dry,growing:live-empty-ready,value,live,dead:slots-live,eligible};

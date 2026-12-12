@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.0.20 — Balanced Harvest Economy
+
+- 2.0.1–2.0.5 — Thêm sản lượng 1–5 với tỷ lệ 45/30/20/4/1. Cố định kết quả bằng mã của ô và chu kỳ thu hoạch. Thông báo cập nhật số lượng tồn kho.
+- 2.0.6–2.0.10 — Cân bằng giá gốc, áp dụng giá thường, đúng mùa, trái mùa và lễ hội. Chuẩn bị điểm tích hợp đấu giá.
+- 2.0.11–2.0.15 — Chọn hệ số đặc biệt hợp lệ cao nhất, giới hạn 200%, cân bằng theo vòng đời cây và bảo vệ khả năng mua lại hạt cà rốt.
+- 2.0.16–2.0.20 — Đồng bộ giá kho, báo giá đơn vị, tổng tiền, giới hạn giao dịch và tương thích bản lưu. Kiểm thử bán hàng, tải lại và bản HTML độc lập.
+
 # Happy Chill Garden 2.0 — The Flourishing Garden
 
 - Thêm 12 rau củ quả thường, 8 hoa thường, 5 giống Rare, 2 Ultra Rare và 1 Heritage. Sprite dùng bốn giai đoạn của pipeline hiện có.

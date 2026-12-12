@@ -71,4 +71,4 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 ## Mega Update 2.0 — The Flourishing Garden
 
 - Ngoại lệ quota áp dụng riêng cho 2.0. Thêm đúng 28 giống, gồm 12 nông sản thường, 8 hoa thường, 5 Rare, 2 Ultra Rare và 1 Heritage. Sau 2.0, tạm dừng quota cho đến khi người dùng yêu cầu.
-- Lộ trình đã duyệt dành chuyển công trình thành Kho và Nhà cho 2.0.1–2.0.20, đổi tên nhà cho 2.1, nhiệm vụ ba tầng cho 2.2 và kinh tế thu hoạch cho 2.3. Mỗi giai đoạn bắt đầu theo yêu cầu riêng của người dùng.
+- Lộ trình ưu tiên cho giai đoạn 2.x gồm Balanced Harvest Economy (2.0.1–2.0.20), Home Identity & Visual Polish (2.1.1–2.1.20) và Endless Quests (2.2.1–2.2.20). Từ 2.3, chờ người dùng định hướng. Mỗi Big Update có 20 Small Update.

@@ -40,7 +40,7 @@ const CropCatalog = (() => {
   }));
  }
  stockRows.push(...ownershipRows(HomeCore.items,'home','🏡'),...ownershipRows(CharacterCore.items,'wear','👕'));
- const unitPrice=row=>row.type==='seed'?row.crop.cost:row.crop.price;
+ const unitPrice=row=>row.type==='seed'?row.crop.cost:['crop','flower'].includes(row.type)?marketCropOffer(row.key).unit:row.crop.price;
  function inventoryQty(row){
   if(row.type==='home')return HomeCore.get(state).stock[row.key]||0;
   if(row.type==='wear')return Number(CharacterCore.get(state).owned.includes(row.key));
@@ -248,7 +248,7 @@ const CropCatalog = (() => {
    const card=view.nodes.get(itemKey),id=rarity(key);
    const availability=qty?(isSeed?'Có '+qty+' hạt':'× '+qty):open?(isSeed?'Chưa có hạt':'Chưa sở hữu'):'Chưa mở khóa';
    const label=isSeed?money(crop.cost)+' · '+crop.seconds+' giây · '+(open?(qty?'Có '+qty+' · ':'')+badges[rarity(key)]:'Cấp '+(crop.level||1)+' · '+badges[rarity(key)])
-    :availability+' · '+categories[row.type]+' · '+money(row.type==='seed'?crop.cost:crop.price)+'/đơn vị';
+    :availability+' · '+categories[row.type]+' · '+money(unitPrice(row))+'/đơn vị';
    if(card.detail.textContent!==label)card.detail.textContent=label;
    const title=badges[id]+' · '+row.region+(row.soils?' · '+row.soils.map(s=>SOIL_BY_ID[s].name).join(', '):'');
    if(card.node.dataset.stock!==ownership)card.node.dataset.stock=ownership;
@@ -260,7 +260,7 @@ const CropCatalog = (() => {
     if(card.node.getAttribute('aria-pressed')!==String(active))card.node.setAttribute('aria-pressed',String(active));
    }else if(card.sell){
     card.sell.hidden=!qty;
-    card.sell.disabled=saveBlocked||!qty||!Number.isSafeInteger(state.coins+qty*crop.price);
+    card.sell.disabled=saveBlocked||!qty||!Number.isSafeInteger(state.coins+qty*unitPrice(row));
 
    }
   }

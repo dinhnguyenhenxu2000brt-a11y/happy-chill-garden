@@ -1,5 +1,5 @@
 const key='farm-v062';let state=fresh(true),storageOK=true,saveBlocked=false,loadWarning='';
-function validState(v){const num=n=>Number.isSafeInteger(n)&&n>=0;return !!v&&num(v.coins)&&num(v.xp)&&landLayoutValid(v)&&v.tiles.every(t=>t===null||(t&&Object.prototype.hasOwnProperty.call(CROPS,t.kind)&&Number.isFinite(t.start)&&t.start>=0&&typeof t.watered==='boolean'&&(t.remaining===undefined||(Number.isInteger(t.remaining)&&t.remaining>=1&&t.remaining<=(CROPS[t.kind].regrow||1)))))&&v.inventory&&typeof v.inventory==='object'&&!Array.isArray(v.inventory)&&Object.keys(CROPS).every(k=>num(v.inventory[k])||(CROPS[k].level&&v.inventory[k]===undefined));}
+function validState(v){const num=n=>Number.isSafeInteger(n)&&n>=0;return !!v&&num(v.coins)&&num(v.xp)&&landLayoutValid(v)&&v.tiles.every(t=>t===null||(t&&Object.prototype.hasOwnProperty.call(CROPS,t.kind)&&Number.isFinite(t.start)&&t.start>=0&&typeof t.watered==='boolean'&&(t.harvestSeed===undefined||(num(t.harvestSeed)&&t.harvestSeed<=0xffffffff))&&(t.remaining===undefined||(Number.isInteger(t.remaining)&&t.remaining>=1&&t.remaining<=(CROPS[t.kind].regrow||1)))))&&v.inventory&&typeof v.inventory==='object'&&!Array.isArray(v.inventory)&&Object.keys(CROPS).every(k=>num(v.inventory[k])||(CROPS[k].level&&v.inventory[k]===undefined));}
 function checkSave(parsed){if(!validState(parsed)||!missionValid(parsed)||!farmProgressValid(parsed)||(parsed.guide!==undefined&&!Newcomer.valid(parsed))||!shopValid(parsed)||!facilityValid(parsed)||(parsed.infrastructure!==undefined&&!infrastructureValid(parsed)))throw Error('invalid save');if((parsed.character!==undefined&&!CharacterCore.valid(parsed))||(parsed.home!==undefined&&!HomeCore.valid(parsed))||(parsed.regional!==undefined&&!regionalValid(parsed))||!technologyValid(parsed)||!agricultureValid(parsed)||!soilPlanValid(parsed)||!ultraSaveValid(parsed)||!discoveryValid(parsed)||!explorationValid(parsed)||!collectionValid(parsed)||!toolsValid(parsed)||!gardenValid(parsed)||!productionValid(parsed)||!seasonValid(parsed)||!seasonPlusValid(parsed)||!seasonMedalsValid(parsed)||(parsed.village!==undefined&&!villageValid(parsed))||(parsed.tradePlus!==undefined&&!tradePlusValid(parsed)))throw Error('invalid extras');}
 function decodeSave(raw){const parsed=JSON.parse(raw);
  const heritage=CROPS.heritageSapodilla;
@@ -114,7 +114,7 @@ function tap(local,explicit){
   (tile&&(watered!==tile.watered||fertilized!==tile.fertilized));
  if(changed){
   const delta=state.inventory[crop]-owned;
-  FarmFeedback.message(action==='harvest'?'Đã thu '+delta+' '+CROPS[crop].name+' · +'+(state.xp-xp)+' XP'+
+  FarmFeedback.message(action==='harvest'?'Đã thu '+delta+' '+CROPS[crop].name+' · Kho '+state.inventory[crop]+' · +'+(state.xp-xp)+' XP'+
    (state.coins>coins?' · Thưởng '+money(state.coins-coins):''):message,'ok');
   FarmFeedback.play(action,[i],crop);Newcomer.farm(action,[i]);update();
  }else{
@@ -137,6 +137,8 @@ function tap(local,explicit){
  const day=worldAt(now).day;
  if(day!==lastMissionDay){
   lastMissionDay=day;
+  syncWarehouse();
+  if(!hadGrowing)syncFieldSummary(now);
   FeatureUnlock.sync(state,syncMissions(now));
  }
  syncProduction();syncWorld(now);syncSeasonFinish(now);syncVillage(now);
