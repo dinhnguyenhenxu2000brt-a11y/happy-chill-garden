@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.14.20
+
+Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v11420.html` độc lập. Trong Kho, chọn nông sản để xem số lượng và giá, rồi bán hoặc thêm vào giao dịch nhiều loại. Trong Cửa hàng, chọn số lượng từ 1 đến 25 hạt và xác nhận trước khi mua.
+
+Kiểm thử bằng `python3 test-browser11420.py` với Playwright và Chromium.
+
 # Happy Chill Garden 1.13.20
 
 Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11320.html` độc lập. Xem **Kinh tế giống cây** trong Hạt giống, Cửa hàng hoặc Kho.

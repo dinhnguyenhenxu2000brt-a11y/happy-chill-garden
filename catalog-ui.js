@@ -22,6 +22,18 @@ const CropCatalog = (() => {
    'cấp '+(crop.level||1)].join(' '));
   return {key,crop,group,rank,soils,seasons,region,search};
  });
+ const ingredients=new Set(Object.values(PRODUCTS).flatMap(recipe=>Object.keys(recipe.inputs)));
+ const categories={crop:'Nông sản',seed:'Hạt giống',ingredient:'Nguyên liệu',care:'Chăm sóc',product:'Chế biến',special:'Đặc biệt'};
+ const stockRows=[
+  ...rows.map(row=>({...row,type:'crop',types:['crop',...(ingredients.has(row.key)?['ingredient']:[]),...(localCrop(row.key)?['special']:[])]})),
+  ...rows.map(row=>({...row,type:'seed',types:['seed'],search:row.search+' hat giong'})),
+  {key:'fertilizer',crop:{...GOODS.fertilizer,price:GOODS.fertilizer.cost},type:'care',types:['care'],search:'phan bon cham soc',rank:0,region:regions.farm},
+  ...Object.entries(PRODUCTS).map(([key,item])=>({
+   key,crop:item,type:'product',types:['product',...(ingredients.has(key)?['ingredient']:[])],
+   search:fold(item.name+' chế biến'),rank:0,region:regions.farm
+  }))
+ ];
+ const byKey=new Map(rows.map(row=>[row.key,row]));
  const profits=Object.fromEntries(rows.map(({key})=>[key,cropEconomics(key).profit]));
  const economy={};
  const pageSize=24;
@@ -52,11 +64,17 @@ const CropCatalog = (() => {
   selector(seed,'seedOwned','Trạng thái',all('Tất cả trạng thái',[
    ['owned','Đã có hạt'],['unowned','Đã mở khóa, chưa có hạt'],['locked','Chưa mở khóa']]));
   selector(seed,'seedSort','Sắp xếp',sorts);
-  selector(stock,'stockGroup','Nhóm nông sản',types);
+  selector(stock,'stockType','Nhóm vật phẩm',all('Tất cả vật phẩm',Object.entries(categories)));
+  selector(stock,'stockGroup','Nhóm cây',types);
+  const shop=$('shopFilters');
+  selector(shop,'shopGroup','Nhóm cây',types);
+  selector(shop,'shopRarity','Độ hiếm',ranks);
+  selector(shop,'shopRegion','Địa phương',locations);
+  selector(shop,'shopSoil','Loại đất',all('Tất cả loại đất',SOIL_TYPES.map(s=>[s.soil,s.name])));
   selector(stock,'stockRarity','Độ hiếm',ranks);
   selector(stock,'stockRegion','Địa phương',locations);
   selector(stock,'stockSort','Sắp xếp',[['default','Ưu tiên đang có'],['name','Tên A–Z'],['group','Loại nông sản'],
-   ['rarity','Độ hiếm'],['quantity','Số lượng giảm dần'],['price','Giá bán'],['region','Địa phương']]);
+   ['rarity','Độ hiếm'],['quantity','Số lượng giảm dần'],['price','Đơn giá'],['value','Tổng giá trị giảm dần'],['region','Địa phương']]);
   for(const side of ['seed','stock']){
    const refresh=()=>{ui[side].limit=pageSize;render(side);};
    $(side+'Query').addEventListener('input',refresh);
@@ -80,7 +98,9 @@ const CropCatalog = (() => {
   node.className=isSeed?'seed-line':'shop-row stock-line';
   const text=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');
   title.textContent=crop.name;text.append(title,detail);
-  node.append(artIcon(key),text);
+  if(Object.hasOwn(CROPS,key))node.append(artIcon(key));
+  else {const icon=document.createElement('span');icon.textContent=crop.icon;node.append(icon);}
+  node.append(text);
   let sell;
   if(isSeed){
    node.type='button';
@@ -93,18 +113,17 @@ const CropCatalog = (() => {
     ExperienceUI.seedChosen();Newcomer.event("seed");
    };
   }else{
-   node.dataset.crop=key;
-   sell=document.createElement('button');
-   sell.type='button';sell.setAttribute('aria-label','Bán '+crop.name);node.append(sell);
-   sell.onclick=()=>{
-    const q=state.inventory[key];
-    if(!saveBlocked&&sellCrop(state,key,q)){
-     Newcomer.event("sell",false);
-     update();
-     $('message').textContent=$('warehouseNotice').textContent='Đã bán '+crop.name+' · +'+money(q*crop.price);
-     FarmFeedback.sale();
-    }
-   };
+   const description=()=>detail.textContent;
+   if(row.type==='crop'){
+    node.dataset.crop=key;
+    sell=document.createElement('button');
+    sell.type='button';sell.setAttribute('aria-label','Chọn bán '+crop.name);
+    sell.textContent='Chọn bán';node.append(sell);
+    sell.onclick=()=>WarehouseSale.show(crop.name,description(),key);
+   }
+   const link=document.createElement('a');link.href='#stockItem';link.textContent=title.textContent;
+   title.replaceChildren(link);
+   link.onclick=event=>{event.preventDefault();WarehouseSale.show(crop.name,description(),row.type==='crop'?key:'');};
   }
   return {node,detail,sell};
  }
@@ -122,16 +141,27 @@ const CropCatalog = (() => {
   const fitOnly=isSeed&&$('fitPlot').checked;
   if(isSeed)$('fitPlot').disabled=!Number.isInteger(selected);
   const status=isSeed?$('seedOwned').value:view.tab, sort=$(side+'Sort').value;
+  const level=1+Math.floor(state.xp/100);
+  const groupOpen=row=>row.type!=='product'||FeatureUnlock.available('productionPanel',state);
+  if(!isSeed){
+   const enabled=new Set(['crop','seed','care']);
+   if(FeatureUnlock.available('productionPanel',state)){enabled.add('ingredient');enabled.add('product');}
+   if(rows.some(({key})=>localCrop(key)&&(unlocked(state,key)||state.inventory[key])))enabled.add('special');
+   for(const option of $('stockType').options)option.hidden=option.value!=='all'&&!enabled.has(option.value);
+   if($('stockType').selectedOptions[0]?.hidden)$('stockType').value='all';
+  }
+  const type=isSeed?'all':$('stockType').value;
   const entries=[];
-  for(const row of rows){
+  for(const row of isSeed?rows:stockRows){
    const {key,crop}=row;
+   if(!isSeed&&(!groupOpen(row)||(type!=='all'&&!row.types.includes(type))))continue;
    if(!tokens.every(token=>row.search.includes(token))||
       (group!=='all'&&row.group!==group&&!(group==='fruit'&&row.group==='perennial'))||
       (rank!=='all'&&rarity(key)!==rank)||(location!=='all'&&(crop.region||'farm')!==location)||
       (soil!=='all'&&!row.soils.includes(soil))||(season!=='all'&&!row.seasons.includes(season))||
       (seasonal!==null&&!row.seasons.includes(seasonal)))continue;
-   const qty=isSeed?stock(state,key):state.inventory[key]||0;
-   const open=unlocked(state,key), ownership=qty?'owned':open?'unowned':'locked';
+   const qty=isSeed||row.type==='seed'||row.type==='care'?stock(state,key):productCount(state,key);
+   const open=row.type==='care'||(row.type==='product'?level>=FACTORIES[crop.machine].level||!!state.production?.machines[crop.machine]:unlocked(state,key)), ownership=qty?'owned':open?'unowned':'locked';
    if(status!=='all'&&status!==ownership)continue;
    const allowed=isSeed&&plantingAllowed(state,key,index);
    const fit=allowed?(soilFit(state,key,index)?2:1):0;
@@ -145,8 +175,9 @@ const CropCatalog = (() => {
    profit:(a,b)=>profits[b.row.key]-profits[a.row.key],
    name:()=>0,level:(a,b)=>(a.row.crop.level||1)-(b.row.crop.level||1),
    rarity:(a,b)=>a.row.rank-b.row.rank,time:(a,b)=>a.row.crop.seconds-b.row.crop.seconds,
+   value:(a,b)=>b.qty*(b.row.crop.price||0)-a.qty*(a.row.crop.price||0),
    cost:(a,b)=>a.row.crop.cost-b.row.crop.cost,price:(a,b)=>a.row.crop.price-b.row.crop.price,
-   quantity:(a,b)=>b.qty-a.qty,fit:(a,b)=>b.fit-a.fit,group:(a,b)=>names.compare(a.row.group,b.row.group),
+   quantity:(a,b)=>b.qty-a.qty,fit:(a,b)=>b.fit-a.fit,group:(a,b)=>names.compare(a.row.group||'',b.row.group||''),
    region:(a,b)=>names.compare(a.row.region,b.row.region),
    default:isSeed?(a,b)=>a.priority-b.priority:(a,b)=>b.qty-a.qty
   }[sort];
@@ -154,13 +185,14 @@ const CropCatalog = (() => {
   const shown=entries.slice(0,view.limit),host=$(isSeed?'seeds':'warehouseList');
   for(const entry of shown){
    const {row,open,qty,ownership}=entry,{key,crop}=row;
-   if(!view.nodes.has(key))view.nodes.set(key,item(row,isSeed));
-   const card=view.nodes.get(key),id=rarity(key);
+   const itemKey=isSeed?key:row.type+':'+key;
+   if(!view.nodes.has(itemKey))view.nodes.set(itemKey,item(row,isSeed));
+   const card=view.nodes.get(itemKey),id=rarity(key);
    const availability=qty?(isSeed?'Có '+qty+' hạt':'× '+qty):open?(isSeed?'Chưa có hạt':'Chưa sở hữu'):'Chưa mở khóa';
    const label=isSeed?availability+' · Cấp '+(crop.level||1)+(open&&!qty?(localCrop(key)?' · '+row.region:' · '+money(crop.cost)):'')
-    :availability+' · '+money(crop.price)+'/đơn vị · '+row.region;
+    :availability+' · '+categories[row.type]+' · '+money(row.type==='seed'?crop.cost:crop.price)+'/đơn vị';
    if(card.detail.textContent!==label)card.detail.textContent=label;
-   const title=badges[id]+' · '+row.region+' · '+row.soils.map(s=>SOIL_BY_ID[s].name).join(', ');
+   const title=badges[id]+' · '+row.region+(row.soils?' · '+row.soils.map(s=>SOIL_BY_ID[s].name).join(', '):'');
    if(card.node.dataset.stock!==ownership)card.node.dataset.stock=ownership;
    if(card.node.title!==title)card.node.title=title;
    if(isSeed){
@@ -168,26 +200,40 @@ const CropCatalog = (() => {
     if(card.node.disabled===open)card.node.disabled=!open;
     card.node.classList.toggle('active',active);
     if(card.node.getAttribute('aria-pressed')!==String(active))card.node.setAttribute('aria-pressed',String(active));
-   }else{
+   }else if(card.sell){
     card.sell.hidden=!qty;
     card.sell.disabled=saveBlocked||!qty||!Number.isSafeInteger(state.coins+qty*crop.price);
-    const sale='Bán · '+money(qty*crop.price);
-    if(card.sell.textContent!==sale)card.sell.textContent=sale;
+
    }
   }
-  const keys=shown.map(x=>x.row.key).join(',');
+  const keyOf=({row})=>isSeed?row.key:row.type+':'+row.key;
+  const keys=shown.map(keyOf).join(',');
   if(keys!==view.keys){
    const scroll=host.closest('#seedPanel,#drawerContent'),top=scroll.scrollTop;
    const focus=document.activeElement,focusWithin=host.contains(focus);
-   host.replaceChildren(...shown.map(x=>view.nodes.get(x.row.key).node));
+   host.replaceChildren(...shown.map(x=>view.nodes.get(keyOf(x)).node));
    if(keepScroll||focusWithin)scroll.scrollTop=top;
    if(focusWithin&&focus.isConnected)focus.focus({preventScroll:true});
    view.keys=keys;
   }
   $(side+'More').hidden=shown.length>=entries.length;
-  const summary=entries.length?shown.length+' / '+entries.length+' giống':'Không tìm thấy giống phù hợp.';
+  const summary=entries.length?shown.length+' / '+entries.length+(isSeed?' giống':' vật phẩm'):'Không tìm thấy kết quả phù hợp.';
   if($(side+'Count').textContent!==summary)$(side+'Count').textContent=summary;
  }
 
- return {init,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
+ function shopFilter(){
+  const unlockedOnly=$('shopUnlocked').checked;
+  const tokens=fold($('shopQuery').value).split(/\s+/).filter(Boolean);
+  const group=$('shopGroup').value,soil=$('shopSoil').value,region=$('shopRegion').value,rank=$('shopRarity').value;
+  return key=>{
+   if(unlockedOnly&&key!=='fertilizer'&&!unlocked(state,key))return false;
+   const row=byKey.get(key),search=row?row.search:fold(GOODS[key].name);
+   return tokens.every(token=>search.includes(token))&&
+    (group==='all'||row?.group===group)&&
+    (soil==='all'||row?.soils.includes(soil))&&
+    (region==='all'||(row?.crop.region||'farm')===region)&&
+    (rank==='all'||rarity(key)===rank);
+  };
+ }
+ return {init,shopFilter,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
 })();

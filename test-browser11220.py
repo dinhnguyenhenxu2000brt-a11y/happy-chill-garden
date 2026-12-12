@@ -48,6 +48,8 @@ def walkthrough(page, url, boot):
     prior["dock"](page, "warehouse").click()
     expect(page.locator("#guideWarehouse")).to_be_visible()
     page.locator('#warehouseList [data-crop="carrot"] button').click()
+    if page.locator('#saleOne').is_visible():
+        page.locator('#saleOne').click()
     assert page.evaluate("state.inventory.carrot") == 0
     page.locator("#drawerClose").click()
     expect(page.locator("#guideText")).to_contain_text("10 XP")

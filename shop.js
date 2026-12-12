@@ -1,8 +1,56 @@
 const GOODS={...Object.fromEntries(Object.entries(CROPS).map(([k,v])=>[k,{name:'Hạt '+v.name.toLowerCase(),icon:v.icon,cost:v.cost}])),fertilizer:{name:'Phân bón',icon:'🌿',cost:8000}};
 function shopValid(s){const valid=(o,keys)=>o===undefined||(o&&typeof o==='object'&&!Array.isArray(o)&&keys.every(k=>o[k]===undefined||(Number.isSafeInteger(o[k])&&o[k]>=0)));return valid(s.supplies,Object.keys(GOODS))&&s.tiles.every(t=>!t||t.fertilized===undefined||typeof t.fertilized==='boolean');}
 function stock(s,k){return s.supplies?.[k]||0;}
-function buyGoods(s,k,q){if(!Object.prototype.hasOwnProperty.call(GOODS,k)||![1,5,10].includes(q))return false;if(k!=='fertilizer'&&(!unlocked(s,k)||localCrop(k)))return false;const cost=GOODS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;return true;}
+function validShopQuantity(k,q){return k==='fertilizer'?[1,5,10].includes(q):Number.isSafeInteger(q)&&q>=1&&q<=25;}
+function buyGoods(s,k,q){if(!Object.prototype.hasOwnProperty.call(GOODS,k)||!validShopQuantity(k,q))return false;if(k!=='fertilizer'&&(!unlocked(s,k)||localCrop(k)))return false;const cost=GOODS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;return true;}
 function fertilize(s,i,now=Date.now()){const t=s.tiles[i];if(!t)return 'Ô đất chưa có cây.';if(progress(t,now)>=1)return 'Cây đã chín.';if(t.fertilized)return 'Cây đã được bón phân.';if(!stock(s,'fertilizer'))return 'Hết phân bón. Hãy mua trong cửa hàng.';s.supplies.fertilizer--;t.fertilized=true;soilFeed(s,i);t.start-=CROPS[t.kind].seconds*200;return 'Đã bón phân · giảm 20% thời gian sinh trưởng.';}
-let shopQty=1;
-function syncShop(){const panel=$('shop');if(!panel.open)return;CropCatalog.shopEconomy();const list=$('shopList');if(!list.children.length){for(const [k,v] of Object.entries(GOODS)){const row=document.createElement('div');row.className='shop-row';row.dataset.rarity=rarity(k);const info=document.createElement('div');const title=document.createElement('strong');title.textContent=v.name;if(CROPS[k])title.prepend(artIcon(k));const detail=document.createElement('small');info.append(title,detail);const b=document.createElement('button');b.onclick=event=>{if(saveBlocked||event.detail>1)return;if(buyGoods(state,k,shopQty)){update();$('shopStatus').textContent='Đã mua '+shopQty+' '+v.name.toLowerCase()+'.';}};row.append(info,b);list.append(row);}}Object.entries(GOODS).forEach(([k,v],i)=>{const row=list.children[i],b=row.lastElementChild;row.firstElementChild.lastElementChild.textContent='Trong kho: '+stock(state,k)+' · '+money(v.cost)+'/cái';b.textContent='Mua · '+money(v.cost*shopQty);const locked=k!=='fertilizer'&&!unlocked(state,k);b.disabled=locked||saveBlocked||state.coins<v.cost*shopQty||localCrop(k);if(localCrop(k)&&!locked)b.textContent='Mua tại '+REGIONS.find(r=>r.id===CROPS[k].region).name;if(locked)b.textContent=localCrop(k)?REGIONS.find(r=>r.id===CROPS[k].region).name+' · Cấp '+CROPS[k].level:'Cấp '+CROPS[k].level;b.setAttribute('aria-label','Mua '+shopQty+' '+v.name+' giá '+money(v.cost*shopQty));});$('shopBalance').textContent=money(state.coins);}
-function initShop(){$('shop').addEventListener('toggle',syncShop);$('shopQty').addEventListener('change',e=>{shopQty=Number(e.target.value);syncShop()});}
+const shopRows=new Map();
+function syncShop(){
+ if(!$('shop').open)return;
+ CropCatalog.shopEconomy();
+ const matches=CropCatalog.shopFilter();
+ const qty=$('shopQty').valueAsNumber;
+ let count=0;
+ for(const [key, {row, detail, button}] of shopRows){
+  row.hidden=!matches(key);
+  if(row.hidden)continue;
+  count++;
+  const good=GOODS[key],local=localCrop(key), locked=key!=='fertilizer'&&!unlocked(state,key);
+  const valid=validShopQuantity(key,qty), total=valid?good.cost*qty:null;
+  const info='Trong kho: '+stock(state,key)+' · '+money(good.cost)+'/đơn vị';
+  const label=locked?'Cấp '+CROPS[key].level:local?'Mua tại '+REGIONS.find(r=>r.id===CROPS[key].region).name:
+   total===null?'Số lượng không hợp lệ':'Mua '+qty+' · '+money(total);
+  if(detail.textContent!==info)detail.textContent=info;
+  if(button.textContent!==label)button.textContent=label;
+  button.disabled=saveBlocked||locked||local||!valid||state.coins<total;
+ }
+ const balance=money(state.coins);
+ if($('shopBalance').textContent!==balance)$('shopBalance').textContent=balance;
+ $('shopEmpty').hidden=!!count;
+}
+
+function initShop(){
+ for(const [key,good] of Object.entries(GOODS)){
+  const row=document.createElement('div');row.className='shop-row';row.dataset.key=key;row.dataset.rarity=rarity(key);
+  const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
+  title.textContent=good.name;
+  if(CROPS[key])title.prepend(artIcon(key));else title.prepend(good.icon+' ');
+  info.append(title,detail);
+  const button=document.createElement('button');button.type='button';
+  button.onclick=event=>{
+   const qty=$('shopQty').valueAsNumber, owner=state;
+   if(saveBlocked||event.detail>1||button.disabled||!validShopQuantity(key,qty))return;
+   if(!confirm('Mua '+qty+' '+good.name.toLowerCase()+' với '+money(good.cost*qty)+'?'))return;
+   if(state!==owner||saveBlocked||!buyGoods(state,key,qty))return;
+   update();$('shopStatus').textContent='Đã mua '+qty+' '+good.name.toLowerCase()+'.';
+  };
+  row.append(info,button);$('shopList').append(row);shopRows.set(key,{row,detail,button});
+ }
+ $('shop').addEventListener('toggle',syncShop);
+ for(const id of ['shopQty','shopQuery'])$(id).addEventListener('input',syncShop);
+ $('shopFilters').addEventListener('change',syncShop);
+ $('shopQuick').onclick=event=>{
+  const size=event.target.dataset.qty;
+  if(size){$('shopQty').value=size;syncShop();}
+ };
+}

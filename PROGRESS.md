@@ -1,5 +1,5 @@
-# Happy Chill Garden 1.13.20
+# Happy Chill Garden 1.14.20
 
-- GitHub main và GitHub Pages 1.12.20 đã xác nhận ở commit `1827d01`.
-- Đã rà soát 128 giống và 50 mốc cấp, bổ sung thông tin kinh tế, sửa sai lệch dự toán thu hoạch hàng loạt ở giới hạn bộ đếm. Các thông số kinh tế và mốc mở khóa giữ nguyên.
-- Đã đạt kiểm toán 128 giống, 50 mốc cấp, 32 bộ Node.js và hồi quy Chromium. UI kinh tế đạt ở 1366×768, 390×844 và 844×390. HTML độc lập không có lỗi JavaScript hoặc tải tài nguyên.
+- Đã đối chiếu GitHub main tại `cbdf40f` (1.13.20).
+- Tái hiện ở 390×650. Khung nội dung có phần tràn 62 px nhưng bị `overflow: hidden` cắt. Đã bật cuộn dọc trong vùng nội dung trên thanh dưới và giữ vùng cuộn riêng của danh sách.
+- Đã bổ sung phân nhóm Kho, bán theo số lượng và nhiều loại, mua hạt theo số lượng, lọc cửa hàng và ưu tiên giao dịch có thể thực hiện. Đã đạt 32 bộ Node.js, kiểm toán kinh tế và hồi quy Chromium ở 1366×768, 390×844, 844×390. Đã mô phỏng vuốt ở 390×650, kiểm tra thêm thẻ ô ở 320×568 và chạy bản HTML độc lập. Chưa kiểm tra Safari iOS hoặc trình duyệt ChatGPT trên thiết bị thật.

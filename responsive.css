@@ -324,3 +324,21 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 .crop-economy select{max-width:100%;min-height:44px}
 .crop-economy dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:6px 0}
 .crop-economy dd{margin:0;text-align:end}
+
+/* The dock occupies its own grid row. Let the content above it scroll on short screens. */
+#experience:has(>#farmArea:not([hidden])){overflow-y:auto;overflow-x:hidden;min-height:0}
+#experience:has(>#farmArea:not([hidden])){overscroll-behavior-y:contain}
+#seedPanel,#drawerContent{touch-action:pan-y}
+@media(orientation:portrait) and (max-width:850px),(max-width:540px){
+ #seedRail{bottom:var(--seed-dock-bottom, max(56px, env(safe-area-inset-bottom)));height:min(72dvh,calc(100dvh - var(--seed-dock-bottom,56px) - 8px),600px)}
+ .shell:has(#seedShade:not([hidden])) #farmActions{position:relative;z-index:5}
+ #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]) #farmBrief{display:flex}
+}
+
+#shopQuery{width:100%;min-height:44px;font-size:16px}
+#saleQty,#shopQty{max-width:100%;width:8rem;min-height:44px;font-size:16px}
+.market-actions{display:flex;flex-wrap:wrap;gap:4px;margin-block:4px}
+.market-actions button{min-width:44px;min-height:44px}
+#stockItem,#saleBasket{margin:6px 0;padding:7px;border:1px solid var(--garden-line);border-radius:9px}
+#stockItem p,#saleBasket p{margin:4px 0}
+.crop-economy dd{max-width:24ch;overflow-wrap:anywhere}

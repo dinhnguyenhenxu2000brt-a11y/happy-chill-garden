@@ -253,6 +253,8 @@ def check_mobile(browser, boot, url):
     expect(page.locator("#featureDrawer")).to_be_hidden()
     open_feature(page, "shop")
     expect(page.locator("#shopList .shop-row").first).to_be_visible()
+    if page.locator("#shopQuick").count():
+        page.once("dialog", lambda dialog: dialog.accept())
     page.locator("#shopList .shop-row").first.locator("button").tap()
     expect(page.locator("#shopStatus")).not_to_be_empty()
     open_feature(page, "productionPanel")

@@ -274,6 +274,8 @@ def check_batch_and_touch(browser, boot, url, width, height):
     page.locator("#stockQuery").fill("ca rot")
     coins=page.evaluate("state.coins")
     page.locator('[data-crop="carrot"] button').tap()
+    if page.locator('#saleOne').is_visible():
+        page.locator('#saleOne').tap()
     assert page.evaluate("state.inventory.carrot")==0
     assert page.evaluate("state.coins")-coins==count*page.evaluate("CROPS.carrot.price")
     page.locator("#warehouseMenu").tap()

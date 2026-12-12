@@ -3,7 +3,24 @@ const LAND=[{level:1,cost:0},{level:3,cost:350000},{level:5,cost:800000},{level:
 let field=0;
 function fieldCount(s){return s.tiles.length/25;}
 function buyField(s){const n=fieldCount(s),r=LAND[n];if(!r||(n===3&&!s.exploration?.highland)||1+Math.floor(s.xp/100)<r.level||s.coins<r.cost)return false;s.coins-=r.cost;s.tiles.push(...Array(25).fill(null));return true;}
-function sellCrop(s,k,q){if(!Object.prototype.hasOwnProperty.call(CROPS,k)||!Number.isSafeInteger(q)||q<=0||!Number.isSafeInteger(s.inventory[k])||s.inventory[k]<q)return false;const gain=q*CROPS[k].price;if(!Number.isSafeInteger(s.coins+gain))return false;s.inventory[k]-=q;s.coins+=gain;return true;}
+function cropSaleQuote(s,items){
+ let total=0;
+ if(!items.size)return null;
+ for(const [k,q] of items){
+  if(!Object.hasOwn(CROPS,k)||!Number.isSafeInteger(q)||q<=0||!Number.isSafeInteger(s.inventory[k])||q>s.inventory[k])return null;
+  total+=q*CROPS[k].price;
+  if(!Number.isSafeInteger(s.coins+total))return null;
+ }
+ return total;
+}
+function sellCrops(s,items){
+ const total=cropSaleQuote(s,items);
+ if(total===null)return false;
+ for(const [key,qty] of items)s.inventory[key]-=qty;
+ s.coins+=total;
+ return true;
+}
+function sellCrop(s,k,q){return sellCrops(s,new Map([[k,q]]));}
 function canRecover(s){return s.coins<CROPS.carrot.cost&&!s.tiles.some(Boolean)&&!Object.keys(CROPS).some(k=>s.inventory[k]>0||stock(s,k)>0||s.infrastructure?.reserve?.seed?.[k]>0||s.infrastructure?.reserve?.crop?.[k]>0);}
 function recover(s){if(!canRecover(s))return false;s.supplies=s.supplies||{};s.supplies.carrot=1;return true;}
 function syncLand(){const n=fieldCount(state),r=LAND[n];$('fieldLabel').textContent='Ruộng '+(field+1)+' / '+n+' · '+n*25+' ô'+(' · '+SOIL_BY_ID[fieldSoilId(state,field)].name+(field===3?' · khí hậu lạnh':''));$('prevField').disabled=field===0;$('nextField').disabled=field>=n-1;$('expand').disabled=!r||(n===3&&!state.exploration?.highland)||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;$('expand').textContent=r?'Mở ruộng · Cấp '+r.level+' · '+money(r.cost)+(n===3?' · Khám phá Cao nguyên Gió':''):'Đã mở đủ 4 ruộng';$('recover').hidden=!canRecover(state)||saveBlocked;}
@@ -13,5 +30,5 @@ function syncWarehouse(){
  if(!$('warehouse').open)return;
  const label='Phân bón: '+stock(state,'fertilizer')+' · Chi phí 8.000 đ/lần';
  if($('fertStock').textContent!==label)$('fertStock').textContent=label;
- CropCatalog.warehouse();
+ CropCatalog.warehouse();WarehouseSale.sync();
 }

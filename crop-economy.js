@@ -45,6 +45,7 @@ const CropEconomyUI = (() => {
    const estimate = cropEconomics(key);
    const fields = [
     ['Giá hạt', money(crop.cost)],
+    ['Đất phù hợp', crop.preferredSoils.map(id=>SOIL_BY_ID[id].name).join(', ')],
     ['Giá bán', money(crop.price) + '/đơn vị'],
     ['Thời gian cơ bản', crop.seconds + ' giây/lần hái'],
     ['Sản lượng dự kiến', estimate.harvests + ' đơn vị/cả vòng đời'],
@@ -52,6 +53,7 @@ const CropEconomyUI = (() => {
     ['Lợi nhuận dự kiến', money(estimate.profit) + '/cả vòng đời'],
     ['Nếu bón mỗi lượt', money(cropEconomics(key, true).care) + ' tiền phân']
    ];
+   if(crop.habitat)fields.push(['Sinh cảnh bắt buộc',SOIL_BY_ID[crop.habitat.soil].name+' · '+(crop.habitat.climate==='alpine'?'núi cao lạnh':'ôn hòa')]);
    if (crop.regrow) {
     fields.splice(3, 0, ['Số lần thu hoạch', String(estimate.harvests)]);
     fields.push(['Lợi nhuận bình quân', money(Math.round(estimate.profit / estimate.harvests)) + '/lần hái']);

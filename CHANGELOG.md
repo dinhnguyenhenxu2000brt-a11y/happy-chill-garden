@@ -1,3 +1,12 @@
+# Happy Chill Garden 1.14.20 — Inventory & Marketplace
+
+- 1.14.1–1.14.4 — Khôi phục cuộn nội dung trên màn hình thấp, chừa chỗ cho thanh dưới và giữ vùng cuộn hạt giống riêng.
+- 1.14.5–1.14.9 — Phân nhóm kho, giữ ba trạng thái sở hữu, tìm kiếm tiếng Việt, lọc và mở chi tiết vật phẩm.
+- 1.14.10–1.14.12 — Bán theo số lượng hoặc nhiều loại, xem tổng tiền và xác nhận giao dịch hàng loạt.
+- 1.14.13–1.14.15 — Lọc cửa hàng, chọn 1–25 hạt mỗi giao dịch và xem giá, sinh cảnh, lợi nhuận dự kiến.
+- 1.14.16–1.14.18 — Ghi rõ nguyên liệu thiếu, ưu tiên công thức và đơn đủ điều kiện, ghi nhớ vị trí cuộn Kho và Cửa hàng.
+- 1.14.19–1.14.20 — Thử giao dịch, hồi quy canh tác và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.13.20 — Economic Balance & Progression
 
 - 1.13.1–1.13.7 — Kiểm tra tự động giá, sản lượng, thời gian, chi phí và lợi nhuận của 128 giống.

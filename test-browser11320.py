@@ -33,6 +33,8 @@ def check_economy(page, url):
     shop.locator("select").select_option("carrot")
     expect(shop.locator("dl")).to_contain_text("Giá hạt")
 
+    if page.locator("#shopQuick").count():
+        page.once("dialog", lambda dialog: dialog.accept())
     page.evaluate("""()=>{
       const button=$('shopList').firstElementChild.lastElementChild;
       button.dispatchEvent(new MouseEvent('click',{detail:1}));
