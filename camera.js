@@ -48,7 +48,9 @@ const FarmCamera=(()=>{
    buildingTap=e.pointerType==='touch';
    GardenDecoration.tap(e);
   }else{
-   const i=renderer.hit(e);if(i!==undefined)activate(i);
+   const i=renderer.hit(e);if(i!==undefined){
+    if(renderer.hit({clientX:origin.cx,clientY:origin.cy})===i)activate(i);
+   }
    else if(!mapMode){
     const key=FarmBuildings.hit(e);
     if(key&&FarmBuildings.hit({clientX:origin.cx,clientY:origin.cy})===key){

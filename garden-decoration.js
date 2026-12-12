@@ -128,7 +128,8 @@ const GardenDecoration=(()=>{
   }
   picker.hidden=!objects?.length;
   if(picker.value!==(selected?.pose?selected.id:''))picker.value=selected?.pose?selected.id:'';
-  text($('decorSelected'),asset?.name||'Chọn vật phẩm trong Kho hoặc chạm vật thể đã đặt.');
+  const counts=asset&&layout(state).counts.get(asset.id);
+  text($('decorSelected'),asset?asset.name+' · Còn '+(counts?.free||0)+' trong Kho':'Chọn vật phẩm trong Kho hoặc chạm vật thể đã đặt.');
   text($('decorStatus'),plan?placementMessage[plan.reason]||'Vị trí hợp lệ. Nhấn Xác nhận để lưu.':
    editing?'Chạm một vị trí trong khoảng đất trang trí.':selected?'Chọn Di chuyển, Đổi hướng hoặc Thu hồi.':'');
   $('decorBar').dataset.status=plan?.reason||'';
@@ -324,7 +325,10 @@ const GardenDecoration=(()=>{
    clear();update();
   };
   $('decorCommit').onclick=e=>{if(e.detail<=1)change();};
-  $('decorCancel').onclick=clear;
+  $('decorCancel').onclick=()=>{
+   if(editing&&expected){editing=false;point=null;refresh();requestDraw();}
+   else clear();
+  };
   $('decorExit').onclick=()=>{exit();$('farm').focus({preventScroll:true});};
  }
  return {active,enter,exit,clear,tap,key,marker,init,sync,layers,layout,valid,buy,commit,check,offerings,prices,show,

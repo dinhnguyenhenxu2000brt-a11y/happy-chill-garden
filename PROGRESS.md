@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.10.20 — Garden Experience
+
+- Hoàn thành 20 Small Update từ 2.10.1 đến 2.10.20. [Mở bản HTML 2.10.20](happy-chill-garden-v21020.html). Đây là đợt 2/3 kể từ bản phát hành 2.8.20.
+- Giữ các ô còn hợp lệ khi đổi giống hoặc thao tác hàng loạt. Có nhóm chọn nhanh cho ô trống, cần tưới, đã chín và cần bón. Bảng chi tiết ô nêu tài nguyên thiếu và thao tác đang bị chặn.
+- Thu gọn hai bảng bên trên desktop, chống chạm nhầm ô khi kết thúc cử chỉ và bổ sung hướng dẫn theo việc cần làm trong Cài đặt. Kho giải thích giá thường, giá theo mùa, đơn lễ hội và khung đấu giá hiện có. Chưa có phiên đấu giá để giao dịch.
+- Làm dịu nhịp cây và bước chân cư dân. Hủy di chuyển giữ vật thể trang trí đang chọn. Lọc riêng nhiệm vụ có thể nhận thưởng và giữ tiêu điểm bàn phím khi danh sách cập nhật.
+- Kiểm thử Chrome trên chín kích thước với HTML độc lập. Đã kiểm tra gieo 30 ô, giá mua bán, phần thưởng, Nhà/Kho/Bản đồ/Avatar, Camera 100%, bố cục trang trí và chặn ghi đè nếu bản lưu đã thay đổi ở tab khác. Chưa đo FPS hay thử trên thiết bị thật.
+
 # Happy Chill Garden 2.9.20 — Living World Evolution
 
 - Hoàn thành 20 Small Update từ 2.9.1 đến 2.9.20. [Mở bản HTML 2.9.20](happy-chill-garden-v2920.html). Đây là đợt 1/3 kể từ bản phát hành 2.8.20.

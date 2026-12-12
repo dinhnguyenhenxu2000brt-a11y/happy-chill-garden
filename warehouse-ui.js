@@ -32,15 +32,20 @@ const WarehouseSale=(()=>{
  }
  function sync(){
   resetIfChanged();
-  if(describe&&!key)$('stockItemInfo').textContent=describe();
+  if(describe&&!key)setText('stockItemInfo',describe());
   if(key){
    const qty=state.inventory[key];
    $('saleQty').max=qty;
    const offer=marketCropOffer(key);
-   $('stockItemInfo').textContent='Đang có '+qty+' · Giá gốc '+money(offer.base)+'/đơn vị · Giá hiện tại '+
-    money(offer.unit)+'/đơn vị · '+marketPriceNames[offer.mode]+' '+offer.percent+'%';
+   setText('stockItemInfo','Đang có '+qty+' · '+money(offer.unit)+'/đơn vị · '+marketPriceNames[offer.mode]+' '+offer.percent+'%');
+   if($('salePriceGuide').open){
+    const festival=cropPriceOffer(key,100,{festival:HARVEST_ECONOMY.festival[1]});
+    setText('salePrices','Giá thường '+money(offer.base)+'/đơn vị. Giá theo mùa áp dụng trong báo giá hiện tại. '+
+     'Mốc lễ hội '+money(festival.unit)+'/đơn vị khi giao đúng đơn lễ hội. Đấu giá có khung '+
+     HARVEST_ECONOMY.auction.join('–')+'% và chưa có phiên giao dịch.');
+   }
    const total=quote(new Map([[key,current()]]));
-   $('saleTotal').textContent=total===null?'Nhập số lượng từ 1 đến '+qty:('Dự kiến '+money(total));
+   setText('saleTotal',total===null?(qty?'Nhập số lượng từ 1 đến '+qty:'Kho đã hết loại này.'):'Dự kiến '+money(total));
    $('saleOne').disabled=$('saleAdd').disabled=total===null;
   }
   const total=quote(selected);
@@ -60,6 +65,7 @@ const WarehouseSale=(()=>{
  }
  function init(){
   $('saleQty').oninput=sync;
+  $('salePriceGuide').addEventListener('toggle',sync);
   $('saleQuick').onclick=event=>{
    const percentage=Number(event.target.dataset.percent);
    if(!key||!percentage)return;

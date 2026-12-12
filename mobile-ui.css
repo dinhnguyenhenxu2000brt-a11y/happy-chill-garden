@@ -383,3 +383,11 @@
  @keyframes hcg-avatar-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.99)}}
  @keyframes hcg-avatar-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
 }
+
+#contextGuide{margin-block:8px;padding:6px 8px;border:1px solid #d9d4ac;border-radius:10px}
+#contextGuide summary,#salePriceGuide summary{min-height:44px;display:list-item;padding-block:8px}
+#contextGuide p,#salePriceGuide p{font-size:.86em;line-height:1.45;margin-block:4px 8px}
+#plotActionHint{display:block;color:#783e26;line-height:1.25}
+#plotActionHint:empty{display:none}
+.seed-current{outline:2px solid #4c7754;outline-offset:-2px}
+#seedPreviewInfo,#endlessQuestSummary{overflow-wrap:anywhere}

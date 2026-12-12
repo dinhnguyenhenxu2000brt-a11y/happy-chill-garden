@@ -39,7 +39,7 @@ function livingResident(now){
  const seconds=now/1000;
  const walk=motion?(1-Math.cos(seconds*.52)):0;
  const i=Math.min(residentPath.length-2,Math.floor(walk));
- const amt=walk-i;
+ const t=walk-i,amt=t*t*(3-2*t);
  const [a,b]=[residentPath[i],residentPath[i+1]];
  const actor={x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
   flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0,

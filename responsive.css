@@ -126,8 +126,8 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #farmBrief{display:none}
 }
 @media(min-width:851px),(orientation:landscape) and (min-width:541px){
- #farmArea{grid-template-columns:minmax(80px,clamp(90px,12vw,175px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"tools world" "actions actions"}
- #farmArea[data-seeds=true]{grid-template-columns:minmax(80px,clamp(90px,12vw,175px)) minmax(0,1fr) clamp(182px,22vw,300px);grid-template-areas:"tools world seeds" "actions actions actions"}
+ #farmArea{grid-template-columns:minmax(80px,clamp(90px,11vw,158px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"tools world" "actions actions"}
+ #farmArea[data-seeds=true]{grid-template-columns:minmax(80px,clamp(90px,11vw,158px)) minmax(0,1fr) clamp(182px,20vw,285px);grid-template-areas:"tools world seeds" "actions actions actions"}
  #farmArea[data-tools=false]{grid-template-columns:52px minmax(0,1fr)}
  #farmArea[data-tools=false][data-seeds=true]{grid-template-columns:52px minmax(0,1fr) clamp(182px,22vw,300px)}
  #toolRail{display:flex;flex-direction:column;align-items:stretch;overflow:auto;overscroll-behavior:contain;padding:5px}

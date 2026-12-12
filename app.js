@@ -43,6 +43,8 @@ function save(){
   return;
  }
  try{
+  const onDisk=localStorage.getItem(key);
+  if(onDisk!==lastSaved){protectExternalSave();return;}
   localStorage.setItem(key,payload);
   lastSaved=payload;storageOK=true;
   $('saveStatus').textContent='Đã lưu trên thiết bị';
@@ -105,7 +107,18 @@ function syncFertilizerCaption(){
 let lastTapTime=-Infinity,tapOwner;
 const recentTaps=new Map();
 function resetTapHistory(){recentTaps.clear();lastTapTime=-Infinity;tapOwner=state;}
-window.addEventListener('storage',event=>{if(event.key===key||event.key===null)lastSaved=null;});
+function protectExternalSave(){
+ if(saveBlocked)return;
+ saveBlocked=true;
+ loadWarning='Bản lưu đã thay đổi ở tab khác. Tải lại Game để tiếp tục với bản đã lưu.';
+ $('saveStatus').textContent=loadWarning;
+ FarmFeedback.message(loadWarning,'blocked');
+}
+window.addEventListener('storage',event=>{
+ if(!event.storageArea||event.storageArea===localStorage){
+  if(event.key===key&&event.newValue!==lastSaved||event.key===null&&lastSaved!==null)protectExternalSave();
+ }
+});
 function tap(local,explicit){
  if(!Number.isInteger(local)||local<0||local>=farmSlots(state))return;
  const selected=renderer.selected!==local;

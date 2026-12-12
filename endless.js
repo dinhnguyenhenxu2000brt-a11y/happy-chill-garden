@@ -271,13 +271,19 @@ const Endless = (() => {
   $('endlessCalendar').hidden=filter==='tiers';
   const source=filter==='tiers'?tiers:periods.filter(q=>q.mode===filter);
   const views=source.map(q=>questView(state,q,now));
-  const signature=JSON.stringify([filter,views,saveBlocked]);
+  const readyOnly=$('endlessReadyOnly').checked;
+  const ready=views.filter(v=>v&&!v.done&&!v.locked&&v.count>=v.target).length;
+  const summary=ready?ready+' nhiệm vụ có thể nhận thưởng':'Chưa có nhiệm vụ để nhận thưởng';
+  if($('endlessQuestSummary').textContent!==summary)$('endlessQuestSummary').textContent=summary;
+  const signature=JSON.stringify([filter,views,readyOnly,saveBlocked]);
   if(signature===questSignature)return;
   questSignature=signature;
+  const focused=$('endlessQuestList').contains(document.activeElement)?document.activeElement.dataset.quest:null;
+  let nextFocus;
   const fragment=document.createDocumentFragment();
   source.forEach((q,i)=>{
    const v=views[i];
-   if(!v)return;
+   if(!v||readyOnly&&(v.done||v.locked||v.count<v.target))return;
    const [row,text,detail,bar,button]=createRow(q.label+(q.mode?'':' · Tầng '+roman[Math.min(v.stage,2)]),v.count,v.target);
    detail.textContent=difficulty[v.difficulty]+' · '+numbers.format(Math.min(v.count,v.target))+'/'+numbers.format(v.target)+
     ' · '+status(v)+' · Thưởng '+money(v.reward);
@@ -286,12 +292,15 @@ const Endless = (() => {
     next.textContent='Tầng '+roman[v.stage+1]+' · '+numbers.format(v.next.target)+' · '+money(v.next.reward)+' · '+difficulty[v.next.difficulty];
     text.append(next);
    }
+   button.dataset.quest=q.id;
    button.textContent=v.done?'Đã nhận':'Nhận thưởng';
    button.disabled=saveBlocked||v.done||v.locked||v.count<v.target;
    button.onclick=e=>{if(e.detail<=1&&!saveBlocked&&claimQuest(state,q.id,v.stage)){update();livingFeedback($('drawerTitle'),'reward');}};
+   if(focused===q.id&&!button.disabled)nextFocus=button;
    fragment.append(row);
   });
   $('endlessQuestList').replaceChildren(fragment);
+  if(focused)(nextFocus||$('endlessQuestList').querySelector('button:not(:disabled)')||$('endlessReadyOnly')).focus({preventScroll:true});
  }
  function status(v){return v.locked?'Đồng hồ bị lùi':v.done?'Đã nhận':v.count>=v.target?'Có thể nhận':'Đang thực hiện';}
  function createRow(label,n,target){
@@ -347,7 +356,7 @@ const Endless = (() => {
   for(const field of [...Object.keys(options),'Status'])$('endless'+field).onchange=()=>{page=0;renderBadges();};
   $('endlessBadgePrev').onclick=()=>{page--;renderBadges();};
   $('endlessBadgeNext').onclick=()=>{page++;renderBadges();};
-  $('endlessQuestMode').onchange=()=>renderQuests(Date.now());
+  $('endlessQuestMode').onchange=$('endlessReadyOnly').onchange=()=>renderQuests(Date.now());
   $('endlessQuests').addEventListener('toggle',()=>renderQuests(Date.now()));
   $('endlessBadges').addEventListener('toggle',renderBadges);
  }

@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.10.20 — Garden Experience
+
+- 2.10.1–2.10.5 — Giữ ô còn hợp lệ khi đổi thao tác hàng loạt, thêm chọn nhanh theo trạng thái ô và cải thiện thông tin giống, đất và báo giá Kho.
+- 2.10.6–2.10.10 — Gọn hai bảng cạnh trên desktop, bảo vệ thao tác chạm ở rìa ô và thêm hướng dẫn theo ngữ cảnh trong Cài đặt.
+- 2.10.11–2.10.15 — Điều chỉnh nhịp tán cây, điểm chân cư dân và phản hồi khi hủy di chuyển đồ trang trí. Giữ các lớp hoạt ảnh 2D và mục giảm chuyển động.
+- 2.10.16–2.10.20 — Lọc nhiệm vụ có thể nhận, giữ tiêu điểm khi danh sách cập nhật và bảo vệ bản lưu mới hơn từ tab khác. Kiểm thử HTML độc lập.
+
 # Happy Chill Garden 2.9.20 — Living World Evolution
 
 - 2.9.1–2.9.5 — Tách xem trước giống khỏi giống đã xác nhận, cập nhật công cụ ngay và bỏ giới hạn cấp độ, công nghệ đối với gieo thủ công. Giữ giới hạn máy.

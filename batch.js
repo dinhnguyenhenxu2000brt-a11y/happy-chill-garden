@@ -15,10 +15,12 @@ const BatchFarm=(()=>{
   GardenDecoration.exit();
   const starting=!active()||action!==next;
   action=next;$('batchAction').value=action;
-  if(selectionField!==field||selectionState!==state||starting){
+  if(selectionField!==field||selectionState!==state){
    selected.clear();selectionField=field;selectionState=state;
   }
-  if(starting&&action==='plant'&&Number.isInteger(renderer.selected)&&!issue(renderer.selected,Date.now()))selected.add(renderer.selected);
+  const now=Date.now();
+  for(const index of selected)if(issue(index,now))selected.delete(index);
+  if(starting&&!selected.size&&action==='plant'&&Number.isInteger(renderer.selected)&&!issue(renderer.selected,now))selected.add(renderer.selected);
   tool='batch';FarmCamera.farmMode();PlotDetails.close();controls();requestDraw();
  }
  function toggle(i){
@@ -52,11 +54,15 @@ const BatchFarm=(()=>{
   $('farmArea').dataset.batch=String(enabled);
   if(selectionField!==field||selectionState!==state){selected.clear();selectionField=field;selectionState=state;}
   if(!enabled){
-   selected.clear();$('batchQuick').open=false;
+   $('batchQuick').open=false;
    renderer.batchSelection=null;renderer.batchUnavailable=null;
    return;
   }
-  for(const option of $('batchAction').options)option.hidden=option.disabled=!unlockedAction(option.value);
+  for(const option of $('batchAction').options){
+   const locked=!unlockedAction(option.value);
+   if(option.hidden!==locked)option.hidden=option.disabled=locked;
+  }
+  for(const button of $('batchQuick').querySelectorAll('[data-job]'))button.hidden=!unlockedAction(button.dataset.job);
   const limit=fieldBatchLimit(state,action),quote=plantQuote(action,kind,ids(),now);
   renderer.batchSelection=selected;
   renderer.batchUnavailable=new Set(Array.from({length:farmSlots(state)},(_,i)=>i).filter(i=>issue(i,now)));
@@ -111,8 +117,11 @@ const BatchFarm=(()=>{
   }
   $('batchAction').onchange=()=>open($('batchAction').value);
   $('batchQuick').addEventListener('click',event=>{
-   const button=event.target.closest('[data-count],[data-axis]');
-   if(button&&active()&&!saveBlocked)choose(Number(button.dataset.count??farmSlots(state)),button.dataset.axis);
+   const button=event.target.closest('[data-count],[data-axis],[data-job]');
+   if(!button||!active()||saveBlocked)return;
+   if(button.dataset.job)open(button.dataset.job);
+   if(button.dataset.job&&!unlockedAction(button.dataset.job))return;
+   choose(Number(button.dataset.count??farmSlots(state)),button.dataset.axis);
   });
   $('batchSow').onclick=event=>{if(event.detail<=1)run();};
   $('batchExit').onclick=()=>{tool='smart';controls();requestDraw();};

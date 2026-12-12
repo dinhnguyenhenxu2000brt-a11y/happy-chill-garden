@@ -4,7 +4,8 @@ const FarmFeedback=(()=>{
  const planted=new WeakMap(),live=new Map(),pulses=new Map();
  let previousState,previousLevel;
  function message(text,status=''){
-  const node=$('message');node.dataset.status=status;node.textContent=text;
+  const node=$('message');if(node.dataset.status!==status)node.dataset.status=status;
+  if(node.textContent!==text)node.textContent=text;
  }
  function cancel(){
   for(const animation of [...live.values(),...pulses.values()])animation.cancel();
@@ -87,6 +88,7 @@ const PlotDetails=(()=>{
   const dead=restorationQuote(state,index);
   $('restorePlot').hidden=!dead;
   if(dead){
+   text('plotActionHint','');
    const status=dead.eligible?'Đủ cấp cải tạo':'Chưa đủ cấp cải tạo';
    text('plotSummary','Ô '+(local+1)+' · Đất chết');
    text('plotTime',status+' · Cấp '+dead.level);
@@ -109,7 +111,7 @@ const PlotDetails=(()=>{
   const prefix='Ô '+(local+1)+' · ';
   const seconds=tile?Math.ceil((1-progressValue)*crop.seconds):0;
   text('plotSummary',prefix+(tile?crop.name:'Đất trống'));
-  text('plotTime',tile?condition+(seconds?' · Còn '+seconds+' giây':''):soil.name);
+  text('plotTime',tile?condition+(seconds?' · '+seconds+' giây':' · Có thể thu hoạch')+' · '+(tile.watered?'Đã tưới':'Chưa tưới'):soil.name+' · '+(stock(state,kind)?stock(state,kind)+' hạt':money(crop.cost)+'/hạt'));
   const thumb=$('plotThumb');
   if(thumb.dataset.crop!==(tile?.kind||'')){
    thumb.dataset.crop=tile?.kind||'';
@@ -133,13 +135,21 @@ const PlotDetails=(()=>{
   if(techTier(state))influences.push('Máy: '+techCapacity(state)+' ô/lượt');
   text('plotEffects',influences.join(' · '));
   text('plotLore',crop.biography||('Giá hạt '+money(crop.cost)+' · Chu kỳ gốc '+crop.seconds+' giây'));
+  const limits=[];
   for(const button of $('plotActions').children){
-   const action=button.dataset.plotAction;
-   const canPay=action==='plant'?(stock(state,kind)>0||!localCrop(kind)&&state.coins>=crop.cost):
-    action==='fertilize'?stock(state,'fertilizer')>0:action==='harvest'?
-     Number.isSafeInteger(state.inventory[cropKey]+harvestUnits(state,index))&&Number.isSafeInteger(state.xp+10):true;
-   button.hidden=saveBlocked||!canPay||!!farmActionIssue(state,action,kind,index,now);
+   const action=button.dataset.plotAction,issue=farmActionIssue(state,action,kind,index,now);
+   button.hidden=!!issue&&!(action==='plant'&&!tile);
+   if(button.hidden)continue;
+   const resource=action==='plant'&&stock(state,kind)===0?
+    (localCrop(kind)?'Mua hạt tại địa phương.':state.coins<crop.cost?'Thiếu '+money(crop.cost-state.coins)+' để mua hạt.':''):
+    action==='fertilize'&&stock(state,'fertilizer')===0?'Kho hết phân bón.':
+    action==='harvest'&&(!Number.isSafeInteger(state.inventory[cropKey]+harvestUnits(state,index))||
+      !Number.isSafeInteger(state.xp+10))?'Kho hoặc XP đã đạt giới hạn.':'';
+   const reason=saveBlocked?'Bản lưu đang được bảo vệ.':issue||resource;
+   button.disabled=!!reason;button.title=reason;
+   if(reason&&!limits.includes(reason))limits.push(reason);
   }
+  text('plotActionHint',limits.join(' · '));
  }
  function open(){opened=true;sync();}
  function close(){opened=false;sync();}
