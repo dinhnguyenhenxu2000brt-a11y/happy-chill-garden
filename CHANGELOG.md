@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.6.20 — Landscape Expansion
+
+- 2.6.1–2.6.5 — Mở rộng địa hình đủ bốn hướng quanh nông trại và phân vùng cảnh quan.
+- 2.6.6–2.6.10 — Nối lối đi, mở khoảng sân trước Nhà và Kho, thêm cây cỏ, kéo dài mặt nước và chuẩn bị bốn khoảng đất trang trí.
+- 2.6.11–2.6.15 — Khớp thu nhỏ toàn cảnh theo khung, giới hạn kéo theo địa hình mới và đưa người chơi về ruộng bằng nút đặt lại hoặc phím 0.
+- 2.6.16–2.6.20 — Xử lý đường lặp chất liệu cỏ và nước, giới hạn Canvas nền và kiểm thử vùng chạm, thao tác canh tác cùng bản lưu cũ.
+
 # Happy Chill Garden 2.5.20 — Layered Visual Architecture
 
 - 2.5.1–2.5.5 — Tách Nhà, Kho và bụi hoa lối đi khỏi Canvas nền bằng dữ liệu dùng chung cho hiển thị, nhãn và vùng chạm.

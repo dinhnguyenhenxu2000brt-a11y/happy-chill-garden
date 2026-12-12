@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.6.20 — Landscape Expansion
+
+- Hoàn thành 20 Small Update từ 2.6.1 đến 2.6.20. [Mở bản xem thử 2.6.20](happy-chill-garden-v2620.html).
+- Địa hình tăng từ 1.000 × 650 lên 1.520 × 1.100 đơn vị bản đồ, khoảng 2,57 lần về diện tích. Bốn hướng có thêm lối đi, cây cỏ và khoảng đất mở. Suối và vùng nước phía đông nam nối tiếp địa hình cũ.
+- Khai báo bốn khoảng đất cho trang trí về sau, cùng ranh giới ruộng, công trình, đường đi, nước và lùm cây. Góc nhìn toàn cảnh tự khớp khung và phím 0 đưa Camera về ruộng.
+- Chrome đã kiểm thử chín kích thước, đủ 120 ô, Nhà/Kho, kéo chuột, con lăn, vuốt, chụm hai ngón và bản lưu cũ. Canvas nền có 3.197.142 pixel trong cấu hình kiểm thử và không dựng lại khi đổi góc nhìn. Chưa thử trên thiết bị thật.
+- Đây là đợt thứ nhất trong chu kỳ phát hành sau 2.5.20. Bản thử được bàn giao dưới dạng HTML độc lập.
+
 # Happy Chill Garden 2.5.20 — Layered Visual Architecture
 
 - Hoàn thành 20 Small Update từ 2.5.1 đến 2.5.20. Bản thử độc lập có tại [happy-chill-garden-v2520.html](happy-chill-garden-v2520.html).

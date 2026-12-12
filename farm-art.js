@@ -3,7 +3,85 @@ const FarmArt = (() => {
   const image = new Image();
   const script = document.currentScript;
   const textures = [];
-  const world = {left:0,top:0,right:1000,bottom:650,originX:90,originY:85};
+  const world = {left:-260,top:-200,right:1260,bottom:900,originX:90,originY:85};
+  const terrain = {
+    farm:[[500,112],[810,269],[441,457],[131,299]],
+    courtyards:[
+      [[236,203],[272,180],[321,184],[333,198],[286,226],[250,224]],
+      [[730,222],[772,216],[804,236],[810,257],[782,282],[746,266]]
+    ],
+    paths:[
+      [[-207,200],[-123,208],[-64,238],[4,256],[62,251],[130,264],[146,290]],
+      [[286,-146],[326,-76],[377,-30],[448,15],[504,65],[562,112]],
+      [[786,201],[834,172],[911,143],[995,114],[1065,82],[1154,71]],
+      [[659,393],[607,437],[523,459],[465,507],[416,579],[420,624],[448,680],[466,749],[497,846]]
+    ],
+    water:[
+      [[-144,-226],[-43,-226],[31,-95],[142,0],[102,147],[155,221],[182,279],[152,361],[78,440],[110,537],[93,650],[66,725],[8,795],[-36,924],[-141,924],[-89,811],[-35,717],[22,650],[30,539],[0,458],[66,333],[93,279],[64,234],[15,162],[22,0],[-35,-92]],
+      [[1268,207],[1284,484],[1200,523],[1100,562],[1017,640],[919,712],[812,779],[715,823],[650,910],[515,924],[531,775],[559,650],[584,571],[705,518],[786,447],[823,343],[927,265],[1000,237],[1108,184]]
+    ],
+    pond:{left:244,top:489,right:360,bottom:578},
+    clearings:[
+      {id:'north-meadow',left:462,top:-155,right:680,bottom:-57},
+      {id:'west-meadow',left:-220,top:340,right:-58,bottom:490},
+      {id:'east-meadow',left:1001,top:-105,right:1185,bottom:22},
+      {id:'south-meadow',left:168,top:692,right:399,bottom:808}
+    ],
+    groves:[
+      {left:-247,top:-186,right:-159,bottom:175},
+      {left:101,top:-180,right:261,bottom:-29},
+      {left:718,top:-165,right:970,bottom:9},
+      {left:1048,top:653,right:1255,bottom:893},
+      {left:22,top:719,right:146,bottom:886}
+    ],
+    ripples:[[-22,-116,8,12],[107,176,7,13],[135,243,7,12],[148,323,-6,13],
+      [88,415,-6,10],[33,731,-9,16],[-61,851,-8,13],[872,330,-13,10],
+      [823,409,-14,11],[771,485,-13,10],[680,563,-13,8],
+      [1174,279,-15,8],[1060,419,-14,10],[996,525,-13,11],[750,753,-11,12]]
+  };
+  const inBox=(p,x,y)=>x>=p.left&&x<=p.right&&y>=p.top&&y<=p.bottom;
+  function inPolygon(points,x,y){
+    let inside=false;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const [ax,ay]=points[i],[bx,by]=points[j];
+      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+    }
+    return inside;
+  }
+  function pathEdges(points,width){
+    const left=[],right=[];
+    for(let i=0;i<points.length;i++){
+      const [x,y]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[1]-a[1])/length*width/2,dy=(a[0]-b[0])/length*width/2;
+      left.push([x+dx,y+dy]);right.push([x-dx,y-dy]);
+    }
+    return left.concat(right.reverse());
+  }
+  const outerTrails=terrain.paths.map(points=>pathEdges(points,24));
+  function landscapeZone(x,y){
+    if(!inBox(world,x,y))return 'outside';
+    if(terrain.courtyards.some(points=>inPolygon(points,x,y)))return 'buildings';
+    if(inPolygon(terrain.farm,x,y))return 'farm';
+    if(inBox(terrain.pond,x,y)||terrain.water.some(points=>inPolygon(points,x,y)))return 'water';
+    if(outerTrails.some(points=>inPolygon(points,x,y)))return 'path';
+    if(terrain.groves.some(p=>inBox(p,x,y)))return 'vegetation';
+    if(terrain.clearings.some(p=>inBox(p,x,y)))return 'decoration';
+    return 'meadow';
+  }
+  const edgeScenery=[
+    ['tree',-206,-88,151],['tree',-169,6,125,true],[7,-208,88,59],[8,-218,151,81],
+    ['tree',136,-104,148],['tree',214,-142,126,true],[6,190,-27,58],[8,266,-23,62],
+    [9,364,-105,70],[7,391,-83,49],[7,687,-81,51],
+    ['tree',764,-101,158],['tree',893,-148,154,true],[8,925,-76,64],[7,868,-29,51],
+    ['tree',938,74,110],[9,1045,85,71,true],[7,1125,47,54],[8,1195,124,67],
+    ['tree',1207,184,115,true],[6,1217,198,52],[7,1120,167,45],
+    [9,-221,265,77],[7,-169,302,54],[8,-210,530,92],['tree',-174,560,150],
+    [7,-97,537,49],[8,-204,670,72],['tree',-186,746,134,true],
+    ['tree',110,805,154],[8,78,858,81],[9,142,667,72],[6,285,653,54],
+    [7,415,695,53],['tree',326,874,156,true],[8,243,886,79],[6,471,878,67],
+    [7,762,863,66],[8,923,821,91],['tree',1056,776,162],[7,1126,722,56],
+    ['tree',1190,719,149,true],[6,1228,797,74],[8,1106,866,69],[9,1022,879,82]
+  ];
   const anchor = {x:.5,y:1};
   const makeObject = (id,type,sprite,x,y,size,options={})=>({
     id,type,sprite,x,y,size,anchor,depth:y,...options
@@ -20,7 +98,13 @@ const FarmArt = (() => {
     makeObject('east-flowers','vegetation',8,793,405,73,{sway:.024}),
     makeObject('west-grass','vegetation',6,201,219,60,{sway:.026}),
     makeObject('bank-grass','vegetation',6,535,552,67,{sway:.028}),
-    makeObject('pond-flowers','vegetation',7,429,531,52,{sway:.030})
+    makeObject('pond-flowers','vegetation',7,429,531,52,{sway:.030}),
+    makeObject('west-meadow-grass','vegetation',6,-168,514,66,{sway:.024}),
+    makeObject('north-path-flowers','vegetation',7,416,-24,57,{sway:.027}),
+    makeObject('north-birch','vegetation',3,744,-48,125,{seasons:[4,3,5,3],sway:.018}),
+    makeObject('east-bank-flowers','vegetation',8,1151,177,72,{sway:.022}),
+    makeObject('south-path-grass','vegetation',6,476,728,71,{sway:.021}),
+    makeObject('south-bank-flowers','vegetation',7,807,856,66,{sway:.026})
   ];
   const sceneCache=new Map();
   function scene(tier=1){
@@ -69,8 +153,14 @@ const FarmArt = (() => {
       }
       for (let index = 28; index < 32; index++) {
         const tile = document.createElement('canvas');
-        tile.width = tile.height = 256;
-        tile.getContext('2d').drawImage(image, ...cell(index), 256, 256, 0, 0, 256, 256);
+        const mirrored=index===28||index===31;
+        tile.width=tile.height=mirrored?512:256;
+        const paint=tile.getContext('2d'),[sx,sy]=cell(index);
+        // Trim the atlas gutters and reflect the large terrain patterns across each seam.
+        for(let row=0;row<(mirrored?2:1);row++)for(let col=0;col<(mirrored?2:1);col++){
+          paint.setTransform(col?-1:1,0,0,row?-1:1,col*512,row*512);
+          paint.drawImage(image,sx+5,sy+5,246,246,0,0,256,256);
+        }
         textures.push(tile);
       }
       ready = true;
@@ -261,6 +351,16 @@ const FarmArt = (() => {
     }
   }
 
+  function trail(c,points,palette,winter){
+    const path=outline(points,.17);
+    c.lineWidth=2;
+    c.strokeStyle=winter?'#f2eee2':'#a7976270';
+    c.stroke(path);
+    c.fillStyle=palette.path;
+    c.fill(path);
+    material(c,2,path,.74,[.58,.28,-.55,.29,0,0]);
+  }
+
   function ground(r, palette, soils) {
     const c = r.ctx, season = r.groundSeason, winter = season === 3;
     const land = new Path2D();
@@ -273,8 +373,22 @@ const FarmArt = (() => {
     c.fill(land);
     material(c, 0, land, winter ? .19 : .58, [.92, -.06, .08, .68, 0, 0]);
 
-    creek(c, [[22, 0], [142, 0], [102, 147], [155, 221], [182, 279], [152, 361], [78, 440], [110, 537], [93, 650], [22, 650], [30, 539], [0, 458], [66, 333], [93, 279], [64, 234], [15, 162]], palette, winter);
-    creek(c, [[1000, 245], [1000, 650], [559, 650], [584, 571], [705, 518], [786, 447], [823, 343], [927, 265]], palette, winter);
+    for(const grove of terrain.groves){
+      const x=(grove.left+grove.right)/2,y=(grove.top+grove.bottom)/2;
+      const radius=Math.max(grove.right-grove.left,grove.bottom-grove.top)*.67;
+      const shade=c.createRadialGradient(x,y,0,x,y,radius);
+      shade.addColorStop(0,winter?'#5f868d27':'#42633428');
+      shade.addColorStop(1,'#45653700');
+      c.fillStyle=shade;
+      c.fillRect(x-radius,y-radius,radius*2,radius*2);
+    }
+    for(const clearing of terrain.clearings){
+      const x=(clearing.left+clearing.right)/2,y=(clearing.top+clearing.bottom)/2;
+      const rx=(clearing.right-clearing.left)*.65,ry=(clearing.bottom-clearing.top)*.72;
+      r.ellipse(x,y,rx,ry,winter?'#fff7dd1e':'#e8edac38');
+    }
+    for(const points of outerTrails)trail(c,points,palette,winter);
+    for(const points of terrain.water)creek(c,points,palette,winter);
     const plot = outline([r.project(-.62, -.62), r.project(4.63, -.62), r.project(4.63, (r.rows||5)-.37), r.project(-.62, (r.rows||5)-.37)], .025);
     c.lineWidth = 6;
     c.strokeStyle = '#74664c78';
@@ -289,15 +403,7 @@ const FarmArt = (() => {
       [[731, 232], [755, 230], [779, 242], [789, 265], [765, 271], [746, 254]],
       [[659, 391], [681, 376], [752, 407], [814, 417], [825, 441], [749, 430]]
     ];
-    for (const points of trails) {
-      const path = outline(points, .16);
-      c.lineWidth = 2;
-      c.strokeStyle = winter ? '#f2eee2' : '#9e8e6670';
-      c.stroke(path);
-      c.fillStyle = palette.path;
-      c.fill(path);
-      material(c, 2, path, .85, [.58, .28, -.55, .29, 0, 0]);
-    }
+    for(const points of [...trails,...terrain.courtyards])trail(c,points,palette,winter);
 
     for (const h of r.hits) bed(r, h, soils[r.groundSoils?.[h.index]] || soils.loam);
 
@@ -313,9 +419,10 @@ const FarmArt = (() => {
       [6, 228, 401, 77], [7, 280, 433, 58], [7, 730, 417, 52],
       [2, 806, 465, 132, true], [8, 713, 485, 95], [8, 660, 530, 72, true], [7, 692, 468, 48],
       [6, 345, 474, 70], [6, 613, 478, 78],
-      [11, 300, 579, 161], [tree, 132, 563, 149, true], [5, 793, 585, 150]
+      [11, 300, 579, 161], [tree, 132, 563, 149, true], [5, 526, 585, 132]
     ];
-    props.sort((a, b) => a[2] - b[2]);
+    for(const [sprite,...placement] of edgeScenery)props.push([sprite==='tree'?tree:sprite,...placement]);
+    props.sort((a,b)=>a[2]-b[2]);
     c.filter = propFilter[season];
     for (const prop of props) {
       const [id, x, y, size] = prop;
@@ -387,5 +494,5 @@ const FarmArt = (() => {
     }
   }
 
-  return {loaded,world,scene,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
+  return {loaded,world,terrain,landscapeZone,scene,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
 })();

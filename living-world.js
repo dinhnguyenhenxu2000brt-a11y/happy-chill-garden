@@ -33,10 +33,7 @@ function drawLivingGround(r,w,now){
  const visible=livingView(r),motion=livingCanDraw();
  if(!FarmArt.ready||!motion)return;
  const time=now/1000,compact=environmentCompact();
- const streams=[
-  [107,176,7,13],[135,243,7,12],[148,323,-6,13],[88,415,-6,10],
-  [872,330,-13,10],[823,409,-14,11],[771,485,-13,10],[680,563,-13,8]
- ];
+ const streams=FarmArt.terrain.ripples;
  for(let i=0;i<streams.length;i++){
   if(compact&&i%2)continue;
   const [x,y,dx,dy]=streams[i];
