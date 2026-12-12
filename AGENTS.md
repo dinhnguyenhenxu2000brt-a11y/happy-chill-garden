@@ -40,3 +40,24 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Từ 1.11.20: trạng thái ô và bảng chi tiết dùng dữ liệu canh tác hiện có. Các thao tác hàng loạt dùng chung lựa chọn, xem trước, xác nhận và lưu một lần. Giữ tưới và thu hoạch tay cả ruộng, áp dụng giới hạn công nghệ cho máy và giữ phạm vi 100 ô. Chặn nhấn lặp theo ô và công cụ. Hiệu ứng chỉ dùng để phản hồi, giới hạn số lượng và tắt khi ẩn tab hoặc giảm chuyển động.
 
 - Phát hành sau mỗi bản cập nhật: khi kiểm thử đạt, tự động hợp nhất vào `main` và triển khai GitHub Pages theo quy trình hiện có. Xác minh đúng commit trên `main` và lần triển khai thành công trước khi báo hoàn tất. Giữ nguyên URL và không force push. Nếu kiểm thử, quyền GitHub hoặc triển khai bị chặn, báo rõ trạng thái.
+
+## Nhận diện thương hiệu Veyracosm
+
+- Giữ nguyên tên **Veyracosm Social Media** và luôn dùng gradient ba màu ánh kim đặc trưng đã được phê duyệt cho phần nhận diện thương hiệu.
+- Khi thiết kế lại giao diện, chỉ đổi tên, đổi màu hoặc gỡ nhận diện Veyracosm khi người dùng phê duyệt rõ ràng.
+- Giữ nhận diện Veyracosm tách biệt với phong cách đồ họa riêng của từng Game. Tối ưu bố cục và trải nghiệm đồng thời bảo toàn nhận diện thương hiệu trên các kích thước màn hình.
+
+## 1.17 — Hồi sinh Thung Lũng Xanh
+
+- Chỉ bắt đầu gameplay 1.17 khi xác nhận đã hoàn thành 1.16.20. Giữ URL Game và giao diện đã duyệt. Riêng chu kỳ 1.17, chỉ hợp nhất vào `main` hoặc triển khai GitHub Pages khi có xác nhận của người dùng. Quy định này ưu tiên hơn quy trình tự động phát hành.
+- Duy trì 4 ruộng, tối đa 30 ô mỗi ruộng và 120 ô toàn nông trại. Ưu tiên bố trí isometric 5 × 6. Giữ điều kiện mở từng ruộng, hỗ trợ thao tác hàng loạt từ 1–30 ô hợp lệ và cập nhật các giới hạn sức chứa liên quan. Giữ Renderer, phong cách đồ họa và thao tác camera.
+- Mỗi ruộng đã mở có 6 ô sống miễn phí cho người chơi mới. Các cấp 6, 11, 16 và 21 cho phép cải tạo thêm từng nhóm 6 ô, kể cả khi người chơi lên nhiều cấp cùng lúc. Đạt cấp chỉ cấp quyền cải tạo. Người chơi trả phí từng ô, chỉ đổi trạng thái khi giao dịch thành công và không được trừ tiền hai lần.
+- Phân biệt đất chết chưa đủ cấp, đất chết đủ điều kiện cải tạo và đất sống. Đất chết có tông đen nhạt hoặc xám than, khô và nứt nhẹ, kèm chỉ báo khóa hoặc cải tạo gọn. Hiển thị cấp yêu cầu, phí và số dư khi xem ô. Chặn gieo, tưới, bón, thu hoạch, đổi loại đất và bỏ qua đất chết trong thao tác hàng loạt.
+- Dùng thu nhập thực, giá hạt, lợi nhuận và tốc độ lên cấp để xác định bốn nhóm phí cải tạo tăng dần. Công bố bảng giá và căn cứ, tránh chặn tiến trình vì thiếu vốn. Mọi thay đổi giá, thưởng hoặc cơ chế kinh tế cũ cần người dùng phê duyệt trước.
+- Giữ tám loại đất và đặc tính, chi phí đất đặc biệt hiện có. Từ 1.17, cải tạo toàn ruộng liên quan đất đặc biệt áp dụng cho 30 ô, không cấp quyền hoặc chuyển đất chết thành đất sống. Nếu quy tắc xung đột, báo phương án trước khi thay đổi cơ chế kinh tế cũ.
+- Giữ ID, quyền sở hữu và dữ liệu của 100 ô cũ, gồm cây đang lớn và thời gian sinh trưởng. Cấp ID riêng cho 20 ô mới, áp dụng quy tắc cải tạo cho ô mới. Migration phải chạy lại an toàn, không thu phí hồi tố, không tước ô đã sở hữu và giữ tiền, XP, vật phẩm, tiến độ. Giữ khóa lưu trữ nếu không có lý do kỹ thuật cần đổi.
+- Mở rộng hệ nhiệm vụ hiện có theo nhóm gieo trồng, chăm sóc, thu hoạch, kinh doanh, cải tạo, thổ nhưỡng, sưu tầm, khám phá, sản xuất, nhà cửa, nhân vật và tiến trình ruộng. Phân nhóm hằng ngày, hằng tuần, hành trình, mùa vụ, dân làng và đặc biệt theo cơ chế sẵn có. Chỉ giao nhiệm vụ khả thi với cấp, tài nguyên và chức năng đã mở. Hiện mục tiêu, tiến độ, phần thưởng, trạng thái đang thực hiện, hoàn thành hoặc đã nhận.
+- Thành tựu có tên, mô tả, điều kiện, tiến độ, thưởng và bộ lọc nhóm/trạng thái. Dùng Đồng, Bạc, Vàng, Bạch Kim và Kim Cương cho các thành tựu tích lũy phù hợp. Giữ thành tựu cũ và dùng lại lịch sử xác thực. Chặn tính đúp tiến độ và nhận đúp phần thưởng. Dùng panel hiện có để giữ diện tích vườn.
+- Chỉ cập nhật khu vực bị ảnh hưởng, không vẽ lại cả 120 ô và không tạo bộ hẹn giờ riêng từng ô. Kiểm thử hồi quy và migration trước khi xác nhận 1.17.20, gồm 1366×768, 390×844 và 844×390.
+- Bảo toàn tên và gradient ba màu ánh kim **Veyracosm Social Media** trên mọi bố cục. Dùng Cosmic Cyan `#83E6FF`, Cosmic Purple `#C1A4FF` và Cosmic Pink `#FFB6EC`. Giữ riêng bảng màu và phong cách đồ họa của Game.
+- Tạm dừng quota bổ sung giống trong suốt 1.17. Không mở rộng sang Animal Farm, Aqua Farm, Multiplayer, backend, Supabase, tài khoản, đồng bộ liên thiết bị hoặc liên Game, 3D hay thanh toán tiền thật. Không tự chuyển sang 1.18.
