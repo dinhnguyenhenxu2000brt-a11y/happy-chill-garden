@@ -12,6 +12,8 @@ const FarmArt = (() => {
     heritageApricot: 43, blackTulip: 44, heritageChrysanthemum: 45
   };
   let ready = false;
+  const soilSprites = new Map();
+  const propFilter = ['saturate(1.04) brightness(1.04)', 'saturate(1.12)', 'sepia(.12) saturate(.94)', 'saturate(.56) brightness(1.11)'];
 
   function cell(index) {
     return [index % 8 * 256, Math.floor(index / 8) * 256];
@@ -46,6 +48,11 @@ const FarmArt = (() => {
 
   function crop(c, kind, stage) {
     if (!ready) return false;
+    if (stage > 0 && !Object.hasOwn(ripe, kind)) return false;
+    c.beginPath();
+    c.ellipse(48, 77, [21, 24, 27, 30][stage], 4 + stage * .7, 0, 0, Math.PI * 2);
+    c.fillStyle = '#38462d36';
+    c.fill();
     if (stage === 0) {
       const sprout = (kind.length + kind.charCodeAt(0)) % 2 ? 12 : 46;
       stamp(c, sprout, 38, 75, 27);
@@ -57,12 +64,65 @@ const FarmArt = (() => {
       stamp(c, 12, 64, 77, 26, true);
       return true;
     }
-    if (!Object.hasOwn(ripe, kind)) return false;
     c.save();
     if (stage === 2) c.filter = 'saturate(.76)';
     stamp(c, ripe[kind], 48, 77, stage === 2 ? 64 : 82);
     c.restore();
     return true;
+  }
+
+  function deadSoil(c, x, y, eligible) {
+    let tile = soilSprites.get(eligible);
+    if (!tile) {
+      tile = document.createElement('canvas');
+      tile.width = 224;
+      tile.height = 112;
+      const paint = tile.getContext('2d');
+      paint.setTransform(2, 0, 0, 2, 112, 56);
+      const top = outline([[0, -25], [53, 0], [0, 25], [-53, 0]], .07);
+      const shade = paint.createLinearGradient(0, -25, 0, 25);
+      shade.addColorStop(0, '#59574b');
+      shade.addColorStop(1, '#393a34');
+      paint.fillStyle = shade;
+      paint.fill(top);
+      paint.lineWidth = 1.5;
+      paint.strokeStyle = eligible ? '#b8a374' : '#30342f';
+      paint.stroke(top);
+      paint.beginPath();
+      paint.moveTo(-35, 0);
+      paint.lineTo(-19, 4);
+      paint.lineTo(-5, -5);
+      paint.lineTo(9, 7);
+      paint.lineTo(22, 5);
+      paint.moveTo(-19, 4);
+      paint.lineTo(-15, 13);
+      paint.moveTo(-5, -5);
+      paint.lineTo(-1, -13);
+      paint.strokeStyle = '#aba38caa';
+      paint.stroke();
+      paint.beginPath();
+      paint.arc(26, -5, 8.5, 0, Math.PI * 2);
+      paint.fillStyle = eligible ? '#f1dc96' : '#323732';
+      paint.fill();
+      paint.beginPath();
+      if (eligible) {
+        paint.moveTo(22, -5);
+        paint.lineTo(30, -5);
+        paint.moveTo(26, -9);
+        paint.lineTo(26, -1);
+      } else {
+        paint.rect(23, -6, 6, 5);
+        paint.moveTo(24, -6);
+        paint.lineTo(24, -8);
+        paint.quadraticCurveTo(26, -12, 28, -8);
+        paint.lineTo(28, -6);
+      }
+      paint.lineWidth = 1.25;
+      paint.strokeStyle = eligible ? '#3b502b' : '#f4eddf';
+      paint.stroke();
+      soilSprites.set(eligible, tile);
+    }
+    c.drawImage(tile, x - 56, y - 28, 112, 56);
   }
 
   function outline(points, corner = 0) {
@@ -100,9 +160,26 @@ const FarmArt = (() => {
     c.strokeStyle = winter ? '#edf4e9' : '#dad5a2';
     c.lineWidth = 9;
     c.stroke(path);
-    c.fillStyle = palette.water[0];
+    const water = c.createLinearGradient(40, 90, 880, 550);
+    water.addColorStop(0, palette.water[0]);
+    water.addColorStop(1, palette.water[1]);
+    c.fillStyle = water;
     c.fill(path);
     material(c, 3, path, winter ? .36 : .88, [.9, 0, 0, .67, 0, 0]);
+    c.save();
+    c.clip(path);
+    c.beginPath();
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x, y] = points[i];
+      const [nx, ny] = points[i + 1];
+      const a = x + (nx - x) * .38, b = y + (ny - y) * .38;
+      c.moveTo(a - 13, b);
+      c.quadraticCurveTo(a, b + 4, a + 14, b);
+    }
+    c.lineWidth = 1.4;
+    c.strokeStyle = '#ecfff199';
+    c.stroke();
+    c.restore();
     c.strokeStyle = '#edfff0b0';
     c.lineWidth = 2;
     c.stroke(path);
@@ -114,6 +191,11 @@ const FarmArt = (() => {
     const top = outline(diamond, .09);
     const edge = new Path2D();
     edge.addPath(top, new DOMMatrix().translate(0, 6));
+    c.save();
+    c.translate(1, 2.5);
+    c.fillStyle = '#49372235';
+    c.fill(edge);
+    c.restore();
     c.fillStyle = colors[2];
     c.fill(edge);
     c.lineWidth = 1.4;
@@ -125,6 +207,7 @@ const FarmArt = (() => {
     c.fillStyle = light;
     c.fill(top);
     material(c, 1, top, .43, [.43, .22, -.45, .23, index * 27, index * 9]);
+    c.lineWidth = 1;
     c.strokeStyle = colors[0];
     c.stroke(top);
     for (const x of [-17, 0, 17]) {
@@ -163,6 +246,9 @@ const FarmArt = (() => {
     ];
     for (const points of trails) {
       const path = outline(points, .16);
+      c.lineWidth = 2;
+      c.strokeStyle = winter ? '#f2eee2' : '#9e8e6670';
+      c.stroke(path);
       c.fillStyle = palette.path;
       c.fill(path);
       material(c, 2, path, .85, [.58, .28, -.55, .29, 0, 0]);
@@ -186,9 +272,12 @@ const FarmArt = (() => {
       [7, 429, 531, 52], [6, 535, 552, 67]
     ];
     props.sort((a, b) => a[2] - b[2]);
-    const propFilter = ['saturate(1.04) brightness(1.04)', 'saturate(1.12)', 'sepia(.12) saturate(.94)', 'saturate(.56) brightness(1.11)'];
     c.filter = propFilter[season];
-    for (const prop of props) stamp(c, ...prop);
+    for (const prop of props) {
+      const [id, x, y, size] = prop;
+      if (id <= 5 || id === 9) r.ellipse(x + size * .06, y - 3, size * .29, size * .067, '#3b47302b');
+      stamp(c, ...prop);
+    }
     c.filter = 'none';
   }
 
@@ -196,5 +285,5 @@ const FarmArt = (() => {
     stamp(c, 47, x, y, 46);
   }
 
-  return {loaded, get ready() { return ready; }, ground, crop, resident};
+  return {loaded, get ready() { return ready; }, ground, crop, resident, deadSoil};
 })();

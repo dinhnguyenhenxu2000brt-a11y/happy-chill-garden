@@ -1,13 +1,17 @@
 // Decorative world layer. No gameplay state changes or new interval.
 let livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
-function livingPhase(now){return Math.floor(now/250)%240;}
+function livingPhase(now){return now%60000/250;}
 function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+4*s,y-2*s],[x+8*s,y+2*s]],'#567469',1.6*s);}
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
+function livingResident(now){
+ if(typeof FarmArt==='undefined'||!FarmArt.ready)return null;
+ const phase=livingCanDraw()?livingPhase(now):0;
+ const drift=Math.sin(phase*Math.PI/24)*14;
+ return {x:661+drift,y:214+drift*.5};
+}
 function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?livingPhase(now):0;
  const night=SeasonalArt.phase(w.hour)==='night';
  if(typeof FarmArt!=='undefined'&&FarmArt.ready){
-  const drift=Math.sin(phase/12)*14;
-  FarmArt.resident(r.ctx,661+drift,214+drift*.5);
   if(night){
    for(const [x,y] of [[282,162],[650,153],[771,225]]){
     r.ellipse(x,y,10,8,'#ffce6b32');
@@ -20,9 +24,9 @@ function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?liv
  r.line([[745,225],[785,245],[825,225]],'#d2bc83',13);r.line([[745,225],[785,245],[825,225]],'#ebd6a8',8);
  for(let i=0;i<4;i++){const x=765+i*18,y=230+i*8;r.ellipse(x,y+2,8,3,'#456b3d35');r.line([[x,y],[x,y-9]],'#477b4d',2);r.ellipse(x-3,y-9,3,3,w.season===3?'#d8e9eb':'#e4bd63');r.ellipse(x+3,y-10,3,3,w.season===0?'#e9a8c2':'#f4dda2');}
  // Resident path above crop rows, avatar is decorative (no tile interactions).
- livingPerson(r,700+Math.sin(phase/12)*17,220+Math.sin(phase/12)*8,'#8ca56a');
+ livingPerson(r,700+Math.sin(phase*Math.PI/24)*17,220+Math.sin(phase*Math.PI/24)*8,'#8ca56a');
  if(night){for(const [x,y] of [[745,225],[825,225]]){r.line([[x,y],[x,y-24]],'#715b42',3);r.ellipse(x,y-25,12,10,'#ffdb6d35');r.ellipse(x,y-25,4,5,'#ffdf87');}}
- else if(w.weather!==2){for(let i=0;i<3;i++)livingBird(r,310+i*26+Math.sin(phase/16)*14,90+i%2*9,.85);}
+ else if(w.weather!==2){for(let i=0;i<3;i++)livingBird(r,310+i*26+Math.sin(phase*Math.PI/30)*14,90+i%2*9,.85);}
 }
 // Original vector illustrations for the existing regions. Static, cached by syncLivingRegion.
 const REGION_SCENES={

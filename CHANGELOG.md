@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.22.20 — Tiến hóa đồ họa
+
+- 1.22.1–1.22.5 — Căn tâm sprite cây, tăng độ rõ của viền luống và vùng chọn. Phân biệt đất chết khóa và đất đủ điều kiện bằng màu và biểu tượng. Tái sử dụng lớp đất đã vẽ.
+- 1.22.6–1.22.10 — Tăng chiều sâu bằng bóng nhẹ và thứ tự lớp của cảnh vật. Giữ vị trí và kích thước atlas, làm rõ bờ nước, đường đi và ranh giới luống.
+- 1.22.11–1.22.16 — Đồng bộ màu khung ruộng theo mùa. Giảm màn phủ đêm và mật độ mưa/tuyết. Tinh chỉnh chuyển động nhân vật, khung ảnh Avatar, nội thất và trạng thái focus.
+- 1.22.17–1.22.20 — Làm rõ trạng thái nút toàn màn hình và kiểm tra vùng chạm desktop/mobile. Tái sử dụng hình học hạt mưa/tuyết và tiến độ đã tính trong cùng khung hình. Kiểm tra bộ đệm nền và đóng gói bản HTML độc lập.
+
 # Happy Chill Garden 1.21.20 — Thiên nhiên & Bốn Mùa
 
 - 1.21.1–1.21.5 — Dùng lịch game hiện có để cập nhật mùa và danh mục cây hợp mùa. Tinh chỉnh sắc xuân và ánh sáng mùa hạ. Giữ nguyên cây đã gieo và độ dài mùa.

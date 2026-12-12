@@ -5,7 +5,7 @@ const SeasonalArt=(()=>{
  {sky:['#b5dce1','#e9edc5'],grass:['#d9e9a9','#8db773'],tree:['#497c52','#6e9b61','#91bc76','#c1d894'],detail:'#d9e7a580',water:['#bae5df','#68b6bb'],path:'#e7d7ab',petal:'#f9e2a1'},
  {sky:['#c7dcdf','#f3dfb5'],grass:['#eedeb0','#c4a872'],tree:['#9a7047','#c18c50','#dfa95d','#f5d58d'],detail:'#d5a367aa',water:['#d3e0d6','#86b9bd'],path:'#e6cfa5',petal:'#d88e4e'},
  {sky:['#c4dbe3','#edf3ed'],grass:['#f0f5ef','#c2d7d4'],tree:['#668981','#87a7a0','#b4cbc1','#edf4ed'],detail:'#ffffffcc',water:['#d7edf0','#9abec9'],path:'#e4e3d4',petal:'#fffdf4'}];
- const lights={dawn:['#f5be9d',.15,'#819cae',.12,'Bình minh'],day:['#fff6c7',.045,'#b4c9a1',.02,'Ban ngày'],dusk:['#eeb17b',.20,'#786e9e',.14,'Hoàng hôn'],night:['#223e66',.30,'#4c6e91',.16,'Ban đêm']};
+ const lights={dawn:['#f5be9d',.15,'#819cae',.12,'Bình minh'],day:['#fff6c7',.045,'#b4c9a1',.02,'Ban ngày'],dusk:['#eeb17b',.20,'#786e9e',.14,'Hoàng hôn'],night:['#243e63',.26,'#647b96',.115,'Ban đêm']};
  const phase=h=>h<5||h>=19?'night':h<7?'dawn':h<17?'day':'dusk';
  const precipitation=w=>w.weather===2?(w.season===3?'snow':'rain'):w.weather===1?'cloud':'clear';
  function ground(r,season){const p=themes[season],c=r.ctx;c.save();
@@ -36,25 +36,35 @@ const SeasonalArt=(()=>{
   g.addColorStop(1,rgba(gradient[2],gradient[3]*alpha));
   c.fillStyle=g;c.fillRect(0,0,760,height);
  }
+ // Reuse paths for the current canvas size while choosing the same static particle positions.
+ let weatherGeometry='',weatherPaths={};
+ function precipitationPath(weather,height,compact){
+  const geometry=height+':'+compact;
+  if(geometry!==weatherGeometry){weatherGeometry=geometry;weatherPaths={};}
+  if(weatherPaths[weather])return weatherPaths[weather];
+  const path=new Path2D(),rain=weather==='rain';
+  for(let i=0;i<(rain?(compact?24:44):(compact?21:38));i++){
+   const x=(i*(rain?137:127)+31)%760,y=(i*(rain?79:73)+17)%height;
+   if(rain){
+    path.moveTo(x,y);path.lineTo(x-4,y+8+i%4);
+   }else{
+    const radius=1+i%3*.38;
+    path.moveTo(x+radius,y);path.arc(x,y,radius,0,Math.PI*2);
+   }
+  }
+  return weatherPaths[weather]=path;
+ }
  function weatherLayer(r,weather,height,alpha,compact){
   if(weather==='clear'||!alpha)return;
   const c=r.ctx;
   c.globalAlpha=alpha;
-  wash(c,weather==='snow'?['#dbeaf3',.25,'#d6e4eb',.12]:['#94b0c3',.23,'#a9bec1',.12],height,1);
+  wash(c,weather==='snow'?['#dbeaf3',.21,'#d6e4eb',.09]:['#94b0c3',.18,'#a9bec1',.08],height,1);
   if(weather==='rain'){
-   c.strokeStyle='#e5f4ffae';c.lineWidth=1.25;c.beginPath();
-   for(let i=0;i<(compact?26:48);i++){
-    const x=(i*137+41)%760,y=(i*79+23)%height;
-    c.moveTo(x,y);c.lineTo(x-4,y+9+i%5);
-   }
-   c.stroke();
+   c.strokeStyle='#e5f4ff91';c.lineWidth=1.15;
+   c.stroke(precipitationPath(weather,height,compact));
   }else if(weather==='snow'){
-   c.fillStyle='#f4fcffcc';c.beginPath();
-   for(let i=0;i<(compact?22:42);i++){
-    const x=(i*127+31)%760,y=(i*73+17)%height,radius=1.2+i%3*.4;
-    c.moveTo(x+radius,y);c.arc(x,y,radius,0,Math.PI*2);
-   }
-   c.fill();
+   c.fillStyle='#f4fcffad';
+   c.fill(precipitationPath(weather,height,compact));
   }
  }
  function light(r,w,now){
