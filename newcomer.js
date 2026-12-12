@@ -2,7 +2,7 @@
 const Newcomer=(()=>{
  const steps={
   welcome:['Hạt giống ở cạnh bản đồ. Chạm Bắt đầu để chọn giống.','#seedToggle'],
-  seed:['Mở Hạt giống và chọn một giống đã mở khóa.','#seedToggle, #seeds [data-seed="carrot"]'],
+  seed:['Mở Hạt giống, chọn một giống rồi nhấn Chọn trồng.','#seedToggle, #seeds [data-seed="carrot"], #seedConfirm'],
   plant:['Chạm ô đất trống để gieo.','#farm'],
   water:['Chạm cây với công cụ Tự động hoặc Tưới.','#farm, #tools [data-tool="water"]'],
   fertilize:['Có sẵn phân. Chọn Bón phân rồi chạm cây.','#farm, #tools [data-tool="fertilize"]'],
@@ -25,7 +25,7 @@ const Newcomer=(()=>{
    step(stock(state,'fertilizer')?'fertilize':'growing');
   }else if(ids.includes(guide.plot)&&action==='fertilize'&&['water','fertilize'].includes(guide.step)){
    step('growing');
-  }else if(action==='harvest'&&['water','fertilize','growing'].includes(guide.step)){
+  }else if(action==='harvest'&&ids.includes(guide.plot)&&['water','fertilize','growing'].includes(guide.step)){
    step('warehouse');
   }
  }
@@ -52,7 +52,7 @@ const Newcomer=(()=>{
   if(shown!==active){$('guideText').textContent=lesson?.[0]||'';shown=active;}
   const targets=lesson?[...document.querySelectorAll(lesson[1])]:[];
   for(const node of highlighted)if(!targets.includes(node))node.classList.remove('guide-target');
-  for(const node of targets)node.classList.add('guide-target');
+  for(const node of targets)if(!highlighted.includes(node))node.classList.add('guide-target');
   highlighted=targets;
  }
  function init(){

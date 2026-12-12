@@ -16,7 +16,8 @@ function syncMissions(){
  const caption=next?'🏆 '+next.label+' · '+(rewards.length?'Có thưởng':Math.floor(state.xp/10)+'/'+next.xp/10):'';
  if(brief.textContent!==caption)brief.textContent=caption;
  brief.title=caption;
- $('missionCount').textContent=rewards.length+' thưởng có thể nhận';
+ const count=rewards.length+' thưởng có thể nhận';
+ if($('missionCount').textContent!==count)$('missionCount').textContent=count;
  if(!$('missions').open)return;
  const nextLevel=2+Math.floor(state.xp/100);
  $('xpProgress').textContent='Còn '+(100-state.xp%100)+' XP để lên cấp '+nextLevel+'.';
@@ -51,7 +52,7 @@ function syncMissions(){
   const route=label.firstElementChild.firstElementChild;
   if(status==='active')route.setAttribute('href','#farm');
   else route.removeAttribute('href');
-  label.children[1].value=xp;
+  if(label.children[1].value!==xp)label.children[1].value=xp;
   label.children[2].textContent={active:'Đang thực hiện',ready:'Có thể nhận thưởng',done:'Đã hoàn thành'}[status]+
    ' · '+Math.floor(xp/10)+'/'+m.xp/10;
   button.textContent=status==='done'?'Đã nhận':'Nhận '+money(m.reward);

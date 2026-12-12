@@ -1,3 +1,7 @@
+# Happy Chill Garden 1.16.20
+
+Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11620.html` độc lập. Chạy `python3 test-browser11620.py` để kiểm thử với Chromium.
+
 # Happy Chill Garden 1.16.1
 
 Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v1161.html` độc lập. Chạm **Hạt giống**, chọn một giống rồi chạm **Chọn trồng**. Các khu vực nâng cao vẫn truy cập được từ menu ba gạch trong Kho. Chạy `python3 test-browser1161.py` để kiểm thử với Chromium.

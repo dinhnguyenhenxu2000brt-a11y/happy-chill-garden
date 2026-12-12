@@ -28,13 +28,13 @@ const FarmFeedback=(()=>{
  function play(action,ids,crop){
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
-  const canvas=renderer.viewRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
+  const canvas=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
   const visible=ids.filter(i=>Math.floor(i/25)===field);
   for(const i of visible.slice(0,action==='harvest'?1:3)){
    const hit=renderer.hits.find(h=>h.index===i%25);
    const x=canvas.left+((hit.a-90)*renderer.zoom+renderer.ox)*canvas.width/760;
    const y=canvas.top+((hit.b-85)*renderer.zoom+renderer.oy)*canvas.height/460;
-   if(x<canvas.left||x>canvas.right||y<canvas.top||y>canvas.bottom)continue;
+   if(x<visibleFrame.left||x>visibleFrame.right||y<visibleFrame.top||y>visibleFrame.bottom)continue;
    while(live.size>=3){const [old,animation]=live.entries().next().value;animation.cancel();old.remove();live.delete(old);}
    const node=document.createElement('span');node.className='farm-fx';node.dataset.action=action;
    node.style.left=x+'px';node.style.top=y+'px';node.setAttribute('aria-hidden','true');

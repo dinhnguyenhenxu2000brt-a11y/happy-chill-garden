@@ -1,3 +1,25 @@
+# Happy Chill Garden 1.16.20 — Hoàn thiện chu kỳ 1.16
+
+- 1.16.2 — Chặn chạm lặp theo ô và công cụ, kể cả khi chạm xen kẽ ô khác.
+- 1.16.3 — Giữ tìm kiếm, bộ lọc và xác nhận chọn giống. Chỉ chuyển hướng dẫn sau khi đã chọn trồng.
+- 1.16.4 — Rà soát chỉ báo cây đang lớn, thời gian còn lại và trạng thái chín.
+- 1.16.5 — Bỏ qua chuột phụ trước khi ghi nhận cử chỉ, giữ tọa độ chạm, kéo và zoom.
+- 1.16.6 — Hồ sơ vật phẩm đang mở cập nhật từ kho hiện tại.
+- 1.16.7 — Kiểm tra tìm kiếm, phân loại, hồ sơ Di sản và tải lại trạng thái sưu tầm.
+- 1.16.8 — Giảm cập nhật thừa ở tiến độ nhiệm vụ, giữ điều kiện và thưởng cũ.
+- 1.16.9 — Rà soát XP, cấp độ và nhận thưởng thành tựu một lần.
+- 1.16.10 — Tổng hợp kiểm thử canh tác, bộ lọc và dữ liệu.
+- 1.16.11 — Kiểm tra lại báo giá, phạm vi và danh sách ô của máy trước khi chạy.
+- 1.16.12 — Làm mới đồng hồ theo ngày Game kể cả khi giờ và thời tiết trùng ngày trước.
+- 1.16.13 — Dùng lại kết quả tính cây đang lớn trong nhịp cập nhật, kiểm tra thời gian sau khi tải lại.
+- 1.16.14 — Đồng bộ địa phương đang chọn trước khi cập nhật trạng thái danh sách bản đồ.
+- 1.16.15 — Chặn nhấp đúp mua nội thất, giảm cập nhật tên nhân vật. Giữ HomeCore và CharacterCore.
+- 1.16.16 — Hướng dẫn rõ bước Chọn trồng và chỉ tiến khi thu hoạch đúng ô đã theo dõi.
+- 1.16.17 — Giới hạn phản hồi canh tác trong khung bản đồ đang hiển thị.
+- 1.16.18 — Khôi phục Veyracosm Social Media với ba màu chuẩn trên desktop, dọc, ngang và chế độ mở rộng.
+- 1.16.19 — Bỏ ghi lặp bản lưu giống hệt, giữ cơ chế thử lưu lại khi lỗi.
+- 1.16.20 — Kiểm tra hồi quy và chuẩn bị bản web cùng HTML độc lập.
+
 # Happy Chill Garden 1.16.1 — Mobile UI Redesign
 
 - Mở rộng vùng hiển thị vườn theo viewport, giữ tỷ lệ tranh nền và tọa độ 25 ô.

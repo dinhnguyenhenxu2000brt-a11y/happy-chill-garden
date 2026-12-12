@@ -124,17 +124,21 @@ const CropCatalog = (() => {
     render('seed');
    };
   }else{
-   const description=()=>detail.textContent;
+   const description=()=>{
+    const qty=row.type==='seed'||row.type==='care'?stock(state,key):productCount(state,key);
+    const price=row.type==='seed'?crop.cost:crop.price;
+    return 'Đang có '+qty+' · '+categories[row.type]+' · '+money(price)+'/đơn vị';
+   };
    if(row.type==='crop'){
     node.dataset.crop=key;
     sell=document.createElement('button');
     sell.type='button';sell.setAttribute('aria-label','Chọn bán '+crop.name);
     sell.textContent='Chọn bán';node.append(sell);
-    sell.onclick=()=>WarehouseSale.show(crop.name,description(),key);
+    sell.onclick=()=>WarehouseSale.show(crop.name,description,key);
    }
    const link=document.createElement('a');link.href='#stockItem';link.textContent=title.textContent;
    title.replaceChildren(link);
-   link.onclick=event=>{event.preventDefault();WarehouseSale.show(crop.name,description(),row.type==='crop'?key:'');};
+   link.onclick=event=>{event.preventDefault();WarehouseSale.show(crop.name,description,row.type==='crop'?key:'');};
   }
   return {node,detail,sell};
  }

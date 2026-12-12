@@ -41,9 +41,10 @@ def check_marketplace(page, url):
         page.locator("#seedToggle").tap()
         expect(page.locator("#seedRail")).to_be_visible()
         assert page.evaluate("$('seedRail').getBoundingClientRect().bottom<=$('farmActions').getBoundingClientRect().top+1")
+        farm_scroll_before = page.evaluate(f"{scroll}.scrollTop")
         swipe_up(page, page.locator("#seedPanel"), 90)
         page.wait_for_function("$('seedPanel').scrollTop>0")
-        assert page.evaluate(f"{scroll}.scrollTop===0")
+        assert page.evaluate(f"{scroll}.scrollTop==={farm_scroll_before}")
         page.locator("#seedMore").scroll_into_view_if_needed()
         if scroll_id == "farmWorkspace":
             more = page.locator("#seedMore")

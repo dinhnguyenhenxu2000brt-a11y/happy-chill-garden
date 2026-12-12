@@ -49,7 +49,7 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 
 ## 1.17 — Hồi sinh Thung Lũng Xanh
 
-- Chỉ bắt đầu gameplay 1.17 khi xác nhận đã hoàn thành 1.16.20. Giữ URL Game và giao diện đã duyệt. Riêng chu kỳ 1.17, chỉ hợp nhất vào `main` hoặc triển khai GitHub Pages khi có xác nhận của người dùng. Quy định này ưu tiên hơn quy trình tự động phát hành.
+- Chỉ bắt đầu gameplay 1.17 sau khi đã hoàn thành 1.16.20 và người dùng xác nhận cho phép bắt đầu. Chu kỳ 1.16 cũng cần người dùng xác nhận trước khi hợp nhất hoặc triển khai. Giữ URL Game và giao diện đã duyệt. Riêng chu kỳ 1.17, chỉ hợp nhất vào `main` hoặc triển khai GitHub Pages khi có xác nhận của người dùng. Quy định này ưu tiên hơn quy trình tự động phát hành.
 - Duy trì 4 ruộng, tối đa 30 ô mỗi ruộng và 120 ô toàn nông trại. Ưu tiên bố trí isometric 5 × 6. Giữ điều kiện mở từng ruộng, hỗ trợ thao tác hàng loạt từ 1–30 ô hợp lệ và cập nhật các giới hạn sức chứa liên quan. Giữ Renderer, phong cách đồ họa và thao tác camera.
 - Mỗi ruộng đã mở có 6 ô sống miễn phí cho người chơi mới. Các cấp 6, 11, 16 và 21 cho phép cải tạo thêm từng nhóm 6 ô, kể cả khi người chơi lên nhiều cấp cùng lúc. Đạt cấp chỉ cấp quyền cải tạo. Người chơi trả phí từng ô, chỉ đổi trạng thái khi giao dịch thành công và không được trừ tiền hai lần.
 - Phân biệt đất chết chưa đủ cấp, đất chết đủ điều kiện cải tạo và đất sống. Đất chết có tông đen nhạt hoặc xám than, khô và nứt nhẹ, kèm chỉ báo khóa hoặc cải tạo gọn. Hiển thị cấp yêu cầu, phí và số dư khi xem ô. Chặn gieo, tưới, bón, thu hoạch, đổi loại đất và bỏ qua đất chết trong thao tác hàng loạt.

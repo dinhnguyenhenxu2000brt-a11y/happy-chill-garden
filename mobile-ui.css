@@ -147,3 +147,15 @@
 @media (prefers-reduced-motion:reduce){
  #tools #seedToggle:active,#seedConfirm:active{transform:none}
 }
+
+/* Keep the approved Veyracosm mark legible on every workspace. */
+.shell>header .brand .cosmic-brand{
+ display:inline-block;margin:0 0 0 6px;font-size:10px;line-height:1.3;
+ background:linear-gradient(105deg,#83E6FF,#C1A4FF,#FFB6EC);
+ -webkit-background-clip:text;background-clip:text;color:transparent;opacity:1
+}
+.play-expanded .shell>header .brand{display:block}
+.play-expanded .shell>header .brand-title,.play-expanded .shell>header .brand small{display:none}
+@media (orientation:portrait) and (max-width:850px),(max-width:540px),(orientation:landscape) and (max-height:510px){
+ .shell>header .brand .cosmic-brand{display:block;margin:1px 0;font-size:9px}
+}

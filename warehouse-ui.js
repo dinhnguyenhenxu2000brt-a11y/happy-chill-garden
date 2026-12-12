@@ -1,9 +1,9 @@
 const WarehouseSale=(()=>{
- let key='', owner, selected=new Map();
+ let key='', owner, describe=null, selected=new Map();
  const current=()=>Number($('saleQty').value);
  function resetIfChanged(){
   if(owner===state)return;
-  owner=state;key='';selected=new Map();
+  owner=state;key='';describe=null;selected=new Map();
   $('stockItem').hidden=true;
  }
  function quote(items){
@@ -22,6 +22,7 @@ const WarehouseSale=(()=>{
  }
  function sync(){
   resetIfChanged();
+  if(describe&&!key)$('stockItemInfo').textContent=describe();
   if(key){
    const qty=state.inventory[key];
    $('saleQty').max=qty;
@@ -36,9 +37,9 @@ const WarehouseSale=(()=>{
   $('sellSelected').disabled=total===null;
  }
  function show(name,description,crop=''){
-  resetIfChanged();key=crop;
+  resetIfChanged();key=crop;describe=description;
   $('stockItem').hidden=false;$('stockItemTitle').textContent=name;
-  $('stockItemInfo').textContent=description;
+  $('stockItemInfo').textContent=description();
   $('saleControls').hidden=!key;
   if(key)$('saleQty').value=state.inventory[key]||'';
   sync();

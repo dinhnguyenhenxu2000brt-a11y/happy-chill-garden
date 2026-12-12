@@ -58,7 +58,7 @@ def check_layout(browser, boot, url, width, height):
     page.close()
 
 
-def main():
+def main(version="1.16.1", standalone="happy-chill-garden-v1161.html", extra_check=None):
     server = prior["previous"]["GameServer"](("127.0.0.1", 0), prior["previous"]["StaticFiles"])
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
@@ -70,7 +70,7 @@ def main():
         page.on("response", lambda response: errors.append(response.url) if response.status >= 400 else None)
         assert page.goto(address).status == 200
         expect(page.locator("#boot")).to_be_hidden()
-        assert "1.16.1" in page.title()
+        assert version in page.title()
         page.wait_for_function("FarmArt.ready && renderer.groundReady")
 
     try:
@@ -82,8 +82,10 @@ def main():
             for width, height in ((390, 844), (844, 390)):
                 prior["check_batch_and_touch"](browser, boot, url, width, height)
             base["walkthrough"](browser.new_page(viewport={"width": 390, "height": 844}), url, boot)
+            if extra_check:
+                extra_check(browser, boot, url)
             page = browser.new_page()
-            boot(page, url + "happy-chill-garden-v1161.html")
+            boot(page, url + standalone)
             assert page.evaluate(r"performance.getEntriesByType('resource').every(e=>!/.(js|css|png|webp)$/.test(e.name))")
             assert not errors, errors
             print("PASS standalone and zero JavaScript/resource errors")
