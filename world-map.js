@@ -16,13 +16,39 @@ REGIONS.push({id:'riverbank',name:'Bãi Bồi',icon:'🌳',level:36,description:
 REGIONS.push({id:'peachhill',name:'Đồi Đào',icon:'🌸',level:38,description:'Đồi vườn hư cấu gìn giữ đào Di sản và lễ chào xuân.'});
 const EXPLORE_REWARDS={village:20000,forest:50000,jade:100000,highland:80000,cloud:120000,coast:150000,woodhill:180000,silk:200000,silverpeak:220000,flowerhamlet:250000,springwharf:280000,saltmarsh:300000,moonwharf:320000,riverbank:350000,peachhill:380000};
 function explore(s,id){if(!regionOpen(s,id)||!Object.prototype.hasOwnProperty.call(EXPLORE_REWARDS,id)||s.exploration?.[id])return false;const reward=EXPLORE_REWARDS[id];if(!Number.isSafeInteger(s.coins+reward))return false;s.exploration={...s.exploration,[id]:true};s.coins+=reward;for(const [k,c] of Object.entries(CROPS))if(c.heritage&&c.region===id)s.discovered=[...new Set([...(s.discovered||[]),k])];return true;}
-function buyHeritage(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].heritage&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',cost);return true;}
-function buyUltra(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].ultra&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;(s.supplies||(s.supplies={}))[k]=n;s.coins-=cost;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',cost);return true;}
+function localSeeds(region){
+ return Object.keys(CROPS).filter(key=>localCrop(key)&&CROPS[key].region===region);
+}
+function buyLocalSeed(s,region,key,q){
+ const crop=CROPS[key];
+ if(!localCrop(key)||crop.region!==region||!unlocked(s,key)||![1,5,10].includes(q))return false;
+ const cost=crop.cost*q,next=stock(s,key)+q;
+ if(s.coins<cost||!Number.isSafeInteger(next))return false;
+ (s.supplies||(s.supplies={}))[key]=next;s.coins-=cost;
+ if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',cost);
+ return true;
+}
+function buyHeritage(s,id,q){return buyLocalSeed(s,id,localSeeds(id).find(key=>CROPS[key].heritage),q);}
+function buyUltra(s,id,q){return buyLocalSeed(s,id,localSeeds(id).find(key=>CROPS[key].ultra),q);}
 let activeRegion='farm';
 function visitRegion(id){if(!regionOpen(state,id))return false;activeRegion=id;syncMap();return true;}
-function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>visitRegion(r.id);list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;syncLocalityFacts(r);$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);const k=Object.keys(CROPS).find(k=>localCrop(k)&&CROPS[k].region===r.id);h.hidden=!k;h.disabled=!k||saveBlocked||!unlocked(state,k)||state.coins<CROPS[k].cost;if(k)h.textContent='Mua 1 hạt '+CROPS[k].name+' · '+money(CROPS[k].cost);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
+function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>visitRegion(r.id);list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;syncLocalityFacts(r);$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);syncLocalSeedShop(r.id,h);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
 
-function initMap(){initAtlasControls();$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=event=>{if(!saveBlocked&&event.detail<2&&(buyHeritage(state,activeRegion,1)||buyUltra(state,activeRegion,1)))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
+function syncLocalSeedShop(region,buy){
+ const keys=localSeeds(region),select=$('localSeedChoice'),label=select.parentElement;
+ label.hidden=keys.length<2;
+ if(select.dataset.region!==region){
+  select.dataset.region=region;
+  select.replaceChildren(...keys.map(key=>new Option(CROPS[key].name,key)));
+ }
+ const key=select.value,crop=CROPS[key];
+ buy.hidden=!crop;
+ buy.disabled=!crop||saveBlocked||!unlocked(state,key)||state.coins<crop.cost;
+ if(crop)buy.textContent='Mua 1 hạt '+crop.name+' · '+money(crop.cost)+
+  (unlocked(state,key)?'':' · Cấp '+crop.level+' và khám phá địa phương');
+}
+
+function initMap(){initAtlasControls();$('localSeedChoice').onchange=()=>syncLocalSeedShop(activeRegion,$('heritageBuy'));$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=event=>{if(!saveBlocked&&event.detail<2&&buyLocalSeed(state,activeRegion,$('localSeedChoice').value,1))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
 
 function highlandEvent(s){if(!s.exploration?.highland||s.highlandEvent===true||s.inventory.purpleCorn<2||!Number.isSafeInteger(s.coins+1300000))return false;s.inventory.purpleCorn-=2;s.coins+=1300000;s.highlandEvent=true;return true;}
 function syncHighland(){const b=$('highlandEvent');b.hidden=activeRegion!=='highland';b.disabled=saveBlocked||!state.exploration?.highland||state.highlandEvent===true||state.inventory.purpleCorn<2;b.textContent=state.highlandEvent?'Đã hoàn thành hội chợ cao nguyên':'Hội chợ: giao 2 ngô tím ('+state.inventory.purpleCorn+'/2) · 1.300.000 đ';}

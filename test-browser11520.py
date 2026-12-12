@@ -47,7 +47,7 @@ def check_screen(page):
 def check_encyclopedia(page, url):
     before = page.evaluate("state.coins")
     prior["feature"](page, "collection")
-    expect(page.locator("#collectionMatches")).to_contain_text("128/128")
+    expect(page.locator("#collectionMatches")).to_contain_text("156/156")
     page.locator("#collectionQuery").fill("ca rot")
     expect(page.locator('#collectionList [data-plant="carrot"]')).to_be_visible()
     page.locator("#collectionQuery").fill("cà rốt")
@@ -63,7 +63,7 @@ def check_encyclopedia(page, url):
     page.locator("#collectionQuery").fill("")
     page.locator("#collectionFilters").locator("xpath=..").locator("summary").click()
     page.select_option("#collectionRarity", "heritage")
-    expect(page.locator("#collectionMatches")).to_contain_text("10/128")
+    expect(page.locator("#collectionMatches")).to_contain_text("11/156")
     page.locator('#collectionList [data-plant="heritageRice"]').click()
     assert page.locator("#collectionLore").inner_text() == page.evaluate("CROPS.heritageRice.biography")
     expect(page.locator("#collectionStatus")).to_have_text("Chưa mở khóa")

@@ -67,3 +67,8 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 
 - Giữ giao diện đã duyệt, 4 ruộng × 30 ô, điều kiện cải tạo, nhiệm vụ và thành tựu 1.17. Cải thiện các module sẵn có, dùng khóa lưu hiện tại và chỉ thống kê dữ liệu có thể xác minh.
 - Riêng 1.18, chờ người dùng xác nhận trước khi hợp nhất hoặc triển khai. Tạm dừng bổ sung giống và địa phương trong chu kỳ này.
+
+## Mega Update 2.0 — The Flourishing Garden
+
+- Ngoại lệ quota áp dụng riêng cho 2.0. Thêm đúng 28 giống, gồm 12 nông sản thường, 8 hoa thường, 5 Rare, 2 Ultra Rare và 1 Heritage. Sau 2.0, tạm dừng quota cho đến khi người dùng yêu cầu.
+- Lộ trình đã duyệt dành chuyển công trình thành Kho và Nhà cho 2.0.1–2.0.20, đổi tên nhà cho 2.1, nhiệm vụ ba tầng cho 2.2 và kinh tế thu hoạch cho 2.3. Mỗi giai đoạn bắt đầu theo yêu cầu riêng của người dùng.

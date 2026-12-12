@@ -1,3 +1,9 @@
+# Happy Chill Garden 2.0 — The Flourishing Garden
+
+- Thêm 12 rau củ quả thường, 8 hoa thường, 5 giống Rare, 2 Ultra Rare và 1 Heritage. Sprite dùng bốn giai đoạn của pipeline hiện có.
+- Tích hợp mùa vụ, đất, giá và cấp mở khóa với cửa hàng, kho, chợ và bộ sưu tập. Quầy địa phương hỗ trợ chọn giống khi có nhiều hạt đặc biệt.
+- Bổ sung giống Hồng xiêm Di sản cho bản lưu đã đủ điều kiện ở Bến Trăng. Giữ ID, giá và dữ liệu của 128 giống cũ.
+
 # Happy Chill Garden 1.24.20 — Complete Edition
 
 - 1.24.1–1.24.5 — Mở tổng quan từ tên ruộng. Xem ô chín, mẻ chế biến, thưởng nhiệm vụ và đường dẫn mở rộng. Bổ sung hướng dẫn bán nông sản và số tiền còn thiếu để cải tạo.

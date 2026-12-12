@@ -98,3 +98,5 @@ function initSeasons(){
 SEASONS[0].crops.push("gerbera","peony","goldOrchid");SEASONS[1].crops.push("lime","cantaloupe","stripedTomato");SEASONS[2].crops.push("heritagePomegranate");
 
 SEASONS[0].crops.push("zinnia","purpleBasil","heritagePeach");SEASONS[1].crops.push("avocado","soursop","blackLily");SEASONS[2].crops.push("cosmos");
+
+for(const [key,crop] of Object.entries(FLOURISHING_CROPS))SEASONS[crop.season].crops.push(key);
