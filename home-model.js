@@ -13,15 +13,24 @@ const HomeCore=(()=>{
  const itemFits=(k,r)=>own(items,k)&&(items[k].room===r||r==='bedroom'&&['bed','chair','plant','lamp'].includes(k)||r==='hall'&&['sofa','table','chair','plant','lamp','bookcase'].includes(k));
  function valid(s){if(s.home===undefined)return true;const h=s.home;if(h?.version===1)return legacyValid(s);if(!h||h.version!==2||!int(h.level)||h.level>5||!int(h.legacyLevel)||h.legacyLevel>3||h.legacyLevel>h.level||!themes.includes(h.theme)||!walls.includes(h.wall)||!record(h.stock)||!record(h.rotation))return false;if(h.legacyLevel>1&&s.xp<({2:200,3:500}[h.legacyLevel]))return false;if(h.level>h.legacyLevel&&s.xp<(upgrades[h.level].player-1)*100)return false;const counts={};for(const [r,d] of Object.entries(rooms)){if(!Array.isArray(h[r])||h[r].length!==d.size||!Array.isArray(h.rotation[r])||h.rotation[r].length!==d.size)return false;for(let i=0;i<d.size;i++){const k=h[r][i],a=h.rotation[r][i];if(![0,1,2,3].includes(a))return false;if(k===null){if(a!==0)return false;continue;}if(!roomOpen(h,r)||!itemFits(k,r)||items[k].level>h.level)return false;counts[k]=(counts[k]||0)+1;}}return Object.entries(h.stock).every(([k,n])=>own(items,k)&&int(n)&&n<=20&&items[k].level<=h.level&&(counts[k]||0)<=n)&&Object.entries(counts).every(([k,n])=>own(h.stock,k)&&h.stock[k]>=n);}
  function available(h,k){return (h.stock[k]||0)-Object.keys(rooms).reduce((n,r)=>n+h[r].filter(x=>x===k).length,0);}
- function buy(s,k){const h=get(s),d=own(items,k)&&items[k];if(!d||d.crafted||h.level<d.level||s.coins<d.cost||(h.stock[k]||0)>=20)return false;h.stock[k]=(h.stock[k]||0)+1;s.home=h;s.coins-=d.cost;return true;}
+ function buy(s,k){const h=get(s),d=own(items,k)&&items[k];if(!d||d.crafted||h.level<d.level||!int(s.coins)||s.coins<d.cost||(h.stock[k]||0)>=20)return false;h.stock[k]=(h.stock[k]||0)+1;s.home=h;s.coins-=d.cost;return true;}
  function grantCrafted(s,k){const h=get(s),d=own(items,k)&&items[k];if(!d?.crafted||h.level<d.level||(h.stock[k]||0)>=20)return false;h.stock[k]=(h.stock[k]||0)+1;s.home=h;return true;}
- function upgrade(s){const h=get(s),d=upgrades[h.level+1];if(!d||s.xp<(d.player-1)*100||s.coins<d.cost)return false;h.level++;s.home=h;s.coins-=d.cost;return true;}
+ function upgradeQuote(s){
+  const tier=get(s).level+1,details=upgrades[tier];
+  if(!details)return null;
+  return {...details,tier,eligible:int(s.xp)&&s.xp>=(details.player-1)*100,affordable:int(s.coins)&&s.coins>=details.cost};
+ }
+ function upgrade(s,expectedTier){
+  const q=upgradeQuote(s);
+  if(!q?.eligible||!q.affordable||(expectedTier!==undefined&&expectedTier!==q.tier))return false;
+  const h=get(s);h.level=q.tier;s.home=h;s.coins-=q.cost;return true;
+ }
  function slot(h,r,i){return roomOpen(h,r)&&Number.isInteger(i)&&i>=0&&i<rooms[r].size;}
  function place(s,r,i,k){const h=get(s);if(!slot(h,r,i))return false;if(k===null){if(h[r][i]===null)return false;}else if(!itemFits(k,r)||items[k].level>h.level||h[r][i]!==null||available(h,k)<1)return false;h[r][i]=k;h.rotation[r][i]=0;s.home=h;return true;}
  function move(s,r,from,to){const h=get(s);if(!slot(h,r,from)||!slot(h,r,to)||from===to||h[r][from]===null||h[r][to]!==null)return false;h[r][to]=h[r][from];h.rotation[r][to]=h.rotation[r][from];h[r][from]=null;h.rotation[r][from]=0;s.home=h;return true;}
  function rotate(s,r,i){const h=get(s);if(!slot(h,r,i)||h[r][i]===null)return false;h.rotation[r][i]=(h.rotation[r][i]+1)%4;s.home=h;return true;}
  function theme(s,t){const h=get(s);if(!h.level||!themes.includes(t))return false;h.theme=t;s.home=h;return true;}
  function wall(s,t){const h=get(s);if(!h.level||!walls.includes(t))return false;h.wall=t;s.home=h;return true;}
- return {items,upgrades,rooms,themes,walls,fresh,get,valid,migrate,roomOpen,itemFits,available,buy,grantCrafted,upgrade,place,move,rotate,theme,wall};
+ return {items,upgrades,rooms,themes,walls,fresh,get,valid,migrate,roomOpen,itemFits,available,buy,grantCrafted,upgradeQuote,upgrade,place,move,rotate,theme,wall};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=HomeCore;

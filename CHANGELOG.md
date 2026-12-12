@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.19.20 — Happy Home
+
+- 1.19.1–1.19.5 — Đồng bộ báo giá với HomeCore, hiển thị năm cấp nhà và quyền lợi, trở về Ruộng trong cùng phiên. Yêu cầu xác nhận giao dịch trả phí và từ chối xác nhận nâng cấp đã lỗi thời.
+- 1.19.6–1.19.10 — Tận dụng hình minh họa 2D Isometric để xem trước từng cấp nhà. Thêm thông tin sử dụng từng khu, hướng dẫn đặt/di chuyển/xoay và thao tác thu hồi rõ ràng.
+- 1.19.11–1.19.17 — Tìm kiếm tiếng Việt và lọc danh mục theo khu vực, sở hữu và trạng thái. Xem trước, kiểm kê và mua có xác nhận. Ghi nhận giao dịch và lượt đặt thành công trong dữ liệu nhiệm vụ/thành tựu hiện có, giữ giá và phần thưởng.
+- 1.19.18–1.19.20 — Tinh chỉnh vùng chạm, tái sử dụng các nút và hình ảnh, giữ tương thích bản lưu. Kiểm tra ba kích thước Chromium và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.18.20 — Thung Lũng Tràn Đầy Sức Sống
 
 - 1.18.1–1.18.2 — Báo mốc cải tạo, theo dõi ô sống/chết/đủ cấp và xem sản lượng dự kiến từng ruộng.

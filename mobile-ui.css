@@ -170,3 +170,19 @@
 #restorationNotice{font-weight:700;color:#345f42}
 #regionFacts,#farmActivity,#farmExpenses{overflow-wrap:anywhere}
 #warehouseList .stock-line,#shopList .shop-row{min-width:0}
+
+#homeReturn,#homeUpgrade,#homePanel .home-tier,#homePanel .home-item button{min-height:44px}
+#homePanel .home-tier{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#homePanel .home-tier[aria-pressed=true]{outline:2px solid #4e805d;outline-offset:-2px}
+#homePanel .home-tier small{display:block}
+.home-catalog-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:6px}
+.home-catalog-controls label{display:grid;gap:3px}
+.home-catalog-controls input,.home-catalog-controls select{min-height:44px;width:100%;min-width:0;font-size:16px}
+#homePanel .home-item-preview{grid-column:1;min-width:0;padding:1px}
+#homePanel .home-item-preview svg,#homePreviewArt svg{width:42px;height:42px}
+#homeFurniturePreview{display:flex;align-items:center;gap:8px;padding:6px;background:#f4efd9;border-radius:10px;margin-top:6px}
+@media(max-width:560px){
+ #homePanel .home-tier-track{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #homePanel .home-tier strong{font-size:11px}
+ #homePanel .home-tier small{font-size:10px}
+}

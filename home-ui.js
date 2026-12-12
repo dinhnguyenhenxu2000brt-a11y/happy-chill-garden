@@ -18,16 +18,198 @@ Object.assign(HOME_ART,{
 });
 Object.assign(HOME_ART,Object.fromEntries(Object.entries({roseVase:'#d65475',sunflowerVase:'#eec54c',lotusPot:'#e7a2bc',succulentPot:'#8eae9f'}).map(([k,c])=>[k,`<path d="M17 39h30l-5 17H22z" fill="#b78461"/><path d="M32 39V12m0 19l-12-9m12 5l12-8" stroke="#548b55" stroke-width="3"/><circle cx="32" cy="13" r="10" fill="${c}"/><circle cx="32" cy="13" r="4" fill="#c6a14c"/><ellipse cx="21" cy="25" rx="7" ry="4" fill="#78a86a"/><ellipse cx="43" cy="22" rx="7" ry="4" fill="#78a86a"/>`])));
 function homeArt(k,a=0){return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate('+(a*90)+' 32 32)">'+HOME_ART[k]+'</g></svg>';}
-function syncHome(){
- if(!$('homePanel').open)return;const h=HomeCore.get(state);if(!HomeCore.roomOpen(h,homeRoom)){homeRoom='inside';homeFrom=null;}if(homeSelected&&!HomeCore.itemFits(homeSelected,homeRoom))homeSelected=null;
- const sig=JSON.stringify([h,state.coins,state.xp,saveBlocked,homeRoom,homeSelected,homeMode,homeFrom]);if(sig===homeSignature)return;homeSignature=sig;
- const exteriorKey=String(h.level);if(exteriorKey!==homeExteriorSignature){homeExteriorSignature=exteriorKey;const tier=h.level||1;$('homeExterior').innerHTML=HomeArt.exterior(tier)+'<p>'+ (h.level?'Nhà của bạn · ':'Xem trước · ')+HomeCore.upgrades[tier].name+'</p>';$('homeTierTrack').innerHTML=Object.entries(HomeCore.upgrades).map(([n,d])=>'<div class="home-tier '+(Number(n)===h.level?'current':Number(n)<h.level?'owned':'locked')+'">'+HomeArt.exterior(Number(n))+'<strong>'+d.name+'</strong><small>Cấp '+d.player+'</small></div>').join('');}
- const up=HomeCore.upgrades[h.level+1];$('homeLevel').textContent=(h.level?'Nhà cấp '+h.level+' · '+HomeCore.upgrades[h.level].name:'Chưa mở nhà · Cấp 10')+' · '+money(state.coins);$('homeUpgrade').textContent=up?(h.level?'Nâng lên ':'Mở khóa ')+up.name+' · '+(up.cost?money(up.cost):'Miễn phí')+' · Cấp '+up.player:'Đã đạt cấp 5 · Biệt phủ';$('homeUpgrade').disabled=saveBlocked||!up||state.coins<up.cost||state.xp<(up.player-1)*100;
- $('homeLegacy').textContent=h.legacyLevel?'Nhà đã sở hữu từ bản cũ được giữ nguyên. Các cấp mới áp dụng mốc mới.':'';
- $('homeBody').hidden=!h.level;const tabs=$('homeTabs');tabs.replaceChildren();for(const [r,d] of Object.entries(HomeCore.rooms)){const b=document.createElement('button');b.type='button';b.textContent=d.name+(HomeCore.roomOpen(h,r)?'':' · Nhà '+d.level);b.disabled=!HomeCore.roomOpen(h,r);b.setAttribute('aria-pressed',String(r===homeRoom));b.onclick=()=>{homeRoom=r;homeFrom=null;homeSelected=null;syncHome()};tabs.append(b)}
- if(!h.level)return;const artKey=JSON.stringify([homeRoom,h.theme,h.wall,h[homeRoom],h.rotation[homeRoom],homeFrom]);if(artKey!==homeRoomArtSignature){homeRoomArtSignature=artKey;$('homeRoomArt').innerHTML=HomeArt.room(h,homeRoom,homeFrom);$('homeRoomArt').setAttribute('aria-label',HomeCore.rooms[homeRoom].name+' · '+h[homeRoom].filter(Boolean).length+' vật phẩm đang đặt');}$('homeTheme').value=h.theme;$('homeWall').value=h.wall;$('homeTheme').disabled=$('homeWall').disabled=saveBlocked;$('homeMode').value=homeMode;$('homeMode').disabled=saveBlocked;
- const board=$('homeBoard');board.dataset.room=homeRoom;board.dataset.theme=h.theme;board.dataset.wall=h.wall;board.style.setProperty('--home-cols',HomeCore.rooms[homeRoom].cols);board.replaceChildren();h[homeRoom].forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className='home-slot';b.setAttribute('aria-label','Ô '+(i+1)+': '+(k?HomeCore.items[k].name:'trống'));b.setAttribute('aria-pressed',String(homeFrom===i));b.innerHTML=(k?homeArt(k,h.rotation[homeRoom][i]):'<span class="home-empty">＋</span>')+'<small class="home-slot-number">'+(i+1)+'</small>';b.title=k?HomeCore.items[k].name:'Ô trống';b.disabled=saveBlocked;b.onclick=()=>{if(saveBlocked)return;let ok=false,msg='';if(homeMode==='move'){if(k){homeFrom=i;syncHome();$('homeStatus').textContent='Chọn ô trống để chuyển đồ.';return;}if(homeFrom!==null){ok=HomeCore.move(state,homeRoom,homeFrom,i);if(ok)homeFrom=null;}msg='Đã chuyển đồ.';}else if(homeMode==='rotate'){ok=HomeCore.rotate(state,homeRoom,i);msg='Đã xoay 90°.';}else{ok=HomeCore.place(state,homeRoom,i,k?null:homeSelected);msg=k?'Đã cất vào kho.':'Đã đặt nội thất.';}if(ok){update();$('homeStatus').textContent=msg;}else $('homeStatus').textContent='Chọn vật phẩm hoặc ô hợp lệ cho thao tác hiện tại.';};board.append(b);});
- const list=$('homeItems');list.replaceChildren();for(const [k,d] of Object.entries(HomeCore.items)){if(!HomeCore.itemFits(k,homeRoom))continue;const row=document.createElement('div');row.className='home-item';const art=document.createElement('div');art.innerHTML=homeArt(k);const info=document.createElement('div');info.textContent=d.name+' · Kho: '+HomeCore.available(h,k)+'/'+(h.stock[k]||0)+(h.level<d.level?' · Nhà '+d.level:'');const buy=document.createElement('button');buy.textContent=d.crafted?'Chế tác tại vườn':'Mua '+money(d.cost);buy.disabled=d.crafted||saveBlocked||h.level<d.level||state.coins<d.cost||(h.stock[k]||0)>=20;buy.onclick=event=>{if(!saveBlocked&&event.detail<2&&HomeCore.buy(state,k)){homeSelected=k;homeMode='place';homeFrom=null;update();$('homeStatus').textContent='Đã mua '+d.name;}};const select=document.createElement('button');select.textContent='Chọn đặt';select.setAttribute('aria-pressed',String(homeSelected===k));select.disabled=saveBlocked||HomeCore.available(h,k)<1;select.onclick=()=>{homeSelected=k;homeMode='place';homeFrom=null;syncHome();$('homeStatus').textContent='Chạm ô trống để đặt '+d.name;};row.append(art,info,buy,select);list.append(row);}
- $('homeCollection').textContent='Bộ sưu tập: '+Object.keys(h.stock).filter(k=>h.stock[k]>0).length+'/'+Object.keys(HomeCore.items).length+' loại nội thất.';
+let homeOwner,homePreviewTier=null,homePreviewItem=null,homeBusy=false;
+const homeCatalogRows=new Map();
+const homeText=(id,value)=>{const node=$(id);if(node.textContent!==value)node.textContent=value;};
+
+function homeTransaction(action,message,eventName){
+ if(saveBlocked||homeBusy)return;
+ homeBusy=true;
+ try{
+  const result=action();
+  if(result===null)return;
+  if(result){
+   recordFarmProgress(state,eventName);
+   update();homeText('homeStatus',message);
+  }else homeText('homeStatus','Điều kiện đã thay đổi. Hãy kiểm tra và thử lại.');
+ }finally{homeBusy=false;}
 }
-function initHome(){$('homePanel').addEventListener('toggle',syncHome);$('homeUpgrade').onclick=event=>{if(!saveBlocked&&event.detail<2&&HomeCore.upgrade(state))update()};$('homeTheme').onchange=()=>{if(!saveBlocked&&HomeCore.theme(state,$('homeTheme').value))update()};$('homeWall').onchange=()=>{if(!saveBlocked&&HomeCore.wall(state,$('homeWall').value))update()};$('homeMode').onchange=()=>{homeMode=$('homeMode').value;homeFrom=null;syncHome()};}
+
+function syncHomeOverview(h){
+ const tier=homePreviewTier||h.level||1, key=tier+':'+h.level;
+ if(key!==homeExteriorSignature){
+  homeExteriorSignature=key;
+  $('homeExterior').innerHTML=HomeArt.exterior(tier)+'<p>'+(h.level===tier?'Nhà của bạn · ':'Xem trước · ')+HomeCore.upgrades[tier].name+'</p>';
+ }
+ const track=$('homeTierTrack');
+ if(!track.children.length)for(const [n,d] of Object.entries(HomeCore.upgrades)){
+  const button=document.createElement('button');
+  button.type='button';button.className='home-tier';button.dataset.tier=n;
+  button.innerHTML=HomeArt.exterior(Number(n))+'<strong>'+d.name+'</strong><small></small>';
+  button.onclick=()=>{homePreviewTier=Number(n);syncHome();};
+  track.append(button);
+ }
+ for(const button of track.children){
+  const n=Number(button.dataset.tier),d=HomeCore.upgrades[n];
+  const rights=Object.values(HomeCore.rooms).filter(room=>room.level===n).map(room=>room.name).join(', ');
+  button.className='home-tier '+(n===h.level?'current':n<h.level?'owned':'locked');
+  button.setAttribute('aria-pressed',String(tier===n));
+  button.lastElementChild.textContent=(n<=h.level?'Đã sở hữu':'Cấp '+d.player+' · '+money(d.cost))+' · '+rights;
+ }
+ const q=HomeCore.upgradeQuote(state);
+ homeText('homeLevel',(h.level?'Nhà '+h.level+'/5 · '+HomeCore.upgrades[h.level].name:'Chưa sở hữu nhà')+' · '+money(state.coins));
+ homeText('homeUpgrade',q?(h.level?'Nâng lên ':'Mở khóa ')+q.name:'Đã đạt cấp 5 · Biệt phủ');
+ const rights=q?Object.values(HomeCore.rooms).filter(room=>room.level===q.tier).map(room=>room.name).join(', '):'';
+ homeText('homeUpgradeHint',q?'Cấp '+q.player+' · '+(q.cost?money(q.cost):'Miễn phí')+' · Mở '+rights+
+  (!q.eligible?' · Còn '+((q.player-1)*100-state.xp)+' XP':!q.affordable?' · Thiếu '+money(q.cost-state.coins):''):'Đã mở đủ phòng.');
+ $('homeUpgrade').disabled=saveBlocked||!q?.eligible||!q.affordable;
+ homeText('homeLegacy',h.legacyLevel?'Giữ cấp nhà đã sở hữu từ bản cũ. Cấp tiếp theo áp dụng mốc mới.':'');
+}
+
+function applyHomeSlot(i,event){
+ if(saveBlocked||event.detail>1)return;
+ const h=HomeCore.get(state),k=h[homeRoom][i];
+ if(homeMode==='move'&&k){
+  homeFrom=i;syncHome();homeText('homeStatus','Chọn ô trống để chuyển '+HomeCore.items[k].name+'.');return;
+ }
+ let ok=false,message='';
+ if(homeMode==='move'&&homeFrom!==null){
+  ok=HomeCore.move(state,homeRoom,homeFrom,i);
+  if(ok)homeFrom=null;
+  message='Đã chuyển đồ.';
+ }else if(homeMode==='rotate'){
+  ok=HomeCore.rotate(state,homeRoom,i);message='Đã xoay 90°.';
+ }else if(homeMode==='remove'||homeMode==='place'){
+  ok=HomeCore.place(state,homeRoom,i,homeMode==='remove'||k?null:homeSelected);
+  message=k?'Đã cất vào kho.':'Đã đặt nội thất.';
+  if(ok&&!k)recordFarmProgress(state,'homePlace');
+ }
+ if(ok)update();
+ homeText('homeStatus',ok?message:'Chọn vật phẩm và ô phù hợp cho thao tác hiện tại.');
+}
+
+function syncHomeRoom(h){
+ const tabs=$('homeTabs');
+ if(!tabs.children.length)for(const [room,d] of Object.entries(HomeCore.rooms)){
+  const button=document.createElement('button');
+  button.type='button';button.dataset.room=room;
+  button.onclick=()=>{homeRoom=room;homeFrom=null;homeSelected=null;syncHome();};tabs.append(button);
+ }
+ for(const tab of tabs.children){
+  const d=HomeCore.rooms[tab.dataset.room],open=HomeCore.roomOpen(h,tab.dataset.room);
+  tab.textContent=d.name+(open?'':' · Nhà '+d.level);
+  tab.disabled=!open;tab.setAttribute('aria-pressed',String(tab.dataset.room===homeRoom));
+ }
+ const items=h[homeRoom],rotations=h.rotation[homeRoom];
+ const artKey=JSON.stringify([homeRoom,h.theme,h.wall,items,rotations,homeFrom]);
+ if(artKey!==homeRoomArtSignature){
+  homeRoomArtSignature=artKey;$('homeRoomArt').innerHTML=HomeArt.room(h,homeRoom,homeFrom);
+  $('homeRoomArt').setAttribute('aria-label',HomeCore.rooms[homeRoom].name+' · '+items.filter(Boolean).length+' vật phẩm đang đặt');
+ }
+ for(const id of ['homeTheme','homeWall','homeMode'])$(id).disabled=saveBlocked;
+ $('homeTheme').value=h.theme;$('homeWall').value=h.wall;$('homeMode').value=homeMode;
+ const board=$('homeBoard');
+ board.dataset.room=homeRoom;board.dataset.theme=h.theme;board.dataset.wall=h.wall;
+ board.style.setProperty('--home-cols',HomeCore.rooms[homeRoom].cols);
+ while(board.children.length>items.length)board.lastElementChild.remove();
+ while(board.children.length<items.length){
+  const i=board.children.length,button=document.createElement('button');
+  button.type='button';button.className='home-slot';button.onclick=event=>applyHomeSlot(i,event);
+  board.append(button);
+ }
+ items.forEach((k,i)=>{
+  const b=board.children[i], key=(k||'')+':'+rotations[i],label=k?HomeCore.items[k].name:'Ô trống';
+  if(b.dataset.art!==key){
+   b.dataset.art=key;
+   b.innerHTML=(k?homeArt(k,rotations[i]):'<span class="home-empty">＋</span>')+'<small class="home-slot-number">'+(i+1)+'</small>';
+  }
+  b.title=label;b.setAttribute('aria-label','Ô '+(i+1)+': '+label);
+  b.setAttribute('aria-pressed',String(homeFrom===i));b.disabled=saveBlocked;
+ });
+ homeText('homeRoomSummary',HomeCore.rooms[homeRoom].name+' · '+items.filter(Boolean).length+'/'+items.length+' ô đang dùng');
+}
+
+function homeCatalogRow(k,d){
+ let entry=homeCatalogRows.get(k);
+ if(entry)return entry;
+ const row=document.createElement('div');row.className='home-item';row.dataset.item=k;
+ const art=document.createElement('button'),info=document.createElement('div'),buy=document.createElement('button'),select=document.createElement('button');
+ for(const button of [art,buy,select])button.type='button';
+ art.className='home-item-preview';art.setAttribute('aria-label','Xem '+d.name);art.innerHTML=homeArt(k);
+ art.onclick=()=>{homePreviewItem=k;syncHome();};
+ buy.textContent=d.crafted?'Chế tác tại vườn':'Mua '+money(d.cost);
+ buy.onclick=event=>{
+  if(event.detail>1||buy.disabled)return;
+  const owner=state;
+  homeTransaction(()=>{
+   if(!confirm('Mua '+d.name+' với '+money(d.cost)+'?'))return null;
+   if(state!==owner||saveBlocked)return false;
+   if(!HomeCore.buy(state,k))return false;
+   if(HomeCore.itemFits(k,homeRoom)){homeSelected=k;homeMode='place';homeFrom=null;}
+   return true;
+  },'Đã mua '+d.name+'.','homeBuy');
+ };
+ select.textContent='Chọn đặt';
+ select.onclick=()=>{homeSelected=k;homeMode='place';homeFrom=null;syncHome();homeText('homeStatus','Chạm ô trống để đặt '+d.name+'.');};
+ row.append(art,info,buy,select);
+ entry={row,info,buy,select};homeCatalogRows.set(k,entry);return entry;
+}
+
+function syncHomeCatalog(h){
+ const query=CropCatalog.fold($('homeQuery').value.trim()),scope=$('homeCatalog').value,filter=$('homeStock').value;
+ const list=$('homeItems');
+ let count=0;
+ for(const [k,d] of Object.entries(HomeCore.items)){
+  const owned=h.stock[k]||0,free=HomeCore.available(h,k),fits=HomeCore.itemFits(k,homeRoom);
+  const locked=h.level<d.level,item=homeCatalogRow(k,d);
+  if(!item.row.parentElement)list.append(item.row);
+  item.row.hidden=(scope==='room'&&!fits)||!CropCatalog.fold(d.name).includes(query)||
+   (filter==='owned'&&!owned)||(filter==='free'&&!free)||(filter==='locked'&&!locked);
+  if(item.row.hidden)continue;
+  count++;
+  item.info.textContent=d.name+' · '+HomeCore.rooms[d.room].name+' · Có '+owned+' · Dùng '+(owned-free)+' · Rảnh '+free+(locked?' · Nhà '+d.level:'');
+  item.buy.disabled=d.crafted||saveBlocked||locked||state.coins<d.cost||owned>=20;
+  item.select.disabled=saveBlocked||locked||!fits||free<1;
+  item.select.setAttribute('aria-pressed',String(homeSelected===k));
+ }
+ homeText('homeCatalogCount',count?count+' vật phẩm phù hợp':'Không có vật phẩm phù hợp.');
+ const preview=$('homeFurniturePreview'),d=HomeCore.items[homePreviewItem];preview.hidden=!d;
+ if(d){
+  const art=$('homePreviewArt');
+  if(art.dataset.item!==homePreviewItem){art.dataset.item=homePreviewItem;art.innerHTML=homeArt(homePreviewItem);}
+  homeText('homePreviewDetails',d.name+' · '+HomeCore.rooms[d.room].name+' · Nhà '+d.level+' · '+(d.crafted?'Chế tác tại vườn':money(d.cost)));
+ }
+ homeText('homeCollection','Sưu tầm '+Object.values(h.stock).filter(n=>n>0).length+'/'+Object.keys(HomeCore.items).length+' loại nội thất.');
+}
+
+function syncHome(){
+ if(!$('homePanel').open)return;
+ const h=HomeCore.get(state);
+ if(homeOwner!==state){homeOwner=state;homeRoom='inside';homeSelected=null;homeFrom=null;homePreviewTier=null;homePreviewItem=null;homeMode='place';}
+ if(!HomeCore.roomOpen(h,homeRoom)){homeRoom='inside';homeFrom=null;}
+ if(homeSelected&&!HomeCore.itemFits(homeSelected,homeRoom))homeSelected=null;
+ const sig=JSON.stringify([h,state.coins,state.xp,saveBlocked,homeRoom,homeSelected,homeMode,homeFrom,homePreviewTier,homePreviewItem,$('homeQuery').value,$('homeCatalog').value,$('homeStock').value]);
+ if(sig===homeSignature)return;homeSignature=sig;
+ syncHomeOverview(h);
+ $('homeBody').hidden=!h.level;
+ if(h.level){syncHomeRoom(h);syncHomeCatalog(h);}
+}
+
+function initHome(){
+ $('homePanel').addEventListener('toggle',syncHome);
+ $('homeReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
+ $('homeUpgrade').onclick=event=>{
+  if(event.detail>1)return;
+  const owner=state,q=HomeCore.upgradeQuote(state);
+  if(!q?.eligible||!q.affordable)return;
+  homeTransaction(()=>{
+   if(q.cost&&!confirm('Nâng cấp lên '+q.name+' với '+money(q.cost)+'?'))return null;
+   if(state!==owner||saveBlocked||!HomeCore.upgrade(state,q.tier))return false;
+   homePreviewTier=q.tier;return true;
+  },'Đã mở '+q.name+'.','homeUpgrade');
+ };
+ $('homeTheme').onchange=()=>{if(!saveBlocked&&HomeCore.theme(state,$('homeTheme').value))update();};
+ $('homeWall').onchange=()=>{if(!saveBlocked&&HomeCore.wall(state,$('homeWall').value))update();};
+ $('homeMode').onchange=()=>{homeMode=$('homeMode').value;homeFrom=null;syncHome();};
+ $('homeQuery').oninput=syncHome;$('homeCatalog').onchange=$('homeStock').onchange=syncHome;
+}

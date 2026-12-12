@@ -1,6 +1,6 @@
-# Happy Chill Garden 1.18.20
+# Happy Chill Garden 1.19.20 — Happy Home
 
-- Nền GitHub main đã xác nhận là 1.17.20 tại `9a2f463`. Hoàn thành 20 mốc 1.18.1–1.18.20 trên nhánh làm việc.
-- Đã cải thiện tổng quan ruộng, kho và giao dịch, thống kê, hồ sơ địa phương, bản đồ, NPC, sản xuất và hội chợ. Thống kê chi phí chỉ cộng sự kiện từ 1.18. Doanh thu bán nông sản kế thừa số liệu đã ghi từ 1.17.
-- Đã đạt 33 bộ Node.js, kiểm toán 128 giống, Chromium 1366×768, 390×844 và 844×390, gồm kéo/pinch bản đồ và tải lại toàn bộ bản lưu. Giữ 4 × 30 ô, đất chết, nhiệm vụ, thành tựu, giá và dữ liệu cũ. Chưa thử trên thiết bị vật lý.
-- Chờ người dùng xác nhận trước khi hợp nhất main hoặc triển khai GitHub Pages.
+- Hoàn thành 20 mốc 1.19.1–1.19.20 trên nhánh làm việc. Giữ năm mốc nhà 10/20/30/40/50, giá, quyền lợi và định dạng bản lưu.
+- Đã cải thiện điều hướng, xem trước cấp nhà, giao dịch nâng cấp, tìm và lọc nội thất, đặt/di chuyển/xoay/thu hồi và theo dõi hoạt động Nhà & Vườn trong nhiệm vụ và thành tựu hiện có.
+- Đã đạt hai bộ HomeCore, hồi quy đất/nhiệm vụ và kiểm thử Chromium ở 1366×768, 390×844, 844×390. Kiểm tra bản lưu sau tải lại và bản HTML độc lập.
+- Chơi thử bằng `happy-chill-garden-v11920.html`. Bản 1.19.20 ở nhánh làm việc, chờ xác nhận hợp nhất và phát hành.
