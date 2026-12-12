@@ -84,7 +84,7 @@ function applyHomeSlot(i,event){
   message=k?'Đã cất vào kho.':'Đã đặt nội thất.';
   if(ok&&!k)recordFarmProgress(state,'homePlace');
  }
- if(ok)update();
+ if(ok){save();syncHome();}
  homeText('homeStatus',ok?message:'Chọn vật phẩm và ô phù hợp cho thao tác hiện tại.');
 }
 
@@ -208,8 +208,8 @@ function initHome(){
    homePreviewTier=q.tier;return true;
   },'Đã mở '+q.name+'.','homeUpgrade');
  };
- $('homeTheme').onchange=()=>{if(!saveBlocked&&HomeCore.theme(state,$('homeTheme').value))update();};
- $('homeWall').onchange=()=>{if(!saveBlocked&&HomeCore.wall(state,$('homeWall').value))update();};
+ $('homeTheme').onchange=()=>{if(!saveBlocked&&HomeCore.theme(state,$('homeTheme').value)){save();syncHome();}};
+ $('homeWall').onchange=()=>{if(!saveBlocked&&HomeCore.wall(state,$('homeWall').value)){save();syncHome();}};
  $('homeMode').onchange=()=>{homeMode=$('homeMode').value;homeFrom=null;syncHome();};
  $('homeQuery').oninput=syncHome;$('homeCatalog').onchange=$('homeStock').onchange=syncHome;
 }

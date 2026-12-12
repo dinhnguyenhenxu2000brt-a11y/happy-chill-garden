@@ -34,6 +34,7 @@ function wardrobeAvailability(offer){
 }
 
 function syncWardrobe(c){
+ if(!wardrobeButtons.size)buildWardrobe();
  const query=characterFold($('characterQuery').value.trim()),filter=$('characterFilter').value,ownership=$('characterOwnership').value;
  const signature=JSON.stringify([query,filter,ownership,state.coins,state.xp,c.owned,c.outfit,c.accessory,characterPreview]);
  if(signature===characterShopSignature)return;
@@ -143,7 +144,7 @@ function applyCharacterItem(){
  }finally{characterBusy=false;}
 }
 
-function initCharacter(){
+function buildWardrobe(){
  for(const k of Object.keys(CharacterCore.items)){
   const button=document.createElement('button'),art=document.createElement('span'),label=document.createElement('span');
   button.type='button';
@@ -155,6 +156,8 @@ function initCharacter(){
   wardrobeButtons.set(k,button);
   $('characterShop').append(button);
  }
+}
+function initCharacter(){
  $('characterShop').onclick=event=>{
   const button=event.target.closest('button[data-item]');
   if(!button)return;

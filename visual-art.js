@@ -1,4 +1,5 @@
 const artCache=new Map();
+const inventoryKeys=Object.keys(CROPS);
 function cropArt(k){if(!artCache.has(k)){const thumb=document.createElement("canvas");thumb.width=96;thumb.height=96;thumb.getContext("2d").drawImage(renderer.cropSprite(k,3),0,0,96,96);artCache.set(k,thumb.toDataURL());}return artCache.get(k);}
 function artIcon(k){const img=document.createElement('img');img.className='crop-art';img.alt='';img.loading='lazy';img.decoding='async';img.dataset.cropArt=k;img.src=cropArt(k);return img;}
 function refreshCropArt(){
@@ -9,9 +10,13 @@ function toolArt(k){const svg={batch:'<path d="M3 6h26v20H3zM3 16h26M16 6v20" fi
 function decorateTools(){for(const b of document.querySelectorAll('#tools [data-tool], #seedToggle')){const k=b.dataset.tool||'plant';if(!b.querySelector('img')){const img=document.createElement('img');img.alt='';img.src=toolArt(k);img.className='tool-art';b.prepend(img);}}}
 // Render inventory only when quantities change; omit empty stacks.
 let inventorySignature=null;
-function inventoryEntries(s){return Object.keys(CROPS).filter(k=>s.inventory[k]>0).map(k=>[k,s.inventory[k]]);}
+function inventoryEntries(s){return inventoryKeys.filter(k=>s.inventory[k]>0).map(k=>[k,s.inventory[k]]);}
 function syncInventoryArt(s){
- const entries=inventoryEntries(s),total=entries.reduce((sum,[,qty])=>sum+qty,0);
- const summary=total?entries.length+' loại · '+total+' nông sản':'Kho nông sản đang trống.';
+ let types=0,total=0;
+ for(const k of inventoryKeys){
+  if(s.inventory[k]>0){types++;total+=s.inventory[k];}
+ }
+ const summary=total?types+' loại · '+total+' nông sản':'Kho nông sản đang trống.';
  if(inventorySignature!==summary){$('inventory').textContent=summary;inventorySignature=summary;}
+ return types>0;
 }

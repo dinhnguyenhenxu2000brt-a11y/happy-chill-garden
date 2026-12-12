@@ -88,12 +88,13 @@ function syncLivingWorld(now=Date.now()){
  document.body.classList.toggle('living-motion',livingActive()&&livingRegionVisible&&$('mapPanel').open);
  const toggle=$('livingToggle');
  if(toggle.getAttribute('aria-pressed')!==String(motion))toggle.setAttribute('aria-pressed',String(motion));
- toggle.disabled=saveBlocked;
+ if(toggle.disabled!==saveBlocked)toggle.disabled=saveBlocked;
  setText('livingToggle',motion?'Tắt chuyển động nhẹ':'Bật chuyển động nhẹ');
  setText('livingStatus',environmentReducedMotion()?'Thiết bị yêu cầu giảm chuyển động.':motion?
   'Chuyển động khi thấy cảnh. Tối đa '+(environmentCompact()?4:10)+' lần vẽ/giây cho hiệu ứng ở ruộng.':
   'Chế độ tĩnh · tiết kiệm pin');
- $('livingVillage').disabled=!regionOpen(state,'village');
+ const village=$('livingVillage'),locked=!regionOpen(state,'village');
+ if(village.disabled!==locked)village.disabled=locked;
  syncLivingRegion(now);
  if(livingCanDraw()){
   if(!livingFrame)livingFrame=requestAnimationFrame(livingLoop);

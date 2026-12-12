@@ -18,8 +18,8 @@ function syncRestorationMilestone(){
   $('message').textContent=label;
  }else if(!same)$('restorationNotice').textContent='';
 }
-function syncFieldSummary(now=Date.now()){
- const farms=fieldMetrics(state,now),m=farms[field];
+function syncFieldSummary(now=Date.now(),farms=fieldMetrics(state,now)){
+ const m=farms[field];
  const set=(id,label)=>{const node=$(id);if(node.textContent!==label)node.textContent=label;};
  set('fieldSummary',m.live+'/'+farmSlots(state)+' ô mở · '+(m.live-m.empty)+' trồng · '+m.empty+' trống · '+m.dry+' cần tưới · '+m.ready+' chín · '+m.dead+' đất chết ('+m.eligible+' đủ cấp)');
  set('allFieldsReady','Toàn nông trại: '+farms.reduce((n,f)=>n+f.ready,0)+' ô chín');

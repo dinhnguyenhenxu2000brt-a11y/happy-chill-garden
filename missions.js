@@ -18,7 +18,7 @@ function syncMissions(now=Date.now()){
  brief.title=caption;
  const count=(rewards.length+newRewards)+' thưởng có thể nhận';
  if($('missionCount').textContent!==count)$('missionCount').textContent=count;
- if(!$('missions').open)return;
+ if(!$('missions').open)return rewards.length+newRewards;
  syncFarmMissions(now);
  const nextLevel=2+Math.floor(state.xp/100);
  $('xpProgress').textContent='Còn '+(100-state.xp%100)+' XP để lên cấp '+nextLevel+'.';
@@ -59,6 +59,7 @@ function syncMissions(now=Date.now()){
   button.textContent=status==='done'?'Đã nhận':'Nhận '+money(m.reward);
   button.disabled=status!=='ready'||saveBlocked;
  });
+ return rewards.length+newRewards;
 }
 
 // New missions use events that have already committed and the existing game calendar.

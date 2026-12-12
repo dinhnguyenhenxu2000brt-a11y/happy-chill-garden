@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.23.20 — Tối ưu chuyên sâu
+
+- 1.23.1–1.23.5 — Hoãn tạo tủ đồ và danh sách cửa hàng đến khi mở. Chỉ tạo ảnh hàng đang hiển thị. Dùng lại dữ liệu ô đất trong một lần vẽ và giảm nhịp cập nhật khi bảng sản xuất đóng.
+- 1.23.6–1.23.10 — Chia sẻ thống kê ruộng trong mỗi nhịp Game, cập nhật từng hàng kho, sửa số ô trong thông báo mở ruộng. Chặn số dư và thời điểm nhận sản phẩm không hợp lệ. Kiểm tra sinh trưởng và canh tác hàng loạt.
+- 1.23.11–1.23.15 — Dùng chung số thưởng nhiệm vụ, giảm cập nhật thành tựu khi đóng bảng, chỉ đồng bộ Nhà khi bố trí nội thất, hạn chế cập nhật lặp các nút môi trường.
+- 1.23.16–1.23.20 — Kiểm tra dữ liệu trước khi ghi, tránh ghi lại bản vừa tải hoặc khôi phục, thử lại khi ẩn trang nếu bộ nhớ gặp lỗi. Kiểm tra bản lưu cũ, giao dịch, cảm ứng và toàn màn hình.
+
 # Happy Chill Garden 1.22.20 — Tiến hóa đồ họa
 
 - 1.22.1–1.22.5 — Căn tâm sprite cây, tăng độ rõ của viền luống và vùng chọn. Phân biệt đất chết khóa và đất đủ điều kiện bằng màu và biểu tượng. Tái sử dụng lớp đất đã vẽ.

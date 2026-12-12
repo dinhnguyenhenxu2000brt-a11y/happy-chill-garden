@@ -1,6 +1,5 @@
-# Happy Chill Garden 1.22.20 — Tiến hóa đồ họa
+# Happy Chill Garden 1.23.20 — Tối ưu chuyên sâu
 
-- Hoàn thành 20 mốc trên nhánh làm việc. Tinh chỉnh đất sống và đất chết, bóng chân cây, chiều sâu nhân vật, bờ nước, đường đi, hàng rào, công trình, ánh sáng, thời tiết và khung giao diện.
-- Giữ atlas, bố cục, camera, 4 ruộng × 30 ô, dữ liệu và gameplay hiện hành. Cảnh quan ngang giữ tỷ lệ hiển thị để bảo toàn vùng chạm và không cắt bản đồ.
-- Năm bộ Node.js và Chromium 1366×768, 390×844, 844×390 đã đạt. Đã kiểm tra lớp vẽ, 120 vùng chạm, bộ đệm nền, nhà, Avatar, bốn mùa và toàn màn hình. Chưa đo FPS trên điện thoại thật.
-- Chơi thử bằng `happy-chill-garden-v12220.html`. Chưa hợp nhất hoặc triển khai GitHub Pages. Đợt này chỉ gồm tinh chỉnh trong phong cách đã duyệt.
+- Đã xử lý 20 mốc theo bốn nhóm trên nhánh work. Tạo danh mục khi cần, dùng chung thống kê ruộng, giảm cập nhật bảng ẩn và kiểm tra dữ liệu trước khi lưu.
+- Đạt 9 bộ Node.js, kiểm thử Chromium 1366×768, 390×844, 844×390 và kiểm thử lỗi lưu trên dữ liệu độc lập. Chưa đo FPS, bộ nhớ hay thời gian tải trên thiết bị thật.
+- Bản thử độc lập nằm trong `happy-chill-garden-v12320.html`. Chưa hợp nhất main hoặc triển khai GitHub Pages.

@@ -269,7 +269,12 @@ const CropCatalog = (() => {
   if(keys!==view.keys){
    const scroll=host.closest('#seedPanel,#drawerContent'),top=scroll.scrollTop;
    const focus=document.activeElement,focusWithin=host.contains(focus);
-   host.replaceChildren(...shown.map(x=>view.nodes.get(keyOf(x)).node));
+   const nodes=shown.map(x=>view.nodes.get(keyOf(x)).node);
+   const wanted=new Set(nodes);
+   for(const child of Array.from(host.children))if(!wanted.has(child))child.remove();
+   for(const [i,node] of nodes.entries()){
+    if(host.children[i]!==node)host.insertBefore(node,host.children[i]||null);
+   }
    if(keepScroll||focusWithin)scroll.scrollTop=top;
    if(focusWithin&&focus.isConnected)focus.focus({preventScroll:true});
    view.keys=keys;

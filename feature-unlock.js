@@ -66,7 +66,7 @@ const FeatureUnlock=(()=>{
  }
  function clear(){pending=[];toast();}
 
- function sync(s){
+ function sync(s,rewardCount){
   const current=new Set(Object.keys(definitions).filter(id=>available(id,s)));
   for(const el of document.querySelectorAll('[data-area],[data-feature]:not(#unlockOpen)')){
    const show=current.has(el.dataset.area||keyForRoute(el.dataset.feature));
@@ -85,7 +85,7 @@ const FeatureUnlock=(()=>{
   for(const group of $('featureMenu').children){
    group.hidden=!group.querySelector('[data-feature]:not([hidden])');
   }
-  $('missionDot').hidden=saveBlocked||(!missionRewards(s).length&&!farmMissionRewardCount(s));
+  $('missionDot').hidden=saveBlocked||!(rewardCount??(missionRewards(s).length+farmMissionRewardCount(s)));
   $('badgeDot').hidden=saveBlocked||!badgeReady(s);
   const upcoming=Object.entries(definitions).filter(([id,d])=>d.name&&!current.has(id)&&d.level>1+Math.floor(s.xp/100))
    .sort((a,b)=>a[1].level-b[1].level)[0];
