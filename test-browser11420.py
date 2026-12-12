@@ -26,23 +26,35 @@ def swipe_up(page, locator, distance):
 def check_marketplace(page, url):
     viewport = page.viewport_size
     if viewport["width"] == 390:
-        page.set_viewport_size({"width": 390, "height": 650})
-        assert page.evaluate("$('experience').scrollHeight>$('experience').clientHeight")
-        swipe_up(page, page.locator("#toolRail"), 100)
-        page.wait_for_function("$('experience').scrollTop>0")
+        scroll_id = "farmWorkspace" if page.locator("#farmWorkspace").count() else "experience"
+        page.set_viewport_size({"width": 390, "height": 440 if scroll_id == "farmWorkspace" else 650})
+        scroll = f"$('{scroll_id}')"
+        assert page.evaluate(f"{scroll}.scrollHeight>{scroll}.clientHeight")
+        swipe_up(page, page.locator("#farmStatus" if scroll_id == "farmWorkspace" else "#toolRail"), 100)
+        page.wait_for_function(f"{scroll}.scrollTop>0")
         page.locator("#farmBrief button").scroll_into_view_if_needed()
         assert page.evaluate("""()=>{
           const brief=$('farmBrief').getBoundingClientRect(),dock=$('farmActions').getBoundingClientRect();
           return brief.bottom<=dock.top;
         }""")
-        page.evaluate("$('experience').scrollTop=0")
+        page.evaluate(f"{scroll}.scrollTop=0")
         page.locator("#seedToggle").tap()
         expect(page.locator("#seedRail")).to_be_visible()
         assert page.evaluate("$('seedRail').getBoundingClientRect().bottom<=$('farmActions').getBoundingClientRect().top+1")
         swipe_up(page, page.locator("#seedPanel"), 90)
         page.wait_for_function("$('seedPanel').scrollTop>0")
-        assert page.evaluate("$('experience').scrollTop===0")
+        assert page.evaluate(f"{scroll}.scrollTop===0")
         page.locator("#seedMore").scroll_into_view_if_needed()
+        if scroll_id == "farmWorkspace":
+            more = page.locator("#seedMore")
+            for _ in range(6):
+                if not more.is_visible():
+                    break
+                more.tap()
+            expect(more).to_be_hidden()
+            last = page.locator("#seeds [data-seed]").last
+            last.scroll_into_view_if_needed()
+            assert last.bounding_box()["y"] + last.bounding_box()["height"] <= page.locator("#farmActions").bounding_box()["y"]
         page.locator("#seedClose").tap()
         before = page.evaluate("JSON.stringify(state)")
         page.set_viewport_size({"width": 844, "height": 390})

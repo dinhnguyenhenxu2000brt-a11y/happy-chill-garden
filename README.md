@@ -1,3 +1,9 @@
+# Happy Chill Garden 1.15.20
+
+Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11520.html` độc lập. Dùng nút ⛶ cạnh zoom để toàn màn hình hoặc mở rộng vùng chơi. Trên iPhone, mở bằng Safari rồi chọn **Chia sẻ → Thêm vào MH chính**. Bản web có manifest standalone và tải bản mới trực tiếp từ máy chủ.
+
+Mở **Sưu tập** để tra cứu và nhận thưởng sưu tầm hiện có. Chạy `python3 test-browser11520.py` để kiểm thử giao diện và hồi quy trên Chromium.
+
 # Happy Chill Garden 1.14.20
 
 Mở `index.html` trên máy chủ tĩnh hoặc dùng `happy-chill-garden-v11420.html` độc lập. Trong Kho, chọn nông sản để xem số lượng và giá, rồi bán hoặc thêm vào giao dịch nhiều loại. Trong Cửa hàng, chọn số lượng từ 1 đến 25 hạt và xác nhận trước khi mua.

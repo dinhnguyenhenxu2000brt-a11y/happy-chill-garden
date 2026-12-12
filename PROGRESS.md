@@ -1,5 +1,7 @@
-# Happy Chill Garden 1.14.20
+# Happy Chill Garden 1.15.20
 
-- Đã đối chiếu GitHub main tại `cbdf40f` (1.13.20).
-- Tái hiện ở 390×650. Khung nội dung có phần tràn 62 px nhưng bị `overflow: hidden` cắt. Đã bật cuộn dọc trong vùng nội dung trên thanh dưới và giữ vùng cuộn riêng của danh sách.
-- Đã bổ sung phân nhóm Kho, bán theo số lượng và nhiều loại, mua hạt theo số lượng, lọc cửa hàng và ưu tiên giao dịch có thể thực hiện. Đã đạt 32 bộ Node.js, kiểm toán kinh tế và hồi quy Chromium ở 1366×768, 390×844, 844×390. Đã mô phỏng vuốt ở 390×650, kiểm tra thêm thẻ ô ở 320×568 và chạy bản HTML độc lập. Chưa kiểm tra Safari iOS hoặc trình duyệt ChatGPT trên thiết bị thật.
+- Đã đối chiếu GitHub main tại `e7bd05c` (1.14.20).
+- Nút toàn màn hình nằm cạnh zoom, có chế độ mở rộng viewport và manifest standalone. Hạt giống trên điện thoại đứng dùng vùng cuộn riêng được neo phía trên thanh dưới. Đã chỉnh bố cục ngang để ưu tiên bản đồ.
+- Đã mở rộng Bộ sưu tập bằng bộ lọc, hồ sơ và tiến độ. Đã đạt 32 bộ Node.js, kiểm toán kinh tế và hồi quy Chromium ở 1366×768, 390×844, 844×390. Đã mô phỏng vuốt ở 390×440 và truy cập mục hạt cuối. Bản HTML độc lập đạt, có kiểm tra manifest và icon trên bản web.
+- Ở 844×390, canvas mặc định tăng từ 264×160 lên 360×218 px. Fullscreen API và chế độ mở rộng đã kiểm thử trên Chromium. Môi trường thiếu WebKit và thiết bị thật.
+- Chờ xác nhận trước khi hợp nhất main và triển khai GitHub Pages.

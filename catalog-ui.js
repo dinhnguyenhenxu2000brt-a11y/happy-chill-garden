@@ -235,5 +235,5 @@ const CropCatalog = (() => {
     (rank==='all'||rarity(key)===rank);
   };
  }
- return {init,shopFilter,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
+ return {init,shopFilter,botanicalRows:rows,groupNames,rarityNames:badges,regions,fold,selector,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
 })();

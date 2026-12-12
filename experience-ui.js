@@ -5,13 +5,13 @@ const ExperienceUI = (() => {
   ['Canh tác',[['@seeds','Hạt giống'],['batchPanel','Canh tác hàng loạt'],['toolUpgradePanel','Nâng cấp công cụ'],['techPanel','Công nghệ nông nghiệp'],['accessiblePanel','Canh tác bằng nút']]],
   ['Quản lý nông trại',[['fieldOverview','Tổng quan các ruộng'],['landPanel','Mở rộng ruộng'],['agriculturePanel','Đất đai & cải tạo'],['facilityPanel','Nhà kính & tưới tiêu'],['infraPanel','Hạ tầng, bể nước & dự trữ']]],
   ['Kinh tế & sản xuất',[['warehouse','Kho và bán từng loại'],['shop','Cửa hàng'],['productionPanel','Chế biến & đơn hàng'],['@village','Làng & giao thương']]],
-  ['Khám phá & sưu tầm',[['@map','Bản đồ, địa phương & di sản'],['collection','Bộ sưu tập'],['seasonPanel','Lịch mùa vụ & sự kiện']]],
+  ['Khám phá & sưu tầm',[['@map','Bản đồ, địa phương & di sản'],['collection','Bách khoa thực vật'],['seasonPanel','Lịch mùa vụ & sự kiện']]],
   ['Cá nhân hóa',[['@character','Nhân vật & trang phục'],['@home','Nhà, sân vườn & nội thất'],['botanicalPanel','Vườn thực vật & chế tác Home']]],
   ['Tiến độ & tiện ích',[['missions','Nhiệm vụ'],['achievements','Thành tựu & huy hiệu'],['gardenPanel','Công trình & trang trí'],['settingsPanel','Hướng dẫn, lưu & cài đặt']]]
  ];
  const featureNames=new Map(groups.flatMap(([,entries])=>entries));
  const portrait=matchMedia('(orientation: portrait) and (max-width: 850px), (max-width: 540px)');
- const autoSeeds=matchMedia('(min-width: 1050px) and (min-height: 550px), (orientation: landscape) and (min-width: 820px) and (max-height: 510px)');
+ const autoSeeds=matchMedia('(min-width: 1050px) and (min-height: 550px)');
  const seedPreference={portrait:null,side:null};
  const drawerScroll=new Map();
  let area='farm',feature='',opener=null,toolsShown=true;
@@ -21,6 +21,7 @@ const ExperienceUI = (() => {
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
   if(area!==next){FarmFeedback.cancel();PlotDetails.close();}
   area=next;
+  $('farmWorkspace').hidden=area!=='farm';
   if(area==='map')Newcomer.event('explore');
   for(const [key,id] of Object.entries(areas)){
    const node=$(id),active=key===next;
@@ -35,24 +36,31 @@ const ExperienceUI = (() => {
    if(area==='home')button.setAttribute('aria-current','page');
    else button.removeAttribute('aria-current');
   }
-  if(area==='farm'){requestDraw();syncSeeds();}
+  syncSeeds();
+  if(area==='farm')requestDraw();
   plot();
   syncLivingWorld();
   if(focus)$('areaNav').querySelector('[aria-current]').focus({preventScroll:true});
  }
 
  function syncSeeds(){
-  const open=seedPreference[portrait.matches?'portrait':'side']??autoSeeds.matches;
+  const sheet=portrait.matches, rail=$('seedRail');
+  const host=$(sheet?'experience':'farmArea');
+  const scroll=$('seedPanel').scrollTop;
+  if(rail.parentElement!==host){host.append(rail);$('seedPanel').scrollTop=scroll;}
+  const open=area==='farm'&&(seedPreference[sheet?'portrait':'side']??autoSeeds.matches);
   $('farmArea').dataset.seeds=String(open);
-  $('seedRail').hidden=!open;
-  $('seedShade').hidden=!(open&&portrait.matches);
+  rail.hidden=!open;
+  $('seedShade').hidden=!(open&&sheet);
   $('seedToggle').setAttribute('aria-expanded',String(open));
-  if(open&&portrait.matches)positionSeedSheet();
-  if(open&&area==='farm')CropCatalog.seed();
+  if(open)CropCatalog.seed();
  }
- function positionSeedSheet(){
-  const dock=$('farmActions').getBoundingClientRect();
-  $('seedRail').style.setProperty('--seed-dock-bottom',Math.max(0,innerHeight-dock.top)+'px');
+ function syncViewport(){
+  const viewport=window.visualViewport;
+  const shell=document.querySelector('.shell');
+  const height=viewport?.scale===1?Math.min(innerHeight,viewport.height+viewport.offsetTop):innerHeight;
+  if(height<innerHeight-1)shell.style.setProperty('--play-height',height+'px');
+  else shell.style.removeProperty('--play-height');
  }
  function setSeeds(open,focus=false){
   seedPreference[portrait.matches?'portrait':'side']=open;
@@ -81,6 +89,7 @@ const ExperienceUI = (() => {
    if(node.tagName==='DETAILS')node.open=true;
    if(key==='warehouse'){syncWarehouse();Newcomer.event('warehouse');}
    if(key==='missions')syncMissions();
+   if(key==='collection')syncCollection();
    if(key==='achievements')syncGarden();
   }
   $('drawerContent').scrollTop=drawerScroll.get(key)||0;
@@ -103,15 +112,39 @@ const ExperienceUI = (() => {
   }
  }
 
+ const screenRoot=document.documentElement;
+ const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function fullscreenRequest(){
+  if(document.fullscreenEnabled&&screenRoot.requestFullscreen)return ()=>screenRoot.requestFullscreen();
+  if(document.webkitFullscreenEnabled&&screenRoot.webkitRequestFullscreen)return ()=>screenRoot.webkitRequestFullscreen();
+  return null;
+ }
+ function syncFullscreen(){
+  const full=!!fullscreenElement(), expanded=document.body.classList.contains('play-expanded');
+  const button=$('landscapeButton');
+  const label=full?'Thoát toàn màn hình':expanded?'Thoát mở rộng vùng chơi':fullscreenRequest()?'Toàn màn hình':'Mở rộng vùng chơi';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.setAttribute('aria-pressed',String(full||expanded));
+  button.textContent=full||expanded?'×':'⛶';
+ }
+ function expandPlay(on){
+  document.body.classList.toggle('play-expanded',on);
+  syncFullscreen();
+  if(on)$('message').textContent='Đã mở rộng trong cửa sổ. iPhone: Safari → Chia sẻ → Thêm vào MH chính.';
+ }
  async function fullscreen(){
-  const status=$('message');
-  if(document.fullscreenElement){await document.exitFullscreen();return;}
-  try{
-   await document.documentElement.requestFullscreen();
-   if(portrait.matches&&screen.orientation?.lock)await screen.orientation.lock('landscape');
-  }catch{
-   status.textContent='Bạn có thể xoay ngang điện thoại để mở rộng bản đồ.';
+  if(fullscreenElement()){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;
+   try{await exit?.call(document);}catch{syncFullscreen();}
+   return;
   }
+  if(document.body.classList.contains('play-expanded')){expandPlay(false);return;}
+  const enter=fullscreenRequest();
+  if(enter){
+   try{await enter();return;}catch{expandPlay(true);return;}
+  }
+  expandPlay(true);
  }
 
  function init(){
@@ -164,21 +197,26 @@ const ExperienceUI = (() => {
   $('seedToggle').onclick=()=>setSeeds($('seedRail').hidden,true);
   $('seedClose').onclick=$('seedShade').onclick=()=>setSeeds(false,true);
   document.addEventListener('keydown',event=>{
-   if(drawer.open||area!=='farm')return;
+   if(drawer.open)return;
    if(event.key==='Escape'){
+    if(area==='farm'){
+
     if(!$('plotCard').hidden){event.preventDefault();PlotDetails.close();return;}
     if(!$('seedRail').hidden){event.preventDefault();setSeeds(false,true);return;}
-    if(tool==='batch'){event.preventDefault();BatchFarm.clear();}
+    if(tool==='batch'){event.preventDefault();BatchFarm.clear();return;}
+    }
+    if(document.body.classList.contains('play-expanded')){event.preventDefault();expandPlay(false);}
     return;
    }
-   if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||
+   if(area!=='farm'||event.repeat||event.altKey||event.ctrlKey||event.metaKey||
     event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable=false])'))return;
    const next={1:'plant',2:'water',3:'fertilize',4:'harvest',5:'batch',i:'inspect'}[event.key];
    if(next&&(next!=='batch'||FeatureUnlock.available('batchPlant',state))){event.preventDefault();setFarmTool(next);}
   });
-  const dockObserver=new ResizeObserver(()=>{if(portrait.matches&&!$('seedRail').hidden)positionSeedSheet();});
-  dockObserver.observe($('farmActions'));
-  window.addEventListener('resize',()=>{if(portrait.matches&&!$('seedRail').hidden)positionSeedSheet();});
+  window.visualViewport?.addEventListener('resize',syncViewport);
+  window.visualViewport?.addEventListener('scroll',syncViewport);
+  window.addEventListener('resize',syncViewport);
+  syncViewport();
   for(const media of [portrait,autoSeeds])media.addEventListener('change',syncSeeds);
   $('toolsToggle').onclick=()=>{
    toolsShown=!toolsShown;$('tools').hidden=!toolsShown;
@@ -186,16 +224,12 @@ const ExperienceUI = (() => {
    $('toolsToggle').setAttribute('aria-expanded',String(toolsShown));
    $('toolsToggle').textContent=toolsShown?'Thu gọn':'Công cụ';
   };
-  const button=$('landscapeButton');
-  if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
-   button.hidden=false;button.onclick=fullscreen;
-   document.addEventListener('fullscreenchange',()=>{
-    button.textContent=document.fullscreenElement?'⛶ Thoát toàn màn hình':'⛶ Toàn màn hình';
-   if(!document.fullscreenElement&&screen.orientation?.unlock){
-    try{screen.orientation.unlock();}catch{} // Some fullscreen implementations cannot lock rotation.
-   }
-   });
-  }
+  $('experience').append($('seedShade'));
+  $('landscapeButton').onclick=fullscreen;
+  document.addEventListener('fullscreenchange',syncFullscreen);
+  document.addEventListener('webkitfullscreenchange',syncFullscreen);
+  document.addEventListener('webkitfullscreenerror',()=>expandPlay(true));
+  syncFullscreen();
   switchArea('farm');
  }
 

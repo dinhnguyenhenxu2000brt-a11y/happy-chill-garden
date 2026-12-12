@@ -1,3 +1,12 @@
+# Happy Chill Garden 1.15.20 — Botanical Encyclopedia & Fullscreen Experience
+
+- 1.15.1–1.15.5 — Đưa nút toàn màn hình cạnh zoom, thêm chế độ mở rộng trong viewport, manifest standalone và hướng dẫn Safari.
+- 1.15.6–1.15.7 — Giữ vùng bản đồ khi viewport thấp, neo bảng hạt giống phía trên thanh dưới, cho phép cuộn độc lập.
+- 1.15.8–1.15.12 — Tăng diện tích bản đồ ngang, tinh gọn header, điều hướng, công cụ và khung thông tin.
+- 1.15.13–1.15.15 — Mở rộng danh mục Bộ sưu tập với tìm kiếm tiếng Việt, bộ lọc thực vật và ba trạng thái sưu tầm.
+- 1.15.16–1.15.18 — Hiển thị hồ sơ, tiểu sử Di sản, sinh cảnh, kinh tế và tiến độ theo nhóm, độ hiếm và địa phương.
+- 1.15.19–1.15.20 — Kiểm thử Fullscreen, cuộn, gieo, Bộ sưu tập và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.14.20 — Inventory & Marketplace
 
 - 1.14.1–1.14.4 — Khôi phục cuộn nội dung trên màn hình thấp, chừa chỗ cho thanh dưới và giữ vùng cuộn hạt giống riêng.
