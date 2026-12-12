@@ -61,3 +61,8 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Chỉ cập nhật khu vực bị ảnh hưởng, không vẽ lại cả 120 ô và không tạo bộ hẹn giờ riêng từng ô. Kiểm thử hồi quy và migration trước khi xác nhận 1.17.20, gồm 1366×768, 390×844 và 844×390.
 - Bảo toàn tên và gradient ba màu ánh kim **Veyracosm Social Media** trên mọi bố cục. Dùng Cosmic Cyan `#83E6FF`, Cosmic Purple `#C1A4FF` và Cosmic Pink `#FFB6EC`. Giữ riêng bảng màu và phong cách đồ họa của Game.
 - Tạm dừng quota bổ sung giống trong suốt 1.17. Không mở rộng sang Animal Farm, Aqua Farm, Multiplayer, backend, Supabase, tài khoản, đồng bộ liên thiết bị hoặc liên Game, 3D hay thanh toán tiền thật. Không tự chuyển sang 1.18.
+
+## 1.18 — Thung Lũng Tràn Đầy Sức Sống
+
+- Giữ giao diện đã duyệt, 4 ruộng × 30 ô, điều kiện cải tạo, nhiệm vụ và thành tựu 1.17. Cải thiện các module sẵn có, dùng khóa lưu hiện tại và chỉ thống kê dữ liệu có thể xác minh.
+- Riêng 1.18, chờ người dùng xác nhận trước khi hợp nhất hoặc triển khai. Tạm dừng bổ sung giống và địa phương trong chu kỳ này.

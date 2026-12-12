@@ -83,7 +83,7 @@ def check_farm(page, url):
     assert not errors, errors
 
 
-def main():
+def main(version="1.17.20", standalone="happy-chill-garden-v11720.html", extra_check=None):
     server = shared['previous']['GameServer'](('127.0.0.1',0),shared['previous']['StaticFiles'])
     Thread(target=server.serve_forever,daemon=True).start()
     url=f'http://127.0.0.1:{server.server_port}/'
@@ -93,6 +93,8 @@ def main():
             for w,h in ((1366,768),(390,844),(844,390)):
                 page=browser.new_page(viewport={'width':w,'height':h}, is_mobile=w<900, has_touch=w<900)
                 check_farm(page,url)
+                if extra_check:
+                    extra_check(page,url)
                 print(f'PASS 30 hit areas, restoration, batch, mission, achievement and reload at {w}×{h}',flush=True)
                 page.close()
             page=browser.new_page()
@@ -117,9 +119,9 @@ def main():
             page.close()
             print('PASS migration from a real 100-tile localStorage save and repeated reload',flush=True)
             page=browser.new_page()
-            assert page.goto(url+'happy-chill-garden-v11720.html').ok
+            assert page.goto(url+standalone).ok
             expect(page.locator('#boot')).to_be_hidden()
-            assert '1.17.20' in page.title()
+            assert version in page.title()
             assert page.evaluate("renderer.hits.length===30&&performance.getEntriesByType('resource').every(e=>e.name.startsWith('data:'))")
     finally:
         server.shutdown()

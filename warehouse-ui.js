@@ -1,5 +1,5 @@
 const WarehouseSale=(()=>{
- let key='', owner, describe=null, selected=new Map();
+ let key='', owner, describe=null, selling=false, selected=new Map();
  const current=()=>Number($('saleQty').value);
  function resetIfChanged(){
   if(owner===state)return;
@@ -10,8 +10,11 @@ const WarehouseSale=(()=>{
   return saveBlocked?null:cropSaleQuote(state,items);
  }
  function transact(items,confirmBatch){
+  if(selling)return;
   const total=quote(items), currentState=state;
   if(total===null)return;
+  selling=true;
+  try{
   if(confirmBatch&&!confirm('Bán '+items.size+' loại nông sản lấy '+money(total)+'?'))return;
   if(state!==currentState||quote(items)!==total||!sellCrops(state,items))return;
   for(const item of items.keys())selected.delete(item);
@@ -19,6 +22,7 @@ const WarehouseSale=(()=>{
   Newcomer.event('sell',false);update();
   $('message').textContent=$('warehouseNotice').textContent='Đã bán nông sản · +'+money(total);
   FarmFeedback.sale();
+  }finally{selling=false;}
  }
  function sync(){
   resetIfChanged();

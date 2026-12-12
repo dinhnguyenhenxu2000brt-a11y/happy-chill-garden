@@ -23,9 +23,9 @@ const CropCatalog = (() => {
   return {key,crop,group,rank,soils,seasons,region,search};
  });
  const ingredients=new Set(Object.values(PRODUCTS).flatMap(recipe=>Object.keys(recipe.inputs)));
- const categories={crop:'Nông sản',seed:'Hạt giống',ingredient:'Nguyên liệu',care:'Chăm sóc',product:'Chế biến',special:'Đặc biệt'};
+ const categories={home:'Nhà cửa',wear:'Trang phục & phụ kiện',flower:'Hoa',crop:'Nông sản',seed:'Hạt giống',ingredient:'Nguyên liệu',care:'Chăm sóc',product:'Chế biến',special:'Đặc biệt'};
  const stockRows=[
-  ...rows.map(row=>({...row,type:'crop',types:['crop',...(ingredients.has(row.key)?['ingredient']:[]),...(localCrop(row.key)?['special']:[])]})),
+  ...rows.map(row=>({...row,type:'crop',types:['crop',...(row.crop.category==='flower'?['flower']:[]),...(ingredients.has(row.key)?['ingredient']:[]),...(localCrop(row.key)?['special']:[])]})),
   ...rows.map(row=>({...row,type:'seed',types:['seed'],search:row.search+' hat giong'})),
   {key:'fertilizer',crop:{...GOODS.fertilizer,price:GOODS.fertilizer.cost},type:'care',types:['care'],search:'phan bon cham soc',rank:0,region:regions.farm},
   ...Object.entries(PRODUCTS).map(([key,item])=>({
@@ -33,6 +33,19 @@ const CropCatalog = (() => {
    search:fold(item.name+' chế biến'),rank:0,region:regions.farm
   }))
  ];
+ function ownershipRows(items,type,icon){
+  return Object.entries(items).filter(([key])=>key!=='none').map(([key,item])=>({
+   key,crop:{...item,icon,price:item.cost},type,types:[type],rank:0,region:regions.farm,
+   search:fold(item.name+' '+categories[type]+' '+key+' '+(item.slot||''))
+  }));
+ }
+ stockRows.push(...ownershipRows(HomeCore.items,'home','🏡'),...ownershipRows(CharacterCore.items,'wear','👕'));
+ const unitPrice=row=>row.type==='seed'?row.crop.cost:row.crop.price;
+ function inventoryQty(row){
+  if(row.type==='home')return HomeCore.get(state).stock[row.key]||0;
+  if(row.type==='wear')return Number(CharacterCore.get(state).owned.includes(row.key));
+  return row.type==='seed'||row.type==='care'?stock(state,row.key):productCount(state,row.key);
+ }
  const byKey=new Map(rows.map(row=>[row.key,row]));
  const profits=Object.fromEntries(rows.map(({key})=>[key,cropEconomics(key).profit]));
  const economy={};
@@ -87,6 +100,15 @@ const CropCatalog = (() => {
   selector(shop,'shopSoil','Loại đất',all('Tất cả loại đất',SOIL_TYPES.map(s=>[s.soil,s.name])));
   selector(stock,'stockRarity','Độ hiếm',ranks);
   selector(stock,'stockRegion','Địa phương',locations);
+  selector(stock,'stockSeason','Mùa vụ',all('Tất cả mùa',SEASONS.map((s,i)=>[String(i),s.name])));
+  for(const [id,label] of [['stockMinQty','Số lượng tối thiểu'],['stockMinValue','Giá trị tối thiểu']]){
+   const wrap=document.createElement('label'),input=document.createElement('input');
+   input.id=id;input.type='number';input.min='0';input.step='1';input.placeholder='0';
+   input.addEventListener('input',()=>{ui.stock.limit=pageSize;render('stock');});
+   wrap.append(label,input);stock.append(wrap);
+  }
+  selector(stock,'stockDirection','Thứ tự',[['default','Mặc định'],['asc','Tăng dần'],['desc','Giảm dần']]);
+  selector(shop,'shopPrice','Giá mỗi hạt',[['all','Mọi mức giá'],['50000','Tối đa 50.000 đ'],['200000','Tối đa 200.000 đ'],['1000000','Tối đa 1.000.000 đ']]);
   selector(stock,'stockSort','Sắp xếp',[['default','Ưu tiên đang có'],['name','Tên A–Z'],['group','Loại nông sản'],
    ['rarity','Độ hiếm'],['quantity','Số lượng giảm dần'],['price','Đơn giá'],['value','Tổng giá trị giảm dần'],['region','Địa phương']]);
   for(const side of ['seed','stock']){
@@ -112,7 +134,7 @@ const CropCatalog = (() => {
   node.className=isSeed?'seed-line':'shop-row stock-line';
   const text=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');
   title.textContent=crop.name;text.append(title,detail);
-  if(Object.hasOwn(CROPS,key))node.append(artIcon(key));
+  if(Object.hasOwn(CROPS,key)&&!['home','wear'].includes(row.type))node.append(artIcon(key));
   else {const icon=document.createElement('span');icon.textContent=crop.icon;node.append(icon);}
   node.append(text);
   let sell;
@@ -125,8 +147,8 @@ const CropCatalog = (() => {
    };
   }else{
    const description=()=>{
-    const qty=row.type==='seed'||row.type==='care'?stock(state,key):productCount(state,key);
-    const price=row.type==='seed'?crop.cost:crop.price;
+    const qty=inventoryQty(row);
+    const price=unitPrice(row);
     return 'Đang có '+qty+' · '+categories[row.type]+' · '+money(price)+'/đơn vị';
    };
    if(row.type==='crop'){
@@ -151,21 +173,28 @@ const CropCatalog = (() => {
   const tokens=fold($(side+'Query').value).split(/\s+/).filter(Boolean);
   const group=$(isSeed?'cropCategory':'stockGroup').value;
   const rank=$(side+'Rarity').value,location=$(side+'Region').value;
-  const soil=isSeed?$('seedSoil').value:'all',season=isSeed?$('seedSeason').value:'all';
+  const soil=isSeed?$('seedSoil').value:'all',season=$(isSeed?'seedSeason':'stockSeason').value;
   const seasonal=isSeed&&seasonalFilter?String(worldAt(now).season):null;
   const fitOnly=isSeed&&$('fitPlot').checked;
   if(isSeed)$('fitPlot').disabled=!Number.isInteger(selected);
   const status=isSeed?$('seedOwned').value:view.tab, sort=$(side+'Sort').value;
   const level=1+Math.floor(state.xp/100);
-  const groupOpen=row=>row.type!=='product'||FeatureUnlock.available('productionPanel',state);
+  const groupOpen=row=>row.type==='home'?FeatureUnlock.available('home',state):
+   row.type==='wear'?FeatureUnlock.available('character',state):
+   row.type!=='product'||FeatureUnlock.available('productionPanel',state)||inventoryQty(row)>0;
   if(!isSeed){
    const enabled=new Set(['crop','seed','care']);
+   if(FeatureUnlock.available('home',state))enabled.add('home');
+   if(FeatureUnlock.available('character',state))enabled.add('wear');
+   if(rows.some(({key,crop})=>crop.category==='flower'&&(unlocked(state,key)||state.inventory[key])))enabled.add('flower');
    if(FeatureUnlock.available('productionPanel',state)){enabled.add('ingredient');enabled.add('product');}
    if(rows.some(({key})=>localCrop(key)&&(unlocked(state,key)||state.inventory[key])))enabled.add('special');
    for(const option of $('stockType').options)option.hidden=option.value!=='all'&&!enabled.has(option.value);
    if($('stockType').selectedOptions[0]?.hidden)$('stockType').value='all';
   }
   const type=isSeed?'all':$('stockType').value;
+  const minQty=isSeed?0:Math.max(0,$('stockMinQty').valueAsNumber||0);
+  const minValue=isSeed?0:Math.max(0,$('stockMinValue').valueAsNumber||0);
   const entries=[];
   for(const row of isSeed?rows:stockRows){
    const {key,crop}=row;
@@ -173,10 +202,11 @@ const CropCatalog = (() => {
    if(!tokens.every(token=>row.search.includes(token))||
       (group!=='all'&&row.group!==group&&!(group==='fruit'&&row.group==='perennial'))||
       (rank!=='all'&&rarity(key)!==rank)||(location!=='all'&&(crop.region||'farm')!==location)||
-      (soil!=='all'&&!row.soils.includes(soil))||(season!=='all'&&!row.seasons.includes(season))||
+      (soil!=='all'&&!row.soils.includes(soil))||(season!=='all'&&!row.seasons?.includes(season))||
       (seasonal!==null&&!row.seasons.includes(seasonal)))continue;
-   const qty=isSeed||row.type==='seed'||row.type==='care'?stock(state,key):productCount(state,key);
-   const open=row.type==='care'||(row.type==='product'?level>=FACTORIES[crop.machine].level||!!state.production?.machines[crop.machine]:unlocked(state,key)), ownership=qty?'owned':open?'unowned':'locked';
+   const qty=isSeed?stock(state,key):inventoryQty(row);
+   if(!isSeed&&(qty<minQty||qty*unitPrice(row)<minValue))continue;
+   const open=row.type==='home'?HomeCore.get(state).level>=crop.level:row.type==='wear'?level>=crop.level:row.type==='care'||(row.type==='product'?level>=FACTORIES[crop.machine].level||!!state.production?.machines[crop.machine]:unlocked(state,key)), ownership=qty?'owned':open?'unowned':'locked';
    if(status!=='all'&&status!==ownership)continue;
    const allowed=isSeed&&plantingAllowed(state,key,index);
    const fit=allowed?(soilFit(state,key,index)?2:1):0;
@@ -200,13 +230,16 @@ const CropCatalog = (() => {
    profit:(a,b)=>profits[b.row.key]-profits[a.row.key],
    name:()=>0,level:(a,b)=>(a.row.crop.level||1)-(b.row.crop.level||1),
    rarity:(a,b)=>a.row.rank-b.row.rank,time:(a,b)=>a.row.crop.seconds-b.row.crop.seconds,
-   value:(a,b)=>b.qty*(b.row.crop.price||0)-a.qty*(a.row.crop.price||0),
-   cost:(a,b)=>a.row.crop.cost-b.row.crop.cost,price:(a,b)=>a.row.crop.price-b.row.crop.price,
+   value:(a,b)=>b.qty*unitPrice(b.row)-a.qty*unitPrice(a.row),
+   cost:(a,b)=>a.row.crop.cost-b.row.crop.cost,price:(a,b)=>unitPrice(a.row)-unitPrice(b.row),
    quantity:(a,b)=>b.qty-a.qty,fit:(a,b)=>b.fit-a.fit,group:(a,b)=>names.compare(a.row.group||'',b.row.group||''),
    region:(a,b)=>names.compare(a.row.region,b.row.region),
    default:isSeed?(a,b)=>a.priority-b.priority:(a,b)=>b.qty-a.qty
   }[sort];
-  entries.sort((a,b)=>compare(a,b)||names.compare(a.row.crop.name,b.row.crop.name));
+  const direction=isSeed?'default':$('stockDirection').value;
+  const defaultDescending=['value','quantity','default'].includes(sort);
+  const order=direction==='default'||sort==='name'?1:(direction==='desc')===defaultDescending?1:-1;
+  entries.sort((a,b)=>order*compare(a,b)||names.compare(a.row.crop.name,b.row.crop.name)*(sort==='name'&&direction==='desc'?-1:1));
   const shown=entries.slice(0,view.limit),host=$(isSeed?'seeds':'warehouseList');
   for(const entry of shown){
    const {row,open,qty,ownership}=entry,{key,crop}=row;
@@ -247,13 +280,13 @@ const CropCatalog = (() => {
  }
 
  function shopFilter(){
-  const unlockedOnly=$('shopUnlocked').checked;
+  const unlockedOnly=$('shopUnlocked').checked,price=$('shopPrice').value;
   const tokens=fold($('shopQuery').value).split(/\s+/).filter(Boolean);
   const group=$('shopGroup').value,soil=$('shopSoil').value,region=$('shopRegion').value,rank=$('shopRarity').value;
   return key=>{
    if(unlockedOnly&&key!=='fertilizer'&&!unlocked(state,key))return false;
    const row=byKey.get(key),search=row?row.search:fold(GOODS[key].name);
-   return tokens.every(token=>search.includes(token))&&
+   return (price==='all'||GOODS[key].cost<=Number(price))&&tokens.every(token=>search.includes(token))&&
     (group==='all'||row?.group===group)&&
     (soil==='all'||row?.soils.includes(soil))&&
     (region==='all'||(row?.crop.region||'farm')===region)&&

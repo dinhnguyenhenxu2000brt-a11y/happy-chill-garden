@@ -45,6 +45,10 @@ const CropEconomyUI = (() => {
    const estimate = cropEconomics(key);
    const fields = [
     ['Giá hạt', money(crop.cost)],
+    ['Độ hiếm', CropCatalog.rarityNames[rarity(key)]],
+    ['Địa phương', CropCatalog.regions[crop.region||'farm']],
+    ['Mùa phù hợp', SEASONS.filter(s=>s.crops.includes(key)).map(s=>s.name).join(', ')||'Không có mùa ưu tiên'],
+    ['Mở khóa', 'Cấp '+(crop.level||1)+(localCrop(key)?' · Khám phá '+CropCatalog.regions[crop.region]:'')],
     ['Đất phù hợp', crop.preferredSoils.map(id=>SOIL_BY_ID[id].name).join(', ')],
     ['Giá bán', money(crop.price) + '/đơn vị'],
     ['Thời gian cơ bản', crop.seconds + ' giây/lần hái'],

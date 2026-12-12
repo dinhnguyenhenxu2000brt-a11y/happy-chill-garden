@@ -62,7 +62,7 @@ function syncMissions(){
 }
 
 // New missions use events that have already committed and the existing game calendar.
-const FARM_EVENTS=['plant','water','fertilize','harvest','flower','restore','sell','revenue','soil','daily','collect'];
+const FARM_EVENTS=['plant','water','fertilize','harvest','flower','restore','sell','revenue','soil','daily','collect','seedCost','sowCost','restorationCost'];
 const FARM_PERIODS=['day','week','season'];
 function farmPeriod(mode,now){
  const w=worldAt(now);
@@ -87,6 +87,7 @@ function recordFarmProgress(s,event,amount=1,crop='',now=Date.now()){
  const add=(counts,key,n)=>{counts[key]=Math.min(Number.MAX_SAFE_INTEGER,(counts[key]||0)+n);};
  const variety=list=>{if(event==='plant'&&Object.hasOwn(CROPS,crop)&&!list.includes(crop))list.push(crop);};
  add(b.total,event,amount);variety(b.varieties);
+ if(event.endsWith('Cost'))return;
  for(const mode of FARM_PERIODS){
   const id=farmPeriod(mode,now),old=b.periods[mode];
   if(old&&old.id>id)continue;

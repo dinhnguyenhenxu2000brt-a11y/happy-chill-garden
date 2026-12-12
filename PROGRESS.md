@@ -1,7 +1,6 @@
-# Happy Chill Garden 1.17.20
+# Happy Chill Garden 1.18.20
 
-- Nền 1.16.20 trên GitHub main là `c015f93`. Bắt đầu 1.17 theo xác nhận của người dùng.
-- Đã thêm 4 ruộng × 30 ô, tối đa 120 ô. Bản lưu 25 ô giữ ID 0–99, dữ liệu cây và quyền sử dụng. Ô mới có ID 100–119. Chuyển offset lưu nội bộ của cây, hồ sơ đất và ô đang theo dõi.
-- Phí mỗi ô ở cấp 6, 11, 16, 21 lần lượt là 35.000, 60.000, 90.000, 120.000 đ. Kiểm toán ghi nhận cà rốt lãi cơ bản 14.000 đ/lượt và trung vị giống Common khoảng 54.857 đ/phút. Các phí tương đương khoảng 3–9 lượt cà rốt mỗi ô trước thưởng, còn XP mở dần từng nhóm sau mỗi 50 lượt hái ở mức 10 XP/lượt. Một ruộng cần 1.830.000 đ để cải tạo đủ 24 ô tính phí. Giữ giá và thưởng cũ.
-- Cải tạo loại đất đặc biệt chỉ áp dụng khi đủ 30 ô sống và trống. Chi phí và đặc tính đất đặc biệt giữ nguyên.
-- Đã thêm 21 nhiệm vụ và 21 mục thành tựu gồm các bậc, dùng panel và quyền mở hiện có. Đã đạt 33 bộ Node.js, kiểm toán 128 giống, Chromium 1366×768/390×844/844×390 và HTML độc lập. Đã kiểm tra 30 hitbox, zoom/cảm ứng, màu thương hiệu, nhận thưởng một lần, bản lưu cũ 100 ô và chạy lại migration. Chưa đo FPS hoặc thử trên điện thoại thật.
+- Nền GitHub main đã xác nhận là 1.17.20 tại `9a2f463`. Hoàn thành 20 mốc 1.18.1–1.18.20 trên nhánh làm việc.
+- Đã cải thiện tổng quan ruộng, kho và giao dịch, thống kê, hồ sơ địa phương, bản đồ, NPC, sản xuất và hội chợ. Thống kê chi phí chỉ cộng sự kiện từ 1.18. Doanh thu bán nông sản kế thừa số liệu đã ghi từ 1.17.
+- Đã đạt 33 bộ Node.js, kiểm toán 128 giống, Chromium 1366×768, 390×844 và 844×390, gồm kéo/pinch bản đồ và tải lại toàn bộ bản lưu. Giữ 4 × 30 ô, đất chết, nhiệm vụ, thành tựu, giá và dữ liệu cũ. Chưa thử trên thiết bị vật lý.
+- Chờ người dùng xác nhận trước khi hợp nhất main hoặc triển khai GitHub Pages.

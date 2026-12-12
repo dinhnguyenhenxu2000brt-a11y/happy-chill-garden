@@ -16,16 +16,90 @@ REGIONS.push({id:'riverbank',name:'Bãi Bồi',icon:'🌳',level:36,description:
 REGIONS.push({id:'peachhill',name:'Đồi Đào',icon:'🌸',level:38,description:'Đồi vườn hư cấu gìn giữ đào Di sản và lễ chào xuân.'});
 const EXPLORE_REWARDS={village:20000,forest:50000,jade:100000,highland:80000,cloud:120000,coast:150000,woodhill:180000,silk:200000,silverpeak:220000,flowerhamlet:250000,springwharf:280000,saltmarsh:300000,moonwharf:320000,riverbank:350000,peachhill:380000};
 function explore(s,id){if(!regionOpen(s,id)||!Object.prototype.hasOwnProperty.call(EXPLORE_REWARDS,id)||s.exploration?.[id])return false;const reward=EXPLORE_REWARDS[id];if(!Number.isSafeInteger(s.coins+reward))return false;s.exploration={...s.exploration,[id]:true};s.coins+=reward;for(const [k,c] of Object.entries(CROPS))if(c.heritage&&c.region===id)s.discovered=[...new Set([...(s.discovered||[]),k])];return true;}
-function buyHeritage(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].heritage&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;return true;}
-function buyUltra(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].ultra&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;(s.supplies||(s.supplies={}))[k]=n;s.coins-=cost;return true;}
+function buyHeritage(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].heritage&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;s.supplies=s.supplies||{};s.supplies[k]=n;s.coins-=cost;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',cost);return true;}
+function buyUltra(s,id,q){const k=Object.keys(CROPS).find(k=>CROPS[k].ultra&&CROPS[k].region===id);if(!k||!unlocked(s,k)||![1,5,10].includes(q))return false;const cost=CROPS[k].cost*q,n=stock(s,k)+q;if(s.coins<cost||!Number.isSafeInteger(n))return false;(s.supplies||(s.supplies={}))[k]=n;s.coins-=cost;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',cost);return true;}
 let activeRegion='farm';
 function visitRegion(id){if(!regionOpen(state,id))return false;activeRegion=id;syncMap();return true;}
-function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>visitRegion(r.id);list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);const k=Object.keys(CROPS).find(k=>localCrop(k)&&CROPS[k].region===r.id);h.hidden=!k;h.disabled=!k||saveBlocked||!unlocked(state,k)||state.coins<CROPS[k].cost;if(k)h.textContent='Mua 1 hạt '+CROPS[k].name+' · '+money(CROPS[k].cost);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
+function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>visitRegion(r.id);list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;syncLocalityFacts(r);$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);const k=Object.keys(CROPS).find(k=>localCrop(k)&&CROPS[k].region===r.id);h.hidden=!k;h.disabled=!k||saveBlocked||!unlocked(state,k)||state.coins<CROPS[k].cost;if(k)h.textContent='Mua 1 hạt '+CROPS[k].name+' · '+money(CROPS[k].cost);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
 
-function initMap(){$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=()=>{if(!saveBlocked&&(buyHeritage(state,activeRegion,1)||buyUltra(state,activeRegion,1)))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
+function initMap(){initAtlasControls();$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=event=>{if(!saveBlocked&&event.detail<2&&(buyHeritage(state,activeRegion,1)||buyUltra(state,activeRegion,1)))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
 
 function highlandEvent(s){if(!s.exploration?.highland||s.highlandEvent===true||s.inventory.purpleCorn<2||!Number.isSafeInteger(s.coins+1300000))return false;s.inventory.purpleCorn-=2;s.coins+=1300000;s.highlandEvent=true;return true;}
 function syncHighland(){const b=$('highlandEvent');b.hidden=activeRegion!=='highland';b.disabled=saveBlocked||!state.exploration?.highland||state.highlandEvent===true||state.inventory.purpleCorn<2;b.textContent=state.highlandEvent?'Đã hoàn thành hội chợ cao nguyên':'Hội chợ: giao 2 ngô tím ('+state.inventory.purpleCorn+'/2) · 1.300.000 đ';}
 
 const ATLAS_POS={peachhill:[13,13],highland:[38,13],cloud:[62,13],silverpeak:[87,13],flowerhamlet:[13,37],woodhill:[38,37],forest:[62,37],coast:[87,37],farm:[13,63],village:[38,63],riverbank:[62,63],jade:[87,63],saltmarsh:[13,87],silk:[38,87],moonwharf:[62,87],springwharf:[87,87]};
-function syncAtlas(){const root=$('worldAtlas');if(!root.children.length){const picture=document.createElement('div');picture.className='atlas-land';picture.setAttribute('aria-hidden','true');if(typeof atlasLandscape==='function')picture.innerHTML=atlasLandscape();root.append(picture);for(const r of REGIONS){const b=document.createElement('button');const [x,y]=ATLAS_POS[r.id];b.style.left=x+'%';b.style.top=y+'%';b.dataset.region=r.id;b.textContent=r.icon;b.setAttribute('aria-label',r.name);b.onclick=()=>visitRegion(r.id);root.append(b);}}for(const b of root.querySelectorAll('button')){const r=REGIONS.find(v=>v.id===b.dataset.region);b.disabled=!regionOpen(state,r.id);b.setAttribute('aria-pressed',String(activeRegion===r.id));b.title=r.name;}}
+function syncAtlas(){const root=$('atlasSurface');if(!root.children.length){const picture=document.createElement('div');picture.className='atlas-land';picture.setAttribute('aria-hidden','true');if(typeof atlasLandscape==='function')picture.innerHTML=atlasLandscape();root.append(picture);for(const r of REGIONS){const b=document.createElement('button');const [x,y]=ATLAS_POS[r.id];b.style.left=x+'%';b.style.top=y+'%';b.dataset.region=r.id;b.textContent=r.icon;b.setAttribute('aria-label',r.name);b.onclick=()=>visitRegion(r.id);root.append(b);}}for(const b of root.querySelectorAll('button')){const r=REGIONS.find(v=>v.id===b.dataset.region);b.disabled=!regionOpen(state,r.id);b.setAttribute('aria-pressed',String(activeRegion===r.id));b.title=r.name+' · '+(!regionOpen(state,r.id)?'Mở ở cấp '+r.level:state.exploration?.[r.id]||r.id==='farm'?'Đã khám phá':'Chưa khám phá');}}
+
+function syncLocalityFacts(region){
+ const crops=Object.entries(CROPS).filter(([key,crop])=>crop.region===region.id&&localCrop(key));
+ const specialties=regionalProfile(region.id);
+ const details=['Mở ở cấp '+region.level];
+ if(specialties)details.push(specialties[0]+' · Đặc sản '+CROPS[specialties[3]].name);
+ for(const [key,crop] of crops){
+  const soil=crop.habitat?[crop.habitat.soil]:crop.preferredSoils;
+  details.push((rarity(key)==='heritage'?'Di sản':'Cực hiếm')+' · '+crop.name+
+   ' · '+soil.map(id=>SOIL_BY_ID[id].name).join(', ')+(crop.habitat?' · '+(crop.habitat.climate==='alpine'?'Núi cao lạnh':'Ôn hòa'):'')+
+   ' · Cấp '+crop.level+' và khám phá '+region.name);
+ }
+ const node=$('regionFacts'),text=details.join(' | ');
+ if(node.textContent!==text)node.textContent=text;
+}
+
+function initAtlasControls(){
+ const root=$('worldAtlas'),surface=$('atlasSurface'),points=new Map();
+ let zoom=1,x=0,y=0,moved=false,suppress=false;
+ function draw(){
+  x=Math.max(-(zoom-1)*root.clientWidth,Math.min(0,x));
+  y=Math.max(-(zoom-1)*root.clientHeight,Math.min(0,y));
+  surface.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
+  $('atlasZoomReset').textContent=Math.round(zoom*100)+'%';
+  $('atlasZoomOut').disabled=zoom<=1;
+  $('atlasZoomIn').disabled=zoom>=2.5;
+ }
+ function magnify(next,ax,ay,bx=ax,by=ay){
+  const z=Math.max(1,Math.min(2.5,next)),ratio=z/zoom;
+  x=bx-(ax-x)*ratio;y=by-(ay-y)*ratio;zoom=z;draw();
+ }
+ const fromCenter=delta=>magnify(zoom+delta,root.clientWidth/2,root.clientHeight/2);
+ $('atlasZoomIn').onclick=()=>fromCenter(.25);
+ $('atlasZoomOut').onclick=()=>fromCenter(-.25);
+ $('atlasZoomReset').onclick=()=>{zoom=1;x=y=0;draw();};
+ const pos=e=>{const r=root.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+ const measure=()=>{
+  const [a,b]=points.values();
+  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];
+ };
+ root.addEventListener('pointerdown',e=>{
+  if(e.button!==0||points.size>=2)return;
+  if(!points.size){moved=false;suppress=false;}
+  points.set(e.pointerId,pos(e));
+ });
+ root.addEventListener('pointermove',e=>{
+  const old=points.get(e.pointerId);
+  if(!old)return;
+  const next=pos(e);
+  if(points.size===2){
+   const [ax,ay,d]=measure();
+   points.set(e.pointerId,next);
+   const [bx,by,nextD]=measure();
+   moved=true;
+   if(d>8&&nextD>8)magnify(zoom*nextD/d,ax,ay,bx,by);
+  }else if(zoom>1&&(moved||Math.hypot(next[0]-old[0],next[1]-old[1])>5)){
+   moved=true;points.set(e.pointerId,next);
+   x+=next[0]-old[0];y+=next[1]-old[1];draw();
+  }
+  if(moved&&!root.hasPointerCapture(e.pointerId))try{root.setPointerCapture(e.pointerId);}catch{}
+ });
+ const release=e=>{if(points.delete(e.pointerId)&&moved)suppress=true;};
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,release);
+ window.addEventListener('pointerup',release);
+ root.addEventListener('click',e=>{
+  if(suppress&&e.detail){e.preventDefault();e.stopPropagation();}
+ },true);
+ root.addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();magnify(zoom*Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),...pos(e));
+ },{passive:false});
+ new ResizeObserver(()=>{if(root.clientWidth)draw();}).observe(root);
+ draw();
+}

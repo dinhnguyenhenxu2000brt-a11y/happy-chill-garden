@@ -6,10 +6,22 @@ function buyFacility(s,f,k){const r=FACILITIES[k];if(!Object.prototype.hasOwnPro
 function prepareCycle(s,i,now){const t=s.tiles[i];if(!t)return;const f=Math.floor(i/farmSlots(s)),ms=CROPS[t.kind].seconds*1000;if(hasFacility(s,f,'greenhouse'))t.start-=ms*(infraFieldOwned(s,f,'greenhouse')?.30:greenhouse3(s,f)?.25:gardenOwned(s,'buildUp',f,'greenhouse')?.20:.15);if(hasFacility(s,f,'irrigation')&&!t.watered){t.watered=true;t.start-=ms*(infraFieldOwned(s,f,'irrigation')?.35:gardenOwned(s,'buildUp',f,'irrigation')?.30:.25);}applySeasonCycle(s,i,now);soilCycle(s,i,now);t.start=Math.max(0,t.start);}
 function syncFacilities(){for(const [k,r] of Object.entries(FACILITIES)){const b=$('facility-'+k),owned=hasFacility(state,field,k);b.textContent=owned?'✓ '+r.name:r.name+' · '+money(r.cost)+' · Cấp '+r.level;b.disabled=owned||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;}if(typeof syncIndustrialFacilities==='function')syncIndustrialFacilities();}
 function initFacilities(){document.querySelector('.facilities').addEventListener('toggle',()=>syncFacilities());for(const [k,r] of Object.entries(FACILITIES))$('facility-'+k).onclick=()=>{if(!saveBlocked&&confirm('Mua '+r.name+' cho ruộng '+(field+1)+' với '+money(r.cost)+'?')&&buyFacility(state,field,k)){update();$('message').textContent='Đã lắp '+r.name+'; áp dụng từ chu kỳ trồng tiếp theo.';}};}
+let restorationOwner, restorationLevel;
+function syncRestorationMilestone(){
+ const level=1+Math.floor(state.xp/100);
+ const same=restorationOwner===state;
+ const crossed=same&&LAND_RESTORATION.some(t=>restorationLevel<t.level&&level>=t.level);
+ restorationOwner=state;restorationLevel=level;
+ if(crossed&&state.tiles.some((_,i)=>restorationQuote(state,i)?.eligible)){
+  const label='Cấp '+level+' · Đã mở thêm quyền cải tạo đất.';
+  $('restorationNotice').textContent=label;
+  $('message').textContent=label;
+ }else if(!same)$('restorationNotice').textContent='';
+}
 function syncFieldSummary(now=Date.now()){
  const farms=fieldMetrics(state,now),m=farms[field];
  const set=(id,label)=>{const node=$(id);if(node.textContent!==label)node.textContent=label;};
- set('fieldSummary',m.live+'/'+farmSlots(state)+' ô mở · '+(m.live-m.empty)+' trồng · '+m.empty+' trống · '+m.dry+' cần tưới · '+m.ready+' chín');
+ set('fieldSummary',m.live+'/'+farmSlots(state)+' ô mở · '+(m.live-m.empty)+' trồng · '+m.empty+' trống · '+m.dry+' cần tưới · '+m.ready+' chín · '+m.dead+' đất chết ('+m.eligible+' đủ cấp)');
  set('allFieldsReady','Toàn nông trại: '+farms.reduce((n,f)=>n+f.ready,0)+' ô chín');
  $('batchWater').disabled=!m.dry;$('batchHarvest').disabled=!m.ready;
  const next=farms.findIndex((f,i)=>i!==field&&f.ready>0),button=$('readyField');

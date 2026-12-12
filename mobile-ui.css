@@ -163,3 +163,10 @@
 #badgeList button small,#badgeList button progress{display:block}
 #badgeList button progress{width:100%;height:9px}
 #badgeGroup,#badgeStatus,#restorePlot{min-height:44px}
+
+#atlasSurface{position:absolute;inset:0;transform-origin:0 0}
+#worldAtlas{touch-action:none;max-height:min(55dvh,460px)}
+#restorationNotice:empty{display:none}
+#restorationNotice{font-weight:700;color:#345f42}
+#regionFacts,#farmActivity,#farmExpenses{overflow-wrap:anywhere}
+#warehouseList .stock-line,#shopList .shop-row{min-width:0}

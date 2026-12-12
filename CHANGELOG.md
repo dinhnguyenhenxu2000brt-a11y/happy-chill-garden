@@ -1,3 +1,15 @@
+# Happy Chill Garden 1.18.20 — Thung Lũng Tràn Đầy Sức Sống
+
+- 1.18.1–1.18.2 — Báo mốc cải tạo, theo dõi ô sống/chết/đủ cấp và xem sản lượng dự kiến từng ruộng.
+- 1.18.3–1.18.5 — Bổ sung thông tin giống, lọc giá cửa hàng và kiểm tra mua bán theo số lượng.
+- 1.18.6–1.18.8 — Thêm nhóm hoa, nội thất và trang phục trong kho. Lọc mùa vụ, số lượng và giá trị. Chặn yêu cầu mua hoặc bán lặp trong lúc xác nhận.
+- 1.18.9–1.18.10 — Hiện thống kê gieo, hái, bán và chi phí từ sự kiện đã ghi nhận. Kiểm tra các luồng quản lý ruộng, kho và giao dịch.
+- 1.18.11–1.18.12 — Thêm dữ liệu địa phương và giống bản địa, kéo và thu phóng bản đồ theo phiên.
+- 1.18.13–1.18.14 — Bổ sung vai trò NPC, nhiệm vụ và tồn kho so với yêu cầu giao thương.
+- 1.18.15–1.18.16 — Hiện đầu ra chế biến, chống nhấp đúp khi vận hành, bổ sung thời gian và tiến độ phiên hội chợ.
+- 1.18.17–1.18.19 — Làm mới tình trạng nhiệm vụ khi đổi ngày Game. Giữ panel hiện có, nhận diện MOBILE và định dạng bản lưu.
+- 1.18.20 — Kiểm tra hồi quy trên ba bố cục, chuẩn bị bản web và HTML độc lập.
+
 # Happy Chill Garden 1.17.20 — Hồi sinh Thung Lũng Xanh
 
 - 1.17.1–1.17.3 — Chốt quy tắc, mở sức chứa 4 × 30 và giữ ID ô cũ trong bố cục isometric 5 × 6.

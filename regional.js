@@ -38,7 +38,7 @@ function regionalAllowed(s,id,type,now=Date.now()){
 function regionalAct(s,id,type,now=Date.now()){
  if(!regionalAllowed(s,id,type,now))return false;
  const o=regionalOffer(s,id,type,now),d=worldAt(now).day,e={...regionalEntry(s,id)};
- if(type==='seed'){(s.supplies||(s.supplies={}))[o.key]=stock(s,o.key)+o.qty;s.coins-=o.reward;e.seedDay=d;}
+ if(type==='seed'){(s.supplies||(s.supplies={}))[o.key]=stock(s,o.key)+o.qty;s.coins-=o.reward;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'seedCost',o.reward,'',now);e.seedDay=d;}
  else {if(type!=='badge')s.inventory[o.key]-=o.qty;s.coins+=o.reward;if(type==='quest')e.quest=true;if(type==='trade'){e.day=d;e.trades++;}if(type==='festival'){e.festival=Math.floor(d/4);e.trades++;}if(type==='badge')e.badge=true;}
  const r=s.regional||(s.regional={version:1,lastDay:-1,entries:{}});r.lastDay=d;r.entries[id]=e;return true;
 }
@@ -48,8 +48,8 @@ function syncRegional(now=Date.now()){
  if(!$('mapPanel').open)return;
  const id=activeRegion,p=regionalProfile(id),root=$('regionalBody');if(id!==regionalLastId){$('regionalStatus').textContent='';regionalLastId=id;}root.hidden=!p;if(!p){regionalKey='';return;}
  const open=!!state.exploration?.[id],e=regionalEntry(state,id),types=['quest','trade','festival','seed','badge'],els=['regionalQuest','regionalTrade','regionalFestival','regionalSeed','regionalBadge'];
- const data=types.map(t=>[regionalOffer(state,id,t,now),regionalAllowed(state,id,t,now)]);const key=JSON.stringify([id,open,e,data,saveBlocked,state.regional?.lastDay,worldAt(now).day]);if(key===regionalKey)return;regionalKey=key;
+ const data=types.map(t=>[regionalOffer(state,id,t,now),regionalAllowed(state,id,t,now)]);const key=JSON.stringify([id,open,e,data,data.map(([o])=>o.key?state.inventory[o.key]:0),saveBlocked,state.regional?.lastDay,worldAt(now).day]);if(key===regionalKey)return;regionalKey=key;
  $('regionalTitle').textContent='Hồ sơ '+REGIONS.find(r=>r.id===id).name;$('regionalProfile').textContent=p[0]+' · Đặc sản: '+CROPS[p[3]].name;$('regionalProgress').textContent='Nhiệm vụ '+Number(e.quest)+'/1 · Giao thương '+e.trades+' · Huy hiệu '+Number(e.badge)+'/1';$('regionalGate').textContent=!open?'Khám phá địa phương để mở hoạt động.':state.regional?.lastDay>worldAt(now).day?'Đồng hồ bị lùi; chờ đến ngày giao dịch cuối.':'';$('regionalActions').hidden=!open;
- types.forEach((t,i)=>{const [o,allowed]=data[i],b=$(els[i]);b.disabled=saveBlocked||!allowed;const item=o.key?CROPS[o.key].name:'';b.textContent=o.name+' · '+(o.done?'Đã hoàn thành':!o.available?(t==='festival'?'Chưa đến ngày hội':t==='seed'?'Chưa mở giống':'Cần nhiệm vụ + 3 giao dịch'):(t==='seed'?`${o.qty} hạt ${item} · ${money(o.reward)}`:t==='badge'?money(o.reward):`${o.qty} ${item} · ${money(o.reward)}`));});
+ types.forEach((t,i)=>{const [o,allowed]=data[i],b=$(els[i]);b.disabled=saveBlocked||!allowed;const item=o.key?CROPS[o.key].name:'';b.textContent=o.name+' · '+(o.done?'Đã hoàn thành':!o.available?(t==='festival'?'Chưa đến ngày hội':t==='seed'?'Chưa mở giống':'Cần nhiệm vụ + 3 giao dịch'):(t==='seed'?`${o.qty} hạt ${item} · ${money(o.reward)}`:t==='badge'?money(o.reward):`${o.qty} ${item} · Có ${state.inventory[o.key]||0} · ${money(o.reward)}`));});
 }
 function initRegional(){for(const [type,id] of [['quest','regionalQuest'],['trade','regionalTrade'],['festival','regionalFestival'],['seed','regionalSeed'],['badge','regionalBadge']])$(id).onclick=()=>{if(saveBlocked)return;if(regionalAct(state,activeRegion,type)){$('regionalStatus').textContent='Đã hoàn thành giao dịch địa phương.';update();}else{$('regionalStatus').textContent='Chưa đủ điều kiện hoặc nguyên liệu.';syncRegional();}};$('mapPanel').addEventListener('toggle',()=>{regionalKey='';syncRegional();});}
