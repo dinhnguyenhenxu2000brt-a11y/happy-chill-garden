@@ -320,3 +320,8 @@
 }
 /* Keep achievement and feature notices queued during the walkthrough. */
 #experience:has(#farmWorkspace:not([hidden]) #guideLesson:not([hidden])) #unlockToast{display:none}
+
+#assetPreview{margin-block:8px;border:1px solid #d9d4ac;border-radius:10px;padding:6px 8px}
+#assetPreview summary,#assetPreview select{min-height:44px}
+#assetCanvas{display:block;margin-block:8px 4px;max-width:100%;background:#eceddb;border-radius:8px}
+#assetFacts{margin:4px 0 8px;overflow-wrap:anywhere}

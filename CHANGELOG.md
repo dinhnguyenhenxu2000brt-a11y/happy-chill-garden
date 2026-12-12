@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.7.20 — Visual Asset Library
+
+- 2.7.1–2.7.5 — Mở rộng FarmArt thành thư viện dùng chung với mã ổn định, nhóm, hình tham chiếu, kích thước, điểm neo, điểm chân và hình dự phòng.
+- 2.7.6–2.7.10 — Chuẩn hóa cây, bụi, hoa, công trình, vật liệu đường và nước từ tài nguyên hiện có. Nhà vẫn hỗ trợ đủ năm cấp.
+- 2.7.11–2.7.15 — Đưa bồn hoa, ghế và đèn đang sở hữu vào cùng lớp chiều sâu. Dịch ghế ra khỏi mép ô, bổ sung quy tắc bố trí và dùng chung thông số mùa, gió, nước và đèn.
+- 2.7.16–2.7.20 — Thêm xem trước trong Cài đặt, tránh lấy viền ô Atlas, giữ ảnh dùng chung và kiểm thử HTML độc lập.
+
 # Happy Chill Garden 2.6.20 — Landscape Expansion
 
 - 2.6.1–2.6.5 — Mở rộng địa hình đủ bốn hướng quanh nông trại và phân vùng cảnh quan.

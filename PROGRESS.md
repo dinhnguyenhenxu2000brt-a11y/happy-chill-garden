@@ -1,3 +1,30 @@
+# Happy Chill Garden 2.7.20 — Visual Asset Library
+
+- Hoàn thành 20 Small Update từ 2.7.1 đến 2.7.20. [Mở bản xem thử 2.7.20](happy-chill-garden-v2720.html). Đây là đợt 2/3 kể từ bản phát hành 2.5.20.
+- Chuẩn hóa 184 hồ sơ thuộc 15 nhóm. Thư viện dùng lại 48 ô Atlas, cây vẽ bằng mã và các hình vector hiện có. Không bổ sung hình ảnh mới.
+
+| Nhóm | Số hồ sơ |
+| --- | ---: |
+| Cây xanh | 3 |
+| Bụi cây | 1 |
+| Thảm cỏ | 1 |
+| Hoa trang trí | 2 |
+| Công trình | 3 |
+| Hàng rào | 1 |
+| Đường đi và đất | 3 |
+| Mặt nước | 2 |
+| Cầu | 1 |
+| Đá trang trí | 1 |
+| Đèn | 1 |
+| Ghế và vật trang trí | 1 |
+| Nhân vật | 1 |
+| Cây trồng, gồm 156 giống và 3 hình mầm | 159 |
+| Hiệu ứng môi trường | 4 |
+
+- Nhà cấp 1–5 dùng chung hình với biến thể màu và kích thước. Kho dùng chung ô Atlas với Nhà. Bộ hình mới cho từng cấp Nhà và các biến thể ngoại cảnh còn lại thuộc mục tiêu tích lũy dài hạn.
+- Mục **Cài đặt → Thư viện đồ họa HCG** xem trước theo nhóm, mùa và cấp Nhà. 2.8 có thể tra mã tài nguyên, điểm chân, vùng chiếm chỗ và quy tắc bố trí.
+- Chrome đã kiểm thử chín kích thước, kéo và thu phóng, nhận diện công trình, bản lưu cũ và tình huống Atlas tải lỗi. Khi đổi cấp Nhà, nền vẫn được tái sử dụng và chỉ một ảnh Atlas được dùng để vẽ. Chưa đo FPS trên thiết bị thật.
+
 # Happy Chill Garden 2.6.20 — Landscape Expansion
 
 - Hoàn thành 20 Small Update từ 2.6.1 đến 2.6.20. [Mở bản xem thử 2.6.20](happy-chill-garden-v2620.html).

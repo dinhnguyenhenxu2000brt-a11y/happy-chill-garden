@@ -84,13 +84,15 @@ const SeasonalArt=(()=>{
   if(weather==='clear'||!alpha)return;
   const c=r.ctx;
   c.globalAlpha=alpha;
-  wash(c,weather==='snow'?['#dbeaf3',.21,'#d6e4eb',.09]:['#94b0c3',.18,'#a9bec1',.08],height,1);
+  const colors=FarmArt.assetFor(weather)?.colors;
+  if(!colors)return;
+  wash(c,colors.wash,height,1);
   if(weather==='rain'){
-   c.strokeStyle='#e5f4ff91';c.lineWidth=1.15;
+   c.strokeStyle=colors.particle;c.lineWidth=1.15;
    if(time===null)c.stroke(precipitationPath(weather,height,compact));
    else movingPrecip(c,weather,height,compact,time);
   }else if(weather==='snow'){
-   c.fillStyle='#f4fcffad';
+   c.fillStyle=colors.particle;
    if(time===null)c.fill(precipitationPath(weather,height,compact));
    else movingPrecip(c,weather,height,compact,time);
   }

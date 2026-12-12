@@ -2,7 +2,7 @@
 const FarmArt = (() => {
   const image = new Image();
   const script = document.currentScript;
-  const textures = [];
+  const textures=new Map();
   const world = {left:-260,top:-200,right:1260,bottom:900,originX:90,originY:85};
   const terrain = {
     farm:[[500,112],[810,269],[441,457],[131,299]],
@@ -69,54 +69,166 @@ const FarmArt = (() => {
     return 'meadow';
   }
   const edgeScenery=[
-    ['tree',-206,-88,151],['tree',-169,6,125,true],[7,-208,88,59],[8,-218,151,81],
-    ['tree',136,-104,148],['tree',214,-142,126,true],[6,190,-27,58],[8,266,-23,62],
-    [9,364,-105,70],[7,391,-83,49],[7,687,-81,51],
-    ['tree',764,-101,158],['tree',893,-148,154,true],[8,925,-76,64],[7,868,-29,51],
-    ['tree',938,74,110],[9,1045,85,71,true],[7,1125,47,54],[8,1195,124,67],
-    ['tree',1207,184,115,true],[6,1217,198,52],[7,1120,167,45],
-    [9,-221,265,77],[7,-169,302,54],[8,-210,530,92],['tree',-174,560,150],
-    [7,-97,537,49],[8,-204,670,72],['tree',-186,746,134,true],
-    ['tree',110,805,154],[8,78,858,81],[9,142,667,72],[6,285,653,54],
-    [7,415,695,53],['tree',326,874,156,true],[8,243,886,79],[6,471,878,67],
-    [7,762,863,66],[8,923,821,91],['tree',1056,776,162],[7,1126,722,56],
-    ['tree',1190,719,149,true],[6,1228,797,74],[8,1106,866,69],[9,1022,879,82]
+    ['tree',-206,-88,151],['tree',-169,6,125,true],['meadow-flowers',-208,88,59],['rocks',-218,151,81],
+    ['tree',136,-104,148],['tree',214,-142,126,true],['hydrangea',190,-27,58],['rocks',266,-23,62],
+    ['fence',364,-105,70],['meadow-flowers',391,-83,49],['meadow-flowers',687,-81,51],
+    ['tree',764,-101,158],['tree',893,-148,154,true],['rocks',925,-76,64],['meadow-flowers',868,-29,51],
+    ['tree',938,74,110],['fence',1045,85,71,true],['meadow-flowers',1125,47,54],['rocks',1195,124,67],
+    ['tree',1207,184,115,true],['hydrangea',1217,198,52],['meadow-flowers',1120,167,45],
+    ['fence',-221,265,77],['meadow-flowers',-169,302,54],['rocks',-210,530,92],['tree',-174,560,150],
+    ['meadow-flowers',-97,537,49],['rocks',-204,670,72],['tree',-186,746,134,true],
+    ['tree',110,805,154],['rocks',78,858,81],['fence',142,667,72],['hydrangea',285,653,54],
+    ['meadow-flowers',415,695,53],['tree',326,874,156,true],['rocks',243,886,79],['hydrangea',471,878,67],
+    ['meadow-flowers',762,863,66],['rocks',923,821,91],['tree',1056,776,162],['meadow-flowers',1126,722,56],
+    ['tree',1190,719,149,true],['hydrangea',1228,797,74],['rocks',1106,866,69],['fence',1022,879,82]
   ];
-  const anchor = {x:.5,y:1};
-  const makeObject = (id,type,sprite,x,y,size,options={})=>({
-    id,type,sprite,x,y,size,anchor,depth:y,...options
+  const anchor=Object.freeze({x:.5,y:1});
+  const buildingHit=Object.freeze({left:.10,top:.29,right:.90,bottom:.96});
+  const categories=Object.freeze({
+    tree:'Cây xanh',bush:'Bụi cây',grass:'Thảm cỏ',flower:'Hoa trang trí',building:'Công trình',
+    fence:'Hàng rào',path:'Đường đi và đất',water:'Mặt nước',bridge:'Cầu',rock:'Đá trang trí',
+    light:'Đèn',decoration:'Ghế và vật trang trí',character:'Nhân vật',crop:'Cây trồng',effect:'Hiệu ứng môi trường'
   });
-  const buildingHit = {left:.10,top:.29,right:.90,bottom:.96};
+  const placement=Object.freeze({zones:Object.freeze(['decoration']),scale:Object.freeze([.8,1.2]),
+    orientation:'mirror-x',overlap:'reject'});
+  const surfaceSeason=Object.freeze(['spring','summer','autumn','winter']);
+  const homeLevels=Object.freeze([
+    {size:146,tint:''},{size:150,tint:'sepia(.18) saturate(1.25)'},{size:154,tint:'hue-rotate(322deg) saturate(1.18)'},
+    {size:158,tint:'hue-rotate(23deg) saturate(.82)'},{size:162,tint:'hue-rotate(42deg) saturate(.58)'}
+  ].map(Object.freeze));
+  const registry=new Map();
+  function addAsset(id,name,category,ref,size,options={}){
+    const {decorate=false,width=size*.45,depth=size*.2,...display}=options;
+    registry.set(id,Object.freeze({
+      id,get name(){return typeof name==='function'?name():name;},category,ref:Object.freeze(ref),size,anchor,foot:anchor,
+      footprint:Object.freeze({width,depth}),interaction:null,animation:null,seasonal:null,
+      placement:decorate?placement:null,...display
+    }));
+  }
+  function atlas(id,name,category,cell,size,options){
+    addAsset(id,name,category,{kind:'atlas',cell},size,options);
+  }
+  function surface(id,name,category,cell,mirror=false,animation=null){
+    addAsset(id,name,category,{kind:'material',cell,mirror},256,{seasonal:surfaceSeason,animation});
+  }
+  const sway=Object.freeze({kind:'sway',period:830,strength:.022});
+  const ripple=Object.freeze({kind:'flow',period:1720});
+  const glow=Object.freeze({kind:'glow',mode:'night'});
+  const seasonalTrees=Object.freeze(['tree-spring','tree-summer','tree-autumn','tree-summer']);
+  atlas('home','Nhà','building',0,146,{interaction:buildingHit,levels:homeLevels});
+  atlas('warehouse','Kho','building',0,146,{interaction:buildingHit,flip:true,tint:'sepia(.62) saturate(.85)'});
+  atlas('market','Quầy nông sản','building',1,120);
+  atlas('bridge','Cầu gỗ','bridge',2,144);
+  atlas('tree-summer','Cây quả tán xanh','tree',3,146,{decorate:true,animation:sway,seasonal:seasonalTrees});
+  atlas('tree-spring','Cây hoa xuân','tree',4,146,{decorate:true,animation:sway});
+  atlas('tree-autumn','Cây lá vàng','tree',5,146,{decorate:true,animation:sway});
+  atlas('hydrangea','Bụi cẩm tú cầu','bush',6,67,{decorate:true,animation:sway,seasonal:surfaceSeason});
+  atlas('meadow-flowers','Cỏ hoa dại','flower',7,52,{decorate:true,animation:sway,seasonal:surfaceSeason});
+  atlas('rocks','Cụm đá ven cỏ','rock',8,73,{decorate:true});
+  atlas('fence','Hàng rào gỗ','fence',9,82,{decorate:true,width:57,depth:13});
+  atlas('stepping-stones','Phiến đá lối đi','path',10,51,{decorate:true});
+  atlas('pond','Ao nhỏ viền đá','water',11,161,{animation:ripple});
+  surface('grass-texture','Nền thảm cỏ','grass',28,true);
+  surface('soil-texture','Nền đất nâu','path',29);
+  surface('trail-texture','Mặt đường lát đá','path',30);
+  surface('water-texture','Vân mặt nước','water',31,true,ripple);
+  atlas('resident','Cư dân nông trại','character',47,138,{animation:Object.freeze({kind:'walk'})});
+  atlas('sprout','Mầm hai lá','crop',12,32);
+  atlas('seedling','Cây non','crop',13,42);
+  atlas('sprout-alt','Mầm nhú','crop',46,32);
+  addAsset('flowers',()=>DECOR.flowers.name,'flower',{kind:'vector'},80,{decorate:true,width:66,depth:18});
+  addAsset('bench',()=>DECOR.bench.name,'decoration',{kind:'vector'},58,{decorate:true,width:52,depth:22});
+  addAsset('lantern',()=>DECOR.lantern.name,'light',{kind:'vector'},68,{decorate:true,animation:glow,width:18,depth:12});
+  addAsset('ripple','Gợn nước','effect',{kind:'effect'},24,{animation:ripple});
+  addAsset('lamp-glow','Ánh đèn ấm','effect',{kind:'effect'},20,{animation:glow});
+  const weatherColors=Object.freeze({
+    rain:Object.freeze({wash:['#94b0c3',.18,'#a9bec1',.08],particle:'#e5f4ff91'}),
+    snow:Object.freeze({wash:['#dbeaf3',.21,'#d6e4eb',.09],particle:'#f4fcffad'})
+  });
+  for(const [id,name] of [['rain','Mưa'],['snow','Tuyết']]){
+    addAsset(id,name,'effect',{kind:'effect'},48,{colors:weatherColors[id],animation:Object.freeze({kind:'precipitation'})});
+  }
+  const ripe = {
+    carrot: 14, corn: 15, lettuce: 16, tomato: 17, eggplant: 18,
+    strawberry: 19, pumpkin: 20, watermelon: 21, apple: 22, sunflower: 23,
+    rose: 24, lavender: 25, orchid: 26, succulent: 27,
+    potato: 32, purpleCabbage: 33, rice: 34, sugarcane: 35, orange: 36,
+    banana: 37, grape: 38, lotus: 39, cactus: 40, fern: 41, bonsai: 42,
+    heritageApricot: 43, blackTulip: 44, heritageChrysanthemum: 45
+  };
+  for(const [key,crop] of Object.entries(CROPS)){
+    const ref=Object.hasOwn(ripe,key)?{kind:'atlas',cell:ripe[key]}:{kind:'botanical'};
+    addAsset('crop:'+key,crop.name,'crop',ref,96,{crop:key});
+  }
+  const assets=Object.freeze([...registry.values()]);
+  const assetFor=id=>registry.get(id)||null;
+  function assetVariant(id,season){
+    const base=assetFor(id),variant=assetFor(base?.seasonal?.[season]);
+    return variant?.category===base?.category&&variant?variant:base;
+  }
+  const atlasAvailable=asset=>asset?.ref.kind==='atlas'&&Number.isInteger(asset.ref.cell)&&asset.ref.cell>=0&&asset.ref.cell<48;
+  const makeObject=(id,type,assetId,x,y,size,options={})=>{
+    const visual=assetFor(assetId);
+    const pivot=visual?.anchor??anchor;
+    const foot=visual?.foot??anchor;
+    return {id,type,assetId,x,y,size:size??visual?.size??48,anchor:pivot,
+      depth:y+(foot.y-pivot.y)*(size??visual?.size??48),interaction:visual?.interaction??null,
+      flip:visual?.flip===true,...options};
+  };
   const objects = [
-    makeObject('home','building',0,276,197,146,{interaction:buildingHit}),
-    makeObject('warehouse','building',0,777,254,146,{flip:true,interaction:buildingHit}),
-    makeObject('path-flowers','decoration',7,341,185,46),
-    makeObject('west-canopy','vegetation',3,158,158,146,{seasons:[4,3,5,3],sway:.022}),
-    makeObject('north-canopy','vegetation',3,798,172,132,{seasons:[4,3,5,3],sway:.017}),
-    makeObject('south-canopy','vegetation',3,202,487,137,{seasons:[4,3,5,3],sway:.019}),
-    makeObject('west-flowers','vegetation',8,120,373,80,{sway:.028}),
-    makeObject('east-flowers','vegetation',8,793,405,73,{sway:.024}),
-    makeObject('west-grass','vegetation',6,201,219,60,{sway:.026}),
-    makeObject('bank-grass','vegetation',6,535,552,67,{sway:.028}),
-    makeObject('pond-flowers','vegetation',7,429,531,52,{sway:.030}),
-    makeObject('west-meadow-grass','vegetation',6,-168,514,66,{sway:.024}),
-    makeObject('north-path-flowers','vegetation',7,416,-24,57,{sway:.027}),
-    makeObject('north-birch','vegetation',3,744,-48,125,{seasons:[4,3,5,3],sway:.018}),
-    makeObject('east-bank-flowers','vegetation',8,1151,177,72,{sway:.022}),
-    makeObject('south-path-grass','vegetation',6,476,728,71,{sway:.021}),
-    makeObject('south-bank-flowers','vegetation',7,807,856,66,{sway:.026})
+    makeObject('home','building','home',276,197,146),
+    makeObject('warehouse','building','warehouse',777,254,146),
+    makeObject('path-flowers','decoration','meadow-flowers',341,185,46),
+    makeObject('west-canopy','vegetation','tree-summer',158,158,146,{sway:.022}),
+    makeObject('north-canopy','vegetation','tree-summer',798,172,132,{sway:.017}),
+    makeObject('south-canopy','vegetation','tree-summer',202,487,137,{sway:.019}),
+    makeObject('west-flowers','vegetation','rocks',120,373,80,{sway:.028}),
+    makeObject('east-flowers','vegetation','rocks',793,405,73,{sway:.024}),
+    makeObject('west-grass','vegetation','hydrangea',201,219,60,{sway:.026}),
+    makeObject('bank-grass','vegetation','meadow-flowers',535,552,67,{sway:.028}),
+    makeObject('pond-flowers','vegetation','meadow-flowers',429,531,52,{sway:.030}),
+    makeObject('west-meadow-grass','vegetation','hydrangea',-168,514,66,{sway:.024}),
+    makeObject('north-path-flowers','vegetation','meadow-flowers',416,-24,57,{sway:.027}),
+    makeObject('north-birch','vegetation','tree-summer',744,-48,125,{sway:.018}),
+    makeObject('east-bank-flowers','vegetation','rocks',1151,177,72,{sway:.022}),
+    makeObject('south-path-grass','vegetation','meadow-flowers',476,728,64,{sway:.021}),
+    makeObject('south-bank-flowers','vegetation','meadow-flowers',807,856,66,{sway:.026})
+  ];
+  // Use the saved IDs and the established garden placements as-is.
+  const gardenObjects=[
+    makeObject('garden-flowers','decoration','flowers',280,142),
+    makeObject('garden-bench','decoration','bench',189,337),
+    makeObject('garden-lantern','decoration','lantern',736,395)
   ];
   const sceneCache=new Map();
-  function scene(tier=1){
-    if(!sceneCache.has(tier)){
-      const layers=objects.map(object=>{
-        const item=object.id==='home'?{...object,tier,size:object.size+(tier-1)*4}:{...object};
-        return {...item,bounds:objectBounds(item),hitBounds:item.interaction?objectHitBounds(item):null};
+  function computedObject(object){
+    return {...object,bounds:objectBounds(object),hitBounds:object.interaction?objectHitBounds(object):null};
+  }
+  function scene(tier=1,decor){
+    const level=Math.max(1,Math.min(5,Math.trunc(tier)||1));
+    const flags=gardenObjects.reduce((mask,o,i)=>mask|(decor?.[o.assetId]?1<<i:0),0);
+    const key=level*8+flags;
+    if(!sceneCache.has(key)){
+      const layers=objects.concat(gardenObjects.filter((_,i)=>flags&(1<<i))).map(object=>{
+        const sized=object.id==='home'?{...object,tier:level,size:homeLevels[level-1].size}:object;
+        return computedObject(sized);
       });
       layers.sort((a,b)=>a.depth-b.depth||a.id.localeCompare(b.id));
-      sceneCache.set(tier,{layers,buildings:layers.filter(object=>object.interaction)});
+      sceneCache.set(key,{layers,buildings:layers.filter(object=>object.interaction)});
     }
-    return sceneCache.get(tier);
+    return sceneCache.get(key);
+  }
+  function placementPreview(instanceId,assetId,x,y,{scale=1,flip=false}={},occupied=[]){
+    const asset=assetFor(assetId),policy=asset?.placement;
+    if(!policy||typeof instanceId!=='string'||!instanceId||!Number.isFinite(x)||!Number.isFinite(y)||
+      !Number.isFinite(scale)||scale<policy.scale[0]||scale>policy.scale[1]||typeof flip!=='boolean')return null;
+    const {width,depth}=asset.footprint;
+    const footprint={left:x-width*scale/2,top:y-depth*scale/2,right:x+width*scale/2,bottom:y+depth*scale/2};
+    if(!terrain.clearings.some(p=>footprint.left>=p.left&&footprint.right<=p.right&&footprint.top>=p.top&&footprint.bottom<=p.bottom))return null;
+    const overlaps=other=>other.id===instanceId||(other.footprint&&footprint.left<other.footprint.right&&
+      footprint.right>other.footprint.left&&footprint.top<other.footprint.bottom&&footprint.bottom>other.footprint.top);
+    if(occupied.some(overlaps))return null;
+    return computedObject(makeObject(instanceId,'decoration',assetId,x,y,asset.size*scale,{flip,footprint}));
   }
   function objectBounds(object){
     return {left:object.x-object.size*object.anchor.x,top:object.y-object.size*object.anchor.y,
@@ -127,16 +239,6 @@ const FarmArt = (() => {
     return {left:left+size*interaction.left,top:top+size*interaction.top,
       right:left+size*interaction.right,bottom:top+size*interaction.bottom};
   }
-  const homeTints=['','', 'sepia(.18) saturate(1.25)', 'hue-rotate(322deg) saturate(1.18)',
-    'hue-rotate(23deg) saturate(.82)', 'hue-rotate(42deg) saturate(.58)'];
-  const ripe = {
-    carrot: 14, corn: 15, lettuce: 16, tomato: 17, eggplant: 18,
-    strawberry: 19, pumpkin: 20, watermelon: 21, apple: 22, sunflower: 23,
-    rose: 24, lavender: 25, orchid: 26, succulent: 27,
-    potato: 32, purpleCabbage: 33, rice: 34, sugarcane: 35, orange: 36,
-    banana: 37, grape: 38, lotus: 39, cactus: 40, fern: 41, bonsai: 42,
-    heritageApricot: 43, blackTulip: 44, heritageChrysanthemum: 45
-  };
   let ready = false;
   const soilSprites = new Map();
   const propFilter = ['saturate(1.04) brightness(1.04)', 'saturate(1.12)', 'sepia(.12) saturate(.94)', 'saturate(.56) brightness(1.11)'];
@@ -151,9 +253,10 @@ const FarmArt = (() => {
         resolve(false);
         return;
       }
-      for (let index = 28; index < 32; index++) {
+      for(const asset of assets){
+        if(asset.ref.kind!=='material')continue;
+        const {cell:index,mirror:mirrored}=asset.ref;
         const tile = document.createElement('canvas');
-        const mirrored=index===28||index===31;
         tile.width=tile.height=mirrored?512:256;
         const paint=tile.getContext('2d'),[sx,sy]=cell(index);
         // Trim the atlas gutters and reflect the large terrain patterns across each seam.
@@ -161,7 +264,7 @@ const FarmArt = (() => {
           paint.setTransform(col?-1:1,0,0,row?-1:1,col*512,row*512);
           paint.drawImage(image,sx+5,sy+5,246,246,0,0,256,256);
         }
-        textures.push(tile);
+        textures.set(asset.id,tile);
       }
       ready = true;
       resolve(true);
@@ -170,36 +273,42 @@ const FarmArt = (() => {
     image.src = script?.dataset.atlas || 'assets/farm-atlas.webp';
   });
 
-  function stamp(c,index,x,y,size,flip=false,pivot=anchor) {
+  function stamp(c,id,x,y,size,flip=false,pivot=anchor) {
+    const asset=assetFor(id);
+    if(!ready||!atlasAvailable(asset))return false;
+    const [sx,sy]=cell(asset.ref.cell),inset=size/256;
     c.save();
-    c.translate(x, y);
-    if (flip) c.scale(-1, 1);
-    c.imageSmoothingQuality = "high";
-    c.drawImage(image, ...cell(index), 256, 256, -size*pivot.x, -size*pivot.y, size, size);
+    c.translate(x,y);
+    if(flip)c.scale(-1,1);
+    c.imageSmoothingQuality='high';
+    c.drawImage(image,sx+1,sy+1,254,254,-size*pivot.x+inset,-size*pivot.y+inset,size-2*inset,size-2*inset);
     c.restore();
+    return true;
   }
 
   function crop(c, kind, stage) {
     if (!ready) return false;
-    if (stage > 0 && !Object.hasOwn(ripe, kind)) return false;
+    const id='crop:'+kind;
+    const asset=assetFor(id);
+    if(!asset||(stage>0&&!atlasAvailable(asset)))return false;
     c.beginPath();
     c.ellipse(48, 77, [21, 24, 27, 30][stage], 4 + stage * .7, 0, 0, Math.PI * 2);
     c.fillStyle = '#38462d36';
     c.fill();
     if (stage === 0) {
-      const sprout = (kind.length + kind.charCodeAt(0)) % 2 ? 12 : 46;
+      const sprout = (kind.length + kind.charCodeAt(0)) % 2 ? 'sprout' : 'sprout-alt';
       stamp(c, sprout, 38, 75, 27);
       stamp(c, sprout, 56, 77, 31, true);
       return true;
     }
-    if (stage === 1 && Object.hasOwn(ripe, kind)) {
-      stamp(c, 13, 40, 77, 42);
-      stamp(c, 12, 64, 77, 26, true);
+    if (stage === 1) {
+      stamp(c, 'seedling', 40, 77, 42);
+      stamp(c, 'sprout', 64, 77, 26, true);
       return true;
     }
     c.save();
     if (stage === 2) c.filter = 'saturate(.76)';
-    stamp(c, ripe[kind], 48, 77, stage === 2 ? 64 : 82);
+    stamp(c, id, 48, 77, stage === 2 ? 64 : 82);
     c.restore();
     return true;
   }
@@ -277,7 +386,9 @@ const FarmArt = (() => {
   function material(c, key, path, opacity, transform) {
     c.save();
     c.globalAlpha = opacity;
-    const pattern = c.createPattern(textures[key], 'repeat');
+    const texture=textures.get(key);
+    if(!texture){c.restore();return;}
+    const pattern=c.createPattern(texture,'repeat');
     pattern.setTransform(new DOMMatrix(transform));
     c.fillStyle = pattern;
     c.fill(path);
@@ -298,7 +409,7 @@ const FarmArt = (() => {
     water.addColorStop(1, palette.water[1]);
     c.fillStyle = water;
     c.fill(path);
-    material(c, 3, path, winter ? .36 : .88, [.9, 0, 0, .67, 0, 0]);
+    material(c, 'water-texture', path, winter ? .36 : .88, [.9, 0, 0, .67, 0, 0]);
     c.save();
     c.clip(path);
     c.beginPath();
@@ -339,7 +450,7 @@ const FarmArt = (() => {
     light.addColorStop(1, colors[1]);
     c.fillStyle = light;
     c.fill(top);
-    material(c, 1, top, .33, [.43, .22, -.45, .23, index * 27, index * 9]);
+    material(c, 'soil-texture', top, .33, [.43, .22, -.45, .23, index * 27, index * 9]);
     c.lineWidth = 1;
     c.strokeStyle = colors[0];
     c.stroke(top);
@@ -358,7 +469,7 @@ const FarmArt = (() => {
     c.stroke(path);
     c.fillStyle=palette.path;
     c.fill(path);
-    material(c,2,path,.74,[.58,.28,-.55,.29,0,0]);
+    material(c,'trail-texture',path,.74,[.58,.28,-.55,.29,0,0]);
   }
 
   function ground(r, palette, soils) {
@@ -371,7 +482,7 @@ const FarmArt = (() => {
     wash.addColorStop(1, palette.grass[0]);
     c.fillStyle = wash;
     c.fill(land);
-    material(c, 0, land, winter ? .19 : .58, [.92, -.06, .08, .68, 0, 0]);
+    material(c, 'grass-texture', land, winter ? .19 : .58, [.92, -.06, .08, .68, 0, 0]);
 
     for(const grove of terrain.groves){
       const x=(grove.left+grove.right)/2,y=(grove.top+grove.bottom)/2;
@@ -395,7 +506,7 @@ const FarmArt = (() => {
     c.stroke(plot);
     c.fillStyle = palette.path;
     c.fill(plot);
-    material(c, 2, plot, .87, [.57, .29, -.57, .29, 16, 12]);
+    material(c, 'trail-texture', plot, .87, [.57, .29, -.57, .29, 16, 12]);
     const trails = [
       [[127, 278], [163, 253], [238, 216], [380, 136], [408, 150], [250, 241], [171, 286], [147, 303]],
       [[492, 138], [558, 96], [654, 123], [768, 192], [805, 261], [778, 280], [735, 211], [642, 155], [561, 123], [520, 154]],
@@ -407,66 +518,97 @@ const FarmArt = (() => {
 
     for (const h of r.hits) bed(r, h, soils[r.groundSoils?.[h.index]] || soils.loam);
 
-    const tree = season === 2 ? 5 : season === 0 ? 4 : 3;
+    const tree=seasonalTrees[season];
     const props = [
-      [3, 565, 135, 113, true],
-      [1, 650, 184, 120],
-      [8, 95, 226, 71], [10, 345, 158, 50],
-      [2, 141, 292, 144], [7, 227, 265, 44], [6, 168, 351, 68],
-      [8, 143, 403, 48], [7, 181, 382, 50], [7, 760, 309, 63],
-      [9, 209, 356, 86, true], [9, 261, 383, 82, true], [9, 314, 411, 82, true],
-      [9, 626, 427, 84], [9, 682, 400, 82], [9, 737, 374, 82],
-      [6, 228, 401, 77], [7, 280, 433, 58], [7, 730, 417, 52],
-      [2, 806, 465, 132, true], [8, 713, 485, 95], [8, 660, 530, 72, true], [7, 692, 468, 48],
-      [6, 345, 474, 70], [6, 613, 478, 78],
-      [11, 300, 579, 161], [tree, 132, 563, 149, true], [5, 526, 585, 132]
+      ['tree-summer', 565, 135, 113, true],
+      ['market', 650, 184, 120],
+      ['rocks', 95, 226, 71], ['stepping-stones', 345, 158, 50],
+      ['bridge', 141, 292, 144], ['meadow-flowers', 227, 265, 44], ['hydrangea', 168, 351, 68],
+      ['rocks', 143, 403, 48], ['meadow-flowers', 181, 382, 50], ['meadow-flowers', 760, 309, 63],
+      ['fence', 209, 356, 86, true], ['fence', 261, 383, 82, true], ['fence', 314, 411, 82, true],
+      ['fence', 626, 427, 84], ['fence', 682, 400, 82], ['fence', 737, 374, 82],
+      ['hydrangea', 228, 401, 77], ['meadow-flowers', 280, 433, 58], ['meadow-flowers', 730, 417, 52],
+      ['bridge', 806, 465, 132, true], ['rocks', 713, 485, 95], ['rocks', 660, 530, 72, true], ['meadow-flowers', 692, 468, 48],
+      ['hydrangea', 345, 474, 70], ['hydrangea', 613, 478, 78],
+      ['pond', 300, 579, 161], [tree, 132, 563, 149, true], ['tree-autumn', 526, 585, 132]
     ];
     for(const [sprite,...placement] of edgeScenery)props.push([sprite==='tree'?tree:sprite,...placement]);
     props.sort((a,b)=>a[2]-b[2]);
     c.filter = propFilter[season];
     for (const prop of props) {
       const [id, x, y, size] = prop;
-      if (id <= 5 || id === 9) r.ellipse(x + size * .06, y - 3, size * .29, size * .067, '#3b47302b');
+      if(['building','bridge','tree','fence'].includes(assetFor(id)?.category)) r.ellipse(x + size * .06, y - 3, size * .29, size * .067, '#3b47302b');
       stamp(c,...prop);
     }
     c.filter = 'none';
   }
 
+  function waterRipple(r,x,y,width,night=false){
+    r.ellipse(x,y,width,1.1,night?'#ceddeb38':'#fff9d668');
+  }
+  function lampGlow(r,x,y){
+    r.ellipse(x,y,10,8,'#ffce6b32');
+    r.ellipse(x,y,2.6,3.8,'#ffe2a5');
+  }
+  function vectorDecor(r,id,w){
+    if(id==='flowers'){
+      for(let i=0;i<5;i++)r.flower(-30+i*15,-i*7);
+    }else if(id==='bench'){
+      r.poly([[-27,-25],[11,-6],[26,-15],[-12,-34]],'#b9824d','#795338');
+      r.line([[-22,-25],[-22,-14]],'#785134',4);
+      r.line([[16,-11],[16,0]],'#785134',4);
+      r.line([[-23,-33],[15,-14]],'#e5b47b',5);
+    }else if(id==='lantern'){
+      r.line([[0,0],[0,-45]],'#70533b',4);
+      r.ellipse(0,-47,10,12,'#f9dc80');
+      r.poly([[-12,-56],[0,-66],[12,-56]],'#59634e');
+      if(w.night)lampGlow(r,0,-47);
+    }
+  }
+  function fallbackObject(r,object,asset){
+    const {type,x,y,size}=object,c=r.ctx;
+    if(type==='building'){
+      c.save();c.translate(x,y);c.scale(size/176,size/176);r.house(0,-18);c.restore();
+    }else if(asset?.category==='tree')r.tree(x,y,size/146);
+    else r.flower(x,y);
+  }
   function drawObject(r,object,w,now,motion){
-    const {id,type,sprite,x,y,size,flip,anchor,tier}=object,c=r.ctx;
-    if(!ready){
-      if(type==='building'){
-        c.save();c.translate(x,y);c.scale(size/176,size/176);
-        r.house(0,-18);c.restore();
-      }
-      else if(type==='decoration')r.flower(x,y);
+    const {type,assetId,x,y,size,flip,anchor,tier}=object,c=r.ctx;
+    const asset=assetFor(assetId);
+    if(asset?.ref.kind==='vector'){
+      c.save();c.translate(x,y);c.scale((flip?-1:1)*size/asset.size,size/asset.size);
+      vectorDecor(r,assetId,w);c.restore();
+      return;
+    }
+    if(!ready||!atlasAvailable(asset)){
+      fallbackObject(r,object,asset);
       return;
     }
     c.save();
     if(type==='building'){
       r.ellipse(x+size*.06,y-3,size*.29,size*.067,'#3b47302b');
       c.filter=propFilter[w.season];
-      if(id==='home'){
-        c.save();
-        if(homeTints[tier])c.filter+=' '+homeTints[tier];
-        stamp(c,sprite,x,y,size,flip,anchor);
-        c.restore();
-        if (tier >= 2) stamp(c, 7, x - 45, y - 2, 38);
-        if (tier >= 3) stamp(c, 7, x + 43, y + 1, 34, true);
-        if (tier >= 4) stamp(c, 10, x - 52, y + 8, 51);
-        if (tier >= 5) stamp(c, 8, x + 47, y + 11, 56);
-      }else{
-        c.save();
-        c.filter += ' sepia(.62) saturate(.85)';
-        stamp(c,sprite,x,y,size,flip,anchor);
-        c.restore();
-        stamp(c,10,x+40,y+4,42);
-      }
+      const tint=asset.levels?.[(tier||1)-1]?.tint||asset.tint;
+      c.save();
+      if(tint)c.filter+=' '+tint;
+      stamp(c,assetId,x,y,size,flip,anchor);
+      c.restore();
+      if(assetId==='home'){
+        if(tier>=2)stamp(c,'meadow-flowers',x-45,y-2,38);
+        if(tier>=3)stamp(c,'meadow-flowers',x+43,y+1,34,true);
+        if(tier>=4)stamp(c,'stepping-stones',x-52,y+8,51);
+        if(tier>=5)stamp(c,'rocks',x+47,y+11,56);
+      }else if(assetId==='warehouse')stamp(c,'stepping-stones',x+40,y+4,42);
     }else{
-      const variant=object.seasons?.[w.season]??sprite;
-      if(type==='vegetation'&&sprite===3)r.ellipse(x+size*.06,y-3,size*.29,size*.067,'#3b47302b');
+      const season=asset.seasonal?.[w.season];
+      const variant=assetVariant(assetId,w.season).id;
+      if(asset.category==='tree')r.ellipse(x+size*.06,y-3,size*.29,size*.067,'#3b47302b');
+      if(season&&variant===assetId)c.filter=propFilter[w.season];
       c.translate(x,y);
-      if(motion&&object.sway)c.transform(1,0,Math.sin(now/830+x)*object.sway,1,0,0);
+      if(motion&&asset.animation?.kind==='sway'){
+        const {period,strength}=asset.animation;
+        c.transform(1,0,Math.sin(now/period+x)*(object.sway??strength),1,0,0);
+      }
       stamp(c,variant,0,0,size,flip,anchor);
     }
     c.restore();
@@ -482,7 +624,7 @@ const FarmArt = (() => {
     c.save();
     c.translate(x,y);
     c.rotate(step*.012+(action==='plant' ? .08 : 0));
-    stamp(c,47,0,-Math.abs(step)*3,138,flip);
+    stamp(c,'resident',0,-Math.abs(step)*3,assetFor('resident').size,flip);
     c.restore();
     const d=flip?-1:1;
     if(action==='water'){
@@ -494,5 +636,68 @@ const FarmArt = (() => {
     }
   }
 
-  return {loaded,world,terrain,landscapeZone,scene,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
+  function drawPreview(canvas,asset,season,tier){
+    const c=canvas.getContext('2d');
+    const w={season,night:false};
+    const r=Object.create(renderer);
+    r.ctx=c;r.groundSeason=season;
+    c.clearRect(0,0,canvas.width,canvas.height);
+    const center=canvas.width/2,feet=canvas.height-10;
+    const {kind}=asset.ref;
+    if(asset.crop){
+      c.drawImage(BotanicalArt.sprite(asset.crop,3),center-50,10,100,100);
+    }else if(kind==='material'&&textures.has(asset.id)){
+      c.drawImage(textures.get(asset.id),center-46,12,92,92);
+    }else if(kind==='effect'){
+      if(asset.id==='lamp-glow')lampGlow(r,center,feet-40);
+      else if(asset.id==='ripple'){
+        for(let i=0;i<4;i++)waterRipple(r,center+(i%2)*10-5,35+i*12,10+i*2,true);
+      }else{
+        c.fillStyle='#688ea2';c.fillRect(center-44,12,88,82);
+        for(let i=0;i<10;i++){
+          const x=center-37+(i*17)%76,y=23+(i*13)%60;
+          if(asset.id==='rain')r.line([[x,y],[x-3,y+8]],asset.colors.particle,1.4);
+          else r.ellipse(x,y,2,2,asset.colors.particle);
+        }
+      }
+    }else{
+      const type=asset.category==='building'?'building':'decoration';
+      const o=makeObject('preview',type,asset.id,center,feet,Math.min(114,asset.levels?.[tier-1]?.size??asset.size),{tier});
+      drawObject(r,o,w,0,false);
+    }
+  }
+  function initPreview(){
+    const panel=$('assetPreview'),group=$('assetGroup'),item=$('assetItem'),season=$('assetSeason');
+    const level=$('assetTier'),canvas=$('assetCanvas'),facts=$('assetFacts');
+    let initialized=false;
+    function show(){
+      const asset=assetFor(item.value);
+      if(!panel.open||!asset)return;
+      level.parentElement.hidden=!asset.levels;
+      const tier=Number(level.value),size=asset.levels?.[tier-1]?.size??asset.size;
+      const variant=assetVariant(asset.id,Number(season.value));
+      facts.textContent=asset.name+' · '+categories[asset.category]+' · '+size+' đơn vị'+
+        (variant.id!==asset.id?' · '+variant.name:'')+
+        (asset.placement?' · Có thông số bố trí':'');
+      canvas.setAttribute('aria-label',facts.textContent);
+      drawPreview(canvas,asset,Number(season.value),tier);
+    }
+    function list(){
+      item.replaceChildren(...assets.filter(asset=>asset.category===group.value).map(asset=>new Option(asset.name,asset.id)));
+      show();
+    }
+    panel.addEventListener('toggle',()=>{
+      if(!panel.open)return;
+      if(!initialized){
+        initialized=true;
+        group.append(...Object.entries(categories).map(([id,name])=>new Option(name,id)));
+        group.onchange=list;item.onchange=season.onchange=level.onchange=show;
+        list();
+      }else show();
+    });
+    loaded.then(show);
+  }
+
+  return {loaded,world,terrain,landscapeZone,scene,assets,categories,assetFor,assetVariant,placementPreview,
+    initPreview,waterRipple,lampGlow,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
 })();

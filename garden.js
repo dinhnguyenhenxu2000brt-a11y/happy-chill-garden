@@ -69,4 +69,3 @@ function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',D
  $('badgeGroup').onchange=$('badgeStatus').onchange=syncGarden;
  $('gardenPanel').addEventListener('toggle',syncGarden);$('achievements')?.addEventListener('toggle',syncGarden);}
 // Decorations occupy margins, not crop hit areas. No continuous animation.
-function drawGardenDecor(r,d){if(!d)return;if(d.flowers){for(let i=0;i<5;i++)r.flower(250+i*15,142-i*7);}if(d.bench){r.poly([[175,285],[213,304],[228,295],[190,276]],'#b9824d','#795338');r.line([[180,285],[180,296]],'#785134',4);r.line([[218,299],[218,310]],'#785134',4);r.line([[179,277],[217,296]],'#e5b47b',5);}if(d.lantern){r.line([[736,395],[736,350]],'#70533b',4);r.ellipse(736,348,10,12,'#f9dc80');r.poly([[724,339],[736,329],[748,339]],'#59634e');}}

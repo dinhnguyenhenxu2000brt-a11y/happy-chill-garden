@@ -33,14 +33,14 @@ function drawLivingGround(r,w,now){
  const visible=livingView(r),motion=livingCanDraw();
  if(!FarmArt.ready||!motion)return;
  const time=now/1000,compact=environmentCompact();
- const streams=FarmArt.terrain.ripples;
+ const streams=FarmArt.terrain.ripples,flowPeriod=FarmArt.assetFor('ripple').animation.period;
  for(let i=0;i<streams.length;i++){
   if(compact&&i%2)continue;
   const [x,y,dx,dy]=streams[i];
   if(!visible(x,y,32))continue;
-  const mix=(time*.58+i*.31)%1;
+  const mix=(time*1000/flowPeriod+i*.31)%1;
   const size=4+Math.sin(mix*Math.PI)*9;
-  r.ellipse(x+dx*mix,y+dy*mix,size,1.1,w.night?'#ceddeb38':'#fff9d668');
+  FarmArt.waterRipple(r,x+dx*mix,y+dy*mix,size,w.night);
  }
  const pondX=306,pondY=542;
  if(visible(pondX,pondY,20)){
@@ -62,8 +62,7 @@ function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?liv
    const lamps=[[650,153],...buildings.map(o=>[o.x,o.y-o.size*.26])];
    const visible=livingView(r);
    for(const [x,y] of lamps)if(visible(x,y,12)){
-    r.ellipse(x,y,10,8,'#ffce6b32');
-    r.ellipse(x,y,2.6,3.8,'#ffe2a5');
+    FarmArt.lampGlow(r,x,y);
    }
   }
   return;
