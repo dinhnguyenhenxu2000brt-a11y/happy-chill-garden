@@ -23,9 +23,9 @@ const CropCatalog = (() => {
   return {key,crop,group,rank,soils,seasons,region,search};
  });
  const ingredients=new Set(Object.values(PRODUCTS).flatMap(recipe=>Object.keys(recipe.inputs)));
- const categories={home:'Nhà cửa',wear:'Trang phục & phụ kiện',flower:'Hoa',crop:'Nông sản',seed:'Hạt giống',ingredient:'Nguyên liệu',care:'Chăm sóc',product:'Chế biến',special:'Đặc biệt'};
+ const categories={home:'Nhà cửa',wear:'Trang phục & phụ kiện',flower:'Hoa',ornamental:'Cây cảnh',crop:'Nông sản',seed:'Hạt giống',ingredient:'Nguyên liệu',care:'Chăm sóc',product:'Chế biến',special:'Đặc biệt'};
  const stockRows=[
-  ...rows.map(row=>({...row,type:'crop',types:['crop',...(row.crop.category==='flower'?['flower']:[]),...(ingredients.has(row.key)?['ingredient']:[]),...(localCrop(row.key)?['special']:[])]})),
+  ...rows.map(row=>({...row,type:'crop',types:['crop',...(['flower','ornamental'].includes(row.group)?[row.group]:[]),...(ingredients.has(row.key)?['ingredient']:[]),...(localCrop(row.key)?['special']:[])]})),
   ...rows.map(row=>({...row,type:'seed',types:['seed'],search:row.search+' hat giong'})),
   {key:'fertilizer',crop:{...GOODS.fertilizer,price:GOODS.fertilizer.cost},type:'care',types:['care'],search:'phan bon cham soc',rank:0,region:regions.farm},
   ...Object.entries(PRODUCTS).map(([key,item])=>({
@@ -40,6 +40,12 @@ const CropCatalog = (() => {
   }));
  }
  stockRows.push(...ownershipRows(HomeCore.items,'home','🏡'),...ownershipRows(CharacterCore.items,'wear','👕'));
+ function stockDetail(row,qty){
+  const category=row.type==='crop'&&['flower','ornamental'].includes(row.group)?groupNames[row.group]:categories[row.type];
+  const price=unitPrice(row);
+  return qty+' · '+category+(row.group?' · '+badges[rarity(row.key)]:'')+
+   (Number.isFinite(price)?' · '+money(price)+'/đơn vị':'');
+ }
  const unitPrice=row=>row.type==='seed'?row.crop.cost:['crop','flower'].includes(row.type)?marketCropOffer(row.key).unit:row.crop.price;
  function inventoryQty(row){
   if(row.type==='home')return HomeCore.get(state).stock[row.key]||0;
@@ -146,11 +152,7 @@ const CropCatalog = (() => {
     render('seed');
    };
   }else{
-   const description=()=>{
-    const qty=inventoryQty(row);
-    const price=unitPrice(row);
-    return 'Đang có '+qty+' · '+categories[row.type]+' · '+money(price)+'/đơn vị';
-   };
+   const description=()=>stockDetail(row,'Đang có '+inventoryQty(row));
    if(row.type==='crop'){
     node.dataset.crop=key;
     sell=document.createElement('button');
@@ -186,7 +188,7 @@ const CropCatalog = (() => {
    const enabled=new Set(['crop','seed','care']);
    if(FeatureUnlock.available('home',state))enabled.add('home');
    if(FeatureUnlock.available('character',state))enabled.add('wear');
-   if(rows.some(({key,crop})=>crop.category==='flower'&&(unlocked(state,key)||state.inventory[key])))enabled.add('flower');
+   for(const group of ['flower','ornamental'])if(rows.some(row=>row.group===group&&(unlocked(state,row.key)||state.inventory[row.key])))enabled.add(group);
    if(FeatureUnlock.available('productionPanel',state)){enabled.add('ingredient');enabled.add('product');}
    if(rows.some(({key})=>localCrop(key)&&(unlocked(state,key)||state.inventory[key])))enabled.add('special');
    for(const option of $('stockType').options)option.hidden=option.value!=='all'&&!enabled.has(option.value);
@@ -248,7 +250,7 @@ const CropCatalog = (() => {
    const card=view.nodes.get(itemKey),id=rarity(key);
    const availability=qty?(isSeed?'Có '+qty+' hạt':'× '+qty):open?(isSeed?'Chưa có hạt':'Chưa sở hữu'):'Chưa mở khóa';
    const label=isSeed?money(crop.cost)+' · '+crop.seconds+' giây · '+(open?(qty?'Có '+qty+' · ':'')+badges[rarity(key)]:'Cấp '+(crop.level||1)+' · '+badges[rarity(key)])
-    :availability+' · '+categories[row.type]+' · '+money(unitPrice(row))+'/đơn vị';
+    :stockDetail(row,availability);
    if(card.detail.textContent!==label)card.detail.textContent=label;
    const title=badges[id]+' · '+row.region+(row.soils?' · '+row.soils.map(s=>SOIL_BY_ID[s].name).join(', '):'');
    if(card.node.dataset.stock!==ownership)card.node.dataset.stock=ownership;

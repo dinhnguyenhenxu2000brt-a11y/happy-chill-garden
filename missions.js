@@ -8,8 +8,9 @@ function missionStatus(s,m){
 function missionAvailable(s,m){return FeatureUnlock.available(m.feature||'farm',s);}
 function missionRewards(s){return MISSIONS.filter(m=>missionAvailable(s,m)&&missionStatus(s,m)==='ready');}
 function syncMissions(now=Date.now()){
+ if(typeof Endless!=='undefined')Endless.sync(state,now);
  const visible=MISSIONS.filter(m=>missionAvailable(state,m));
- const rewards=missionRewards(state), newRewards=farmMissionRewardCount(state,now);
+ const rewards=missionRewards(state), newRewards=farmMissionRewardCount(state,now)+(typeof Endless==='undefined'?0:Endless.questRewards());
  const next=rewards[0]||visible.find(m=>missionStatus(state,m)==='active');
  const brief=$('missionBrief');
  brief.hidden=!next&&!newRewards;
@@ -20,6 +21,7 @@ function syncMissions(now=Date.now()){
  if($('missionCount').textContent!==count)$('missionCount').textContent=count;
  if(!$('missions').open)return rewards.length+newRewards;
  syncFarmMissions(now);
+ if(typeof Endless!=='undefined')Endless.renderQuests(now);
  const nextLevel=2+Math.floor(state.xp/100);
  $('xpProgress').textContent='Còn '+(100-state.xp%100)+' XP để lên cấp '+nextLevel+'.';
  const list=$('missionList');
@@ -88,6 +90,7 @@ function recordFarmProgress(s,event,amount=1,crop='',now=Date.now()){
  const add=(counts,key,n)=>{counts[key]=Math.min(Number.MAX_SAFE_INTEGER,(counts[key]||0)+n);};
  const variety=list=>{if(event==='plant'&&Object.hasOwn(CROPS,crop)&&!list.includes(crop))list.push(crop);};
  add(b.total,event,amount);variety(b.varieties);
+ if(typeof Endless!=='undefined')Endless.record(s,event,amount,crop,now);
  if(event.endsWith('Cost')||event.startsWith('home')||event.startsWith('avatar'))return;
  for(const mode of FARM_PERIODS){
   const id=farmPeriod(mode,now),old=b.periods[mode];
@@ -144,6 +147,7 @@ function claimFarmMission(s,id,now=Date.now()){
  if(m.mode==='once')b.claimed.push(id);else b.periods[m.mode].claimed.push(id);
  s.coins+=m.reward;
  if(m.mode==='day')recordFarmProgress(s,'daily',1,'',now);
+ if(m.mode==='season'&&typeof Endless!=='undefined')Endless.recordSeason(s,now);
  return true;
 }
 function farmMissionRewardCount(s,now=Date.now()){

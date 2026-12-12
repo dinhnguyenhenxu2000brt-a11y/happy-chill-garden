@@ -3,17 +3,68 @@ let livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livin
 function livingPhase(now){return now%60000/250;}
 function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+4*s,y-2*s],[x+8*s,y+2*s]],'#567469',1.6*s);}
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
+const residentPath=[[777,345],[765,373],[736,389]];
+let livingGesture=null;
+function livingReact(action){
+ if(!livingCanDraw()||!FarmArt.ready||!['plant','water','harvest'].includes(action))return;
+ const now=Date.now();
+ livingGesture={action,at:now,actor:livingResident(now)};
+}
 function livingResident(now){
  if(typeof FarmArt==='undefined'||!FarmArt.ready)return null;
- const phase=livingCanDraw()?livingPhase(now):0;
- const drift=Math.sin(phase*Math.PI/24)*14;
- return {x:661+drift,y:214+drift*.5};
+ const motion=livingCanDraw();
+ if(motion&&livingGesture&&now-livingGesture.at<570){
+  return {...livingGesture.actor,step:0,action:livingGesture.action};
+ }
+ livingGesture=null;
+ const seconds=now/1000;
+ const walk=motion?(1-Math.cos(seconds*.52)):0;
+ const i=Math.min(residentPath.length-2,Math.floor(walk));
+ const amt=walk-i;
+ const [a,b]=[residentPath[i],residentPath[i+1]];
+ return {x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
+  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0};
+}
+function livingView(r){
+ const {left,top,right,bottom}=r.worldViewport();
+ return (x,y,size=16)=>x+size>=left&&x-size<=right&&y+size>=top&&y-size<=bottom;
+}
+function drawLivingGround(r,w,now){
+ const visible=livingView(r),motion=livingCanDraw();
+ if(!FarmArt.ready||!motion)return;
+ const time=now/1000,compact=environmentCompact();
+ const streams=[
+  [107,176,7,13],[135,243,7,12],[148,323,-6,13],[88,415,-6,10],
+  [872,330,-13,10],[823,409,-14,11],[771,485,-13,10],[680,563,-13,8]
+ ];
+ for(let i=0;i<streams.length;i++){
+  if(compact&&i%2)continue;
+  const [x,y,dx,dy]=streams[i];
+  if(!visible(x,y,32))continue;
+  const mix=(time*.58+i*.31)%1;
+  const size=4+Math.sin(mix*Math.PI)*9;
+  r.ellipse(x+dx*mix,y+dy*mix,size,1.1,w.night?'#ceddeb38':'#fff9d668');
+ }
+ const pondX=306,pondY=542;
+ if(visible(pondX,pondY,20)){
+  const pulse=(time*.52)%1;
+  r.line([[pondX-12-pulse*6,pondY],[pondX,pondY+2+pulse*2],[pondX+12+pulse*6,pondY]],'#e2f8ef81',1);
+ }
+ if(w.season===2&&!w.night){
+  for(let i=0;i<(compact?3:6);i++){
+   const x=103+(time*8+i*15)%125,y=171+i*19+Math.sin(time+i)*7;
+   if(visible(x,y))r.ellipse(x,y,2.7,1.2,'#c68e54a8');
+  }
+ }
 }
 function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?livingPhase(now):0;
  const night=SeasonalArt.phase(w.hour)==='night';
  if(typeof FarmArt!=='undefined'&&FarmArt.ready){
   if(night){
-   for(const [x,y] of [[282,162],[650,153],[771,225]]){
+   const buildings=FarmArt.scene(s.home?.level||1).buildings;
+   const lamps=[[650,153],...buildings.map(o=>[o.x,o.y-o.size*.26])];
+   const visible=livingView(r);
+   for(const [x,y] of lamps)if(visible(x,y,12)){
     r.ellipse(x,y,10,8,'#ffce6b32');
     r.ellipse(x,y,2.6,3.8,'#ffe2a5');
    }
@@ -80,7 +131,7 @@ function livingCanDraw(){
 function livingLoop(t){
  livingFrame=0;
  if(!livingCanDraw())return;
- if(t-livingLast>=(environmentCompact()?250:100)){livingLast=t;requestDraw();}
+ if(t-livingLast>=(environmentCompact()?250:100)){livingLast=t;requestDraw(true);}
  livingFrame=requestAnimationFrame(livingLoop);
 }
 function syncLivingWorld(now=Date.now()){

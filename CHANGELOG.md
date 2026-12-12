@@ -1,3 +1,38 @@
+# Happy Chill Garden 2.5.20 — Layered Visual Architecture
+
+- 2.5.1–2.5.5 — Tách Nhà, Kho và bụi hoa lối đi khỏi Canvas nền bằng dữ liệu dùng chung cho hiển thị, nhãn và vùng chạm.
+- 2.5.6–2.5.10 — Sắp xếp vật thể, nhân vật và luống theo điểm chân. Điều chỉnh tỷ lệ Nhà, Kho và cây ven ruộng.
+- 2.5.11–2.5.15 — Thêm các cụm cây, cỏ và hoa vào danh sách vật thể. Dùng chung Atlas với biến thể mùa và điểm neo ở gốc.
+- 2.5.16–2.5.20 — Áp dụng ranh giới địa hình cho Camera, bỏ vẽ vật thể ngoài khung và chỉ dựng lại nền khi đất hoặc mùa thay đổi.
+
+# Happy Chill Garden 2.4.20 — Living Garden & Universal Experience
+
+- 2.4.1–2.4.5 — Gieo theo giới hạn mỗi lượt, báo hạt và tiền trước khi xác nhận, giữ ô dư và thêm lựa chọn nhanh 1 hoặc 3 ô.
+- 2.4.6–2.4.10 — Mở rộng hướng dẫn theo bước, bổ sung đường vào cửa hàng, tạm hoãn thông báo mở khóa khi hướng dẫn đang hiện và gọn bảng thao tác trên màn hình nhỏ.
+- 2.4.11–2.4.15 — Tăng tỷ lệ cư dân, thêm đi bộ, quay hướng và cử chỉ ngắn. Tách một số sprite cảnh quan để tạo chuyển động và làm động lớp thời tiết.
+- 2.4.16–2.4.20 — Thêm gợn nước, hiệu ứng tưới và giới hạn quan sát rộng hơn trong chế độ kéo bản đồ. Kiểm thử trên bản HTML độc lập.
+
+# Happy Chill Garden 2.3.20 — Endless Quests & Achievements
+
+- 2.3.1–2.3.5 — Thêm ba tầng tích lũy, mốc khả thi cho mục tiêu hữu hạn và kiểm tra quyền nhận từng tầng.
+- 2.3.6–2.3.10 — Thêm mục tiêu canh tác, cây trồng, giao thương, phát triển ruộng, Nhà và nhân vật, cùng nhiệm vụ theo ngày và tuần.
+- 2.3.11–2.3.15 — Tự sinh năm thành tựu cho mỗi giống, thêm bộ sưu tập và mốc dài hạn. Dùng dữ liệu đã lưu để công nhận giống đã mở.
+- 2.3.16–2.3.20 — Hiển thị tầng kế tiếp, gộp thông báo, thêm bộ lọc và phân trang 12 thành tựu. Giữ dữ liệu cũ và kiểm thử bản HTML độc lập.
+
+# Happy Chill Garden 2.2.20 — Home Identity & Visual Polish
+
+- 2.2.1–2.2.5 — Đồng bộ tên Nhà mặc định với nhân vật và lưu tên riêng tối đa 30 ký tự.
+- 2.2.6–2.2.10 — Phân biệt Nhà và Kho bằng màu, chi tiết sân và nhãn co gọn. Hiển thị năm cấp Nhà bằng tài nguyên hiện có.
+- 2.2.11–2.2.15 — Cân chỉnh tỷ lệ cây, độ tương phản của đất, dấu đất cải tạo, đường dẫn và mặt nước.
+- 2.2.16–2.2.20 — Rút gọn thông tin ruộng, thống nhất nút và khoảng cách trong panel. Kiểm thử chạm, toàn màn hình và khả năng tương thích bản lưu.
+
+# Happy Chill Garden 2.1.20 — Storage & Home
+
+- 2.1.1–2.1.5 — Gắn nhãn và vùng chạm vào hai công trình sẵn có. Ưu tiên ô đất và bỏ qua thao tác kéo, thu phóng.
+- 2.1.6–2.1.10 — Mở Kho vật phẩm từ ruộng, thêm bộ lọc cây cảnh và hiện độ hiếm của giống trên từng dòng. Dùng chung tồn kho, tìm kiếm, giá và giao dịch hiện có.
+- 2.1.11–2.1.15 — Mở Nhà & Vườn, hiển thị cấp nhà đang sở hữu, giữ nội thất và vị trí ruộng khi quay lại.
+- 2.1.16–2.1.20 — Gỡ các nút Nhà và Kho trùng lặp, gom điều hướng vào một hàng, giữ Tiện ích làm đường vào dự phòng. Cập nhật hướng dẫn và hiệu ứng thu hoạch.
+
 # Happy Chill Garden 2.0.20 — Balanced Harvest Economy
 
 - 2.0.1–2.0.5 — Thêm sản lượng 1–5 với tỷ lệ 45/30/20/4/1. Cố định kết quả bằng mã của ô và chu kỳ thu hoạch. Thông báo cập nhật số lượng tồn kho.

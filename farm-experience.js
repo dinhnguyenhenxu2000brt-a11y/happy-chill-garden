@@ -26,14 +26,14 @@ const FarmFeedback=(()=>{
   previousState=s;previousLevel=level;
  }
  function play(action,ids,crop){
+  if(ids.length&&typeof livingReact==='function')livingReact(action);
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
-  const canvas=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
+  const rect=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=FarmBuildings.dock();
   const visible=ids.filter(i=>Math.floor(i/farmSlots(state))===field);
   for(const i of visible.slice(0,action==='harvest'?1:3)){
    const hit=renderer.hits.find(h=>h.index===i%farmSlots(state));
-   const x=canvas.left+((hit.a-90)*renderer.zoom+renderer.ox)*canvas.width/760;
-   const y=canvas.top+((hit.b-85)*renderer.zoom+renderer.oy)*canvas.height/460;
+   const {x,y}=renderer.worldToClient(hit.a,hit.b,rect);
    if(x<visibleFrame.left||x>visibleFrame.right||y<visibleFrame.top||y>visibleFrame.bottom)continue;
    while(live.size>=3){const [old,animation]=live.entries().next().value;animation.cancel();old.remove();live.delete(old);}
    const node=document.createElement('span');node.className='farm-fx';node.dataset.action=action;
@@ -41,7 +41,11 @@ const FarmFeedback=(()=>{
    if(action==='harvest'&&crop)node.append(artIcon(crop));
    else for(let j=0;j<3;j++)node.append(document.createElement('i'));
    document.body.append(node);
-   const frames=action==='harvest'?
+   const frames=action==='water'?
+    [{transform:'translate(-105%,-190%) rotate(-24deg) scale(.7)',opacity:0},
+     {transform:'translate(-70%,-95%) rotate(-10deg)',opacity:1,offset:.32},
+     {transform:'translate(-50%,-20%) scale(1.12,.55)',opacity:0}]:
+    action==='harvest'?
     [{transform:'translate(-50%,-60%) scale(.75)',opacity:1},{transform:'translate(-50%,-100%) scale(1.1)',opacity:1,offset:.25},
      {transform:'translate('+(dock.x+dock.width/2-x)+'px,'+(dock.y+dock.height/2-y)+'px) scale(.25)',opacity:.1}]:
     [{transform:'translate(-50%,-135%) scale(.8)',opacity:0},{transform:'translate(-50%,-35%) scale(1.1)',opacity:1,offset:.48},
@@ -158,4 +162,61 @@ const PlotDetails=(()=>{
   }
  }
  return {sync,open,close,init,stage};
+})();
+// Labels pass all pointer events through to the farm's gesture handling.
+const FarmBuildings=(()=>{
+ const buildings=()=>FarmArt.scene(state.home?.level||1).buildings;
+ function bounds(object,rect=renderer.viewRect(),frame=$('farm').getBoundingClientRect()){
+  const box=object.hitBounds;
+  const first=renderer.worldToClient(box.left,box.top,rect),last=renderer.worldToClient(box.right,box.bottom,rect);
+  const cx=(first.x+last.x)/2,cy=(first.y+last.y)/2;
+  const width=Math.max(44,last.x-first.x),height=Math.max(44,last.y-first.y);
+  const top=Math.max(frame.top+1,first.y-19);
+  const visible=cx>=frame.left+22&&cx<=frame.right-22&&cy>=frame.top&&cy<=frame.bottom;
+  return {cx,cy,width,height,top,visible};
+ }
+ function sync(){
+  const stage=$('farm').parentElement.getBoundingClientRect();
+  const level=state.home?.level||0;
+  const rect=renderer.viewRect(),frame=$('farm').getBoundingClientRect();
+  for(const object of buildings()){
+   const key=object.id,label=$(key+'Sign'),b=bounds(object,rect,frame);
+   label.hidden=!b.visible;
+   if(!b.visible)continue;
+   const text=key==='warehouse'?'Kho':homeDisplayName(state);
+   const detail=key==='warehouse'?'Kho':level?text+' · Cấp '+level:text;
+   if(label.title!==detail)label.title=detail;
+   const limit=Math.max(36,Math.min(150,2*Math.min(b.cx-stage.left,stage.right-b.cx)-8));
+   const maxWidth=Math.round(limit)+'px';
+   if(label.style.maxWidth!==maxWidth)label.style.maxWidth=maxWidth;
+   if(label.textContent!==text)label.textContent=text;
+   const left=(b.cx-stage.left)+'px',top=(b.top-stage.top)+'px';
+   if(label.style.left!==left)label.style.left=left;
+   if(label.style.top!==top)label.style.top=top;
+  }
+ }
+ function hit(e){
+  const rect=renderer.viewRect(),frame=$('farm').getBoundingClientRect();
+  for(const object of buildings()){
+   const b=bounds(object,rect,frame);
+   const onSprite=Math.abs(e.clientX-b.cx)<=b.width/2&&Math.abs(e.clientY-b.cy)<=b.height/2;
+   const label=$(object.id+'Sign');
+   const onLabel=b.visible&&!label.hidden&&Math.abs(e.clientX-b.cx)<=label.offsetWidth/2&&e.clientY>=b.top&&e.clientY<=b.top+label.offsetHeight;
+   if(onSprite||onLabel)return object.id;
+  }
+ }
+ function open(key){
+  if(key==='warehouse')ExperienceUI.showFeature(key,$('farm'));
+  else if(FeatureUnlock.available(key,state))ExperienceUI.switchArea(key,true);
+  else{
+   $('message').textContent='Nhà & Vườn mở ở cấp '+HomeCore.upgrades[1].player+'.';
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('homeSign').animate([{background:'#895821'},{background:'#30593e'}],{duration:450});
+  }
+ }
+ function dock(){
+  const b=bounds(buildings().find(object=>object.id==='warehouse'));
+  return b.visible?{x:b.cx,y:b.cy,width:0,height:0}:$('farmMenu').getBoundingClientRect();
+ }
+ return {sync,hit,open,dock};
 })();

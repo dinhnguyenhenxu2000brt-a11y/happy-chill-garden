@@ -9,9 +9,25 @@ const HomeCore=(()=>{
  function legacyValid(s){const h=s.home;if(!h||h.version!==1||![1,2,3].includes(h.level)||!['wood','sage','cream'].includes(h.theme)||!record(h.stock)||h.level>1&&s.xp<({2:200,3:500}[h.level]))return false;const counts={};for(const room of ['inside','yard']){if(!Array.isArray(h[room])||h[room].length!==9||!h[room].every(k=>k===null||own(items,k)&&['bed','table','chair','plant','lamp','fence','path','flowers','bench','lantern'].includes(k)&&items[k].room===room&&items[k].level<=h.level))return false;for(const k of h[room])if(k!==null)counts[k]=(counts[k]||0)+1;}return Object.entries(h.stock).every(([k,n])=>['bed','table','chair','plant','lamp','fence','path','flowers','bench','lantern'].includes(k)&&int(n)&&n<=9&&items[k].level<=h.level&&(counts[k]||0)<=n)&&Object.entries(counts).every(([k,n])=>own(h.stock,k)&&h.stock[k]>=n);}
  function migrate(s){if(s.home?.version!==1)return;if(!legacyValid(s))throw Error('invalid legacy home');const old=s.home;s.home={...fresh(),level:old.level,legacyLevel:old.level,theme:old.theme,stock:{...old.stock},inside:[...old.inside],yard:[...old.yard]};}
  const get=s=>s.home??fresh();
+ function normalizeName(value){
+  if(typeof value!=='string')return '';
+  return value.normalize('NFC').replace(/\s+/gu,' ').trim();
+ }
+ function nameValid(value){
+  return typeof value==='string'&&value===normalizeName(value)&&value.length>0&&
+   Array.from(value).length<=30&&!/[\p{Cc}\p{Cf}\p{Cs}]/u.test(value);
+ }
+ function rename(s,value){
+  const name=normalizeName(value);
+  if(!nameValid(name))return false;
+  const home=get(s);
+  home.name=name;
+  s.home=home;
+  return true;
+ }
  const roomOpen=(h,r)=>own(rooms,r)&&h.level>=rooms[r].level;
  const itemFits=(k,r)=>own(items,k)&&(items[k].room===r||r==='bedroom'&&['bed','chair','plant','lamp'].includes(k)||r==='hall'&&['sofa','table','chair','plant','lamp','bookcase'].includes(k));
- function valid(s){if(s.home===undefined)return true;const h=s.home;if(h?.version===1)return legacyValid(s);if(!h||h.version!==2||!int(h.level)||h.level>5||!int(h.legacyLevel)||h.legacyLevel>3||h.legacyLevel>h.level||!themes.includes(h.theme)||!walls.includes(h.wall)||!record(h.stock)||!record(h.rotation))return false;if(h.legacyLevel>1&&s.xp<({2:200,3:500}[h.legacyLevel]))return false;if(h.level>h.legacyLevel&&s.xp<(upgrades[h.level].player-1)*100)return false;const counts={};for(const [r,d] of Object.entries(rooms)){if(!Array.isArray(h[r])||h[r].length!==d.size||!Array.isArray(h.rotation[r])||h.rotation[r].length!==d.size)return false;for(let i=0;i<d.size;i++){const k=h[r][i],a=h.rotation[r][i];if(![0,1,2,3].includes(a))return false;if(k===null){if(a!==0)return false;continue;}if(!roomOpen(h,r)||!itemFits(k,r)||items[k].level>h.level)return false;counts[k]=(counts[k]||0)+1;}}return Object.entries(h.stock).every(([k,n])=>own(items,k)&&int(n)&&n<=20&&items[k].level<=h.level&&(counts[k]||0)<=n)&&Object.entries(counts).every(([k,n])=>own(h.stock,k)&&h.stock[k]>=n);}
+ function valid(s){if(s.home===undefined)return true;const h=s.home;if(h?.version===1)return legacyValid(s);if(!h||h.version!==2||(h.name!==undefined&&!nameValid(h.name))||!int(h.level)||h.level>5||!int(h.legacyLevel)||h.legacyLevel>3||h.legacyLevel>h.level||!themes.includes(h.theme)||!walls.includes(h.wall)||!record(h.stock)||!record(h.rotation))return false;if(h.legacyLevel>1&&s.xp<({2:200,3:500}[h.legacyLevel]))return false;if(h.level>h.legacyLevel&&s.xp<(upgrades[h.level].player-1)*100)return false;const counts={};for(const [r,d] of Object.entries(rooms)){if(!Array.isArray(h[r])||h[r].length!==d.size||!Array.isArray(h.rotation[r])||h.rotation[r].length!==d.size)return false;for(let i=0;i<d.size;i++){const k=h[r][i],a=h.rotation[r][i];if(![0,1,2,3].includes(a))return false;if(k===null){if(a!==0)return false;continue;}if(!roomOpen(h,r)||!itemFits(k,r)||items[k].level>h.level)return false;counts[k]=(counts[k]||0)+1;}}return Object.entries(h.stock).every(([k,n])=>own(items,k)&&int(n)&&n<=20&&items[k].level<=h.level&&(counts[k]||0)<=n)&&Object.entries(counts).every(([k,n])=>own(h.stock,k)&&h.stock[k]>=n);}
  function available(h,k){return (h.stock[k]||0)-Object.keys(rooms).reduce((n,r)=>n+h[r].filter(x=>x===k).length,0);}
  function buy(s,k){const h=get(s),d=own(items,k)&&items[k];if(!d||d.crafted||h.level<d.level||!int(s.coins)||s.coins<d.cost||(h.stock[k]||0)>=20)return false;h.stock[k]=(h.stock[k]||0)+1;s.home=h;s.coins-=d.cost;return true;}
  function grantCrafted(s,k){const h=get(s),d=own(items,k)&&items[k];if(!d?.crafted||h.level<d.level||(h.stock[k]||0)>=20)return false;h.stock[k]=(h.stock[k]||0)+1;s.home=h;return true;}
@@ -31,6 +47,6 @@ const HomeCore=(()=>{
  function rotate(s,r,i){const h=get(s);if(!slot(h,r,i)||h[r][i]===null)return false;h.rotation[r][i]=(h.rotation[r][i]+1)%4;s.home=h;return true;}
  function theme(s,t){const h=get(s);if(!h.level||!themes.includes(t))return false;h.theme=t;s.home=h;return true;}
  function wall(s,t){const h=get(s);if(!h.level||!walls.includes(t))return false;h.wall=t;s.home=h;return true;}
- return {items,upgrades,rooms,themes,walls,fresh,get,valid,migrate,roomOpen,itemFits,available,buy,grantCrafted,upgradeQuote,upgrade,place,move,rotate,theme,wall};
+ return {rename,items,upgrades,rooms,themes,walls,fresh,get,valid,migrate,roomOpen,itemFits,available,buy,grantCrafted,upgradeQuote,upgrade,place,move,rotate,theme,wall};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=HomeCore;

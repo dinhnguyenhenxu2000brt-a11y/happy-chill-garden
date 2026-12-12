@@ -4,6 +4,7 @@ const BatchFarm=(()=>{
  const selected=new Set();
  let selectionField=-1,selectionState,busy=false,action='plant';
  const active=()=>tool==='batch';
+ const plantQuote=(job,crop,selection,now)=>farmBatchQuote(state,job,crop,selection,fieldBatchLimit(state,job),now);
  const ids=()=>[...selected].sort((a,b)=>a-b).map(i=>field*farmSlots(state)+i);
  const issue=(i,now)=>farmActionIssue(state,action,kind,field*farmSlots(state)+i,now);
  const unlockedAction=key=>key==='water'||key==='harvest'||FeatureUnlock.available('batchPlant',state);
@@ -11,8 +12,13 @@ const BatchFarm=(()=>{
  function open(next){
   if(typeof next!=='string')next=action;
   if(saveBlocked||!unlockedAction(next))return;
+  const starting=!active()||action!==next;
   action=next;$('batchAction').value=action;
-  tool='batch';FarmCamera.farmMode();controls();requestDraw();
+  if(selectionField!==field||selectionState!==state||starting){
+   selected.clear();selectionField=field;selectionState=state;
+  }
+  if(starting&&action==='plant'&&Number.isInteger(renderer.selected)&&!issue(renderer.selected,Date.now()))selected.add(renderer.selected);
+  tool='batch';FarmCamera.farmMode();PlotDetails.close();controls();requestDraw();
  }
  function toggle(i){
   if(!active()||!fieldBatchLimit(state,action)||saveBlocked)return;
@@ -27,7 +33,7 @@ const BatchFarm=(()=>{
  function choose(count,axis){
   const local=renderer.selected;
   if(axis&&!Number.isInteger(local)){FarmFeedback.message('Chọn một ô làm mốc cho hàng hoặc cột.','blocked');return;}
-  selectionField=field;selected.clear();
+  selectionField=field;selectionState=state;selected.clear();
   const now=Date.now();
   for(let i=0;i<farmSlots(state)&&selected.size<count;i++){
    if(axis==='row'&&Math.floor(i/5)!==Math.floor(local/5)||axis==='col'&&i%5!==local%5)continue;
@@ -50,36 +56,35 @@ const BatchFarm=(()=>{
    return;
   }
   for(const option of $('batchAction').options)option.hidden=option.disabled=!unlockedAction(option.value);
-  const limit=fieldBatchLimit(state,action),quote=farmBatchQuote(state,action,kind,ids(),limit,now);
+  const limit=fieldBatchLimit(state,action),quote=plantQuote(action,kind,ids(),now);
   renderer.batchSelection=selected;
   renderer.batchUnavailable=new Set(Array.from({length:farmSlots(state)},(_,i)=>i).filter(i=>issue(i,now)));
   const resource=action==='plant'?CROPS[kind].name+' · Kho '+quote.available+' hạt · Bổ sung '+quote.needed
    :action==='fertilize'?quote.fertilizer+' phân · Kho '+stock(state,'fertilizer')
    :action==='water'?'Tưới tay':names[action];
-  const costs=resource+' · '+quote.ids.length+'/'+selected.size+' ô hợp lệ'+(quote.skipped.length?' · '+quote.skipped.length+' bỏ qua':'')+' · '+money(quote.cost);
+  const executable=quote.issue?0:quote.ids.length;
+  const costs=selected.size+' ô chọn · '+executable+' ô xử lý · '+resource+
+   ' · '+money(quote.cost)+' / Số dư '+money(state.coins);
   if($('batchCosts').textContent!==costs)$('batchCosts').textContent=costs;
-  let hint=quote.issue;
-  if(quote.ids.length>limit){
-   const next=TECH_TIERS.find(t=>t.limit>=quote.ids.length);
-   hint='Giới hạn '+limit+' ô/lượt. Cần '+next.name+' (cấp người chơi '+next.level+').';
-  }
-  const note=hint||(quote.skipped.length?quote.skipped[0].reason+' ':'')+'Tối đa '+limit+' ô/lượt.';
+  const reasons=[...new Set(quote.skipped.map(item=>item.reason))];
+  const note=[quote.issue||'Tối đa '+limit+' ô/lượt.',...reasons.filter(reason=>reason!==quote.issue&&
+   reason!=='Giới hạn '+limit+' ô/lượt.'),...(quote.skipped.length?[quote.skipped.length+' ô chờ hoặc bỏ qua.']:[])].join(' ');
   if($('batchIssue').textContent!==note)$('batchIssue').textContent=note;
-  const submit=action==='plant'?'Gieo đồng loạt':names[action]+' '+quote.ids.length+' ô';
+  const submit=action==='plant'?'Gieo '+executable+' ô':names[action]+' '+quote.ids.length+' ô';
   if($('batchSow').textContent!==submit)$('batchSow').textContent=submit;
   $('batchSow').disabled=saveBlocked||busy||!!quote.issue;
  }
  function run(){
   if(!active()||saveBlocked||busy||selectionField!==field||!unlockedAction(action))return;
   const before=state,currentField=field,job=action,crop=kind,selection=ids();
-  const quote=farmBatchQuote(state,job,crop,selection,fieldBatchLimit(state,job));
+  const quote=plantQuote(job,crop,selection,Date.now());
   if(quote.issue){sync();return;}
   busy=true;
   try{
-   if(!confirm(names[job]+' '+quote.ids.length+' ô · '+quote.seeds+' hạt kho · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
+   if(!confirm(names[job]+' '+quote.ids.length+' ô · '+quote.seeds+' hạt kho · '+quote.needed+' hạt bổ sung · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
    if(state!==before||field!==currentField||kind!==crop||job!==action||!active()||saveBlocked)return;
-   const now=Date.now(),limit=fieldBatchLimit(state,job),check=farmBatchQuote(state,job,crop,quote.ids,limit,now);
-   if(check.issue||check.ids.length!==quote.ids.length||check.seeds!==quote.seeds||check.cost!==quote.cost||check.fertilizer!==quote.fertilizer){
+   const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,ids(),now);
+   if(check.issue||check.ids.length!==quote.ids.length||check.ids.some((id,i)=>id!==quote.ids[i])||check.seeds!==quote.seeds||check.cost!==quote.cost||check.fertilizer!==quote.fertilizer){
     FarmFeedback.message(check.issue||'Điều kiện đã thay đổi. Hãy xem lại các ô đã chọn.','blocked');return;
    }
    const harvest=job==='harvest'?new Map(check.ids.map(i=>[state.tiles[i].kind,state.inventory[state.tiles[i].kind]])):null;
@@ -92,7 +97,8 @@ const BatchFarm=(()=>{
    for(const {reason} of quote.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
    const skipped=[...reasons].map(([reason,count])=>count+' ô: '+reason).join(' ');
    FarmFeedback.message(done+(skipped?' · Bỏ qua '+skipped:'.'),'ok');
-   selected.clear();Newcomer.farm(job,check.ids);update();
+   for(const id of check.ids)selected.delete(id-currentField*farmSlots(state));
+   Newcomer.farm(job,check.ids);update();
   }finally{busy=false;sync();}
  }
  function init(){
@@ -102,12 +108,12 @@ const BatchFarm=(()=>{
     open(job);choose(farmSlots(state));
    };
   }
-  $('batchAction').onchange=()=>{action=$('batchAction').value;sync();requestDraw();};
+  $('batchAction').onchange=()=>open($('batchAction').value);
   $('batchQuick').addEventListener('click',event=>{
    const button=event.target.closest('[data-count],[data-axis]');
    if(button&&active()&&!saveBlocked)choose(Number(button.dataset.count??farmSlots(state)),button.dataset.axis);
   });
-  $('batchSow').onclick=run;
+  $('batchSow').onclick=event=>{if(event.detail<=1)run();};
   $('batchExit').onclick=()=>{tool='smart';controls();requestDraw();};
  }
  return {open,toggle,sync,clear,init};

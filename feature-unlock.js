@@ -91,7 +91,7 @@ const FeatureUnlock=(()=>{
   const queued=pending.filter(id=>current.has(id));
   if(queued.length!==pending.length){pending=queued;toast();}
   $('missionDot').hidden=saveBlocked||!(rewardCount??(missionRewards(s).length+farmMissionRewardCount(s)));
-  $('badgeDot').hidden=saveBlocked||!badgeReady(s);
+  $('badgeDot').hidden=saveBlocked||!(badgeReady(s)||(typeof Endless!=='undefined'&&Endless.rewardCount()));
   const upcoming=Object.entries(definitions).filter(([id,d])=>d.name&&!current.has(id)&&d.level>1+Math.floor(s.xp/100))
    .sort((a,b)=>a[1].level-b[1].level)[0];
   const hint=upcoming?'Cấp '+upcoming[1].level+' · '+upcoming[1].name:'';

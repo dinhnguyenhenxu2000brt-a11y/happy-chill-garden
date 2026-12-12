@@ -3,19 +3,31 @@ const Newcomer=(()=>{
  const steps={
   welcome:['Hạt giống ở cạnh bản đồ. Chạm Bắt đầu để chọn giống.','#seedToggle'],
   seed:['Mở Hạt giống, chọn một giống rồi nhấn Chọn trồng.','#seedToggle, #seeds [data-seed="carrot"], #seedConfirm'],
-  plant:['Chạm ô đất trống để gieo.','#farm'],
+  supply:['Kiểm tra số hạt đang có. Mua ở Cửa hàng hoặc tiếp tục để Game bổ sung đúng số hạt phổ thông cần gieo.','#seedToggle, #farmMenu'],
+  select:['Chạm một ô đất sống đang trống để chọn. Dùng phím mũi tên và Enter trên máy tính.','#farm, #plotInspect'],
+  plant:['Chạm lại ô đã chọn để gieo. Nếu đổi ý, bạn có thể chọn ô trống khác.','#farm'],
   water:['Chạm cây với công cụ Tự động hoặc Tưới.','#farm, #tools [data-tool="water"]'],
   fertilize:['Có sẵn phân. Chọn Bón phân rồi chạm cây.','#farm, #tools [data-tool="fertilize"]'],
   growing:['Theo dõi cây trên ruộng. Khi hiện dấu chín, hãy thu hoạch.','#farm'],
   harvest:['Cây đã chín. Chạm để hái bằng Tự động hoặc Hái.','#farm, #tools [data-tool="harvest"]'],
-  warehouse:['Mở Kho để xem nông sản vừa thu.','#farmActions [data-feature="warehouse"]'],
+  warehouse:['Chạm Kho trên ruộng hoặc mở Kho từ ☰ Tiện ích.','#farm, #farmMenu'],
   sell:['Bán nông sản để kiếm tiền mua hạt, chăm cây và mở rộng ruộng.','#warehouseList button:not([hidden]), #sell'],
+  restore:['Từ cấp 6, chạm ô đất chết để xem cấp yêu cầu và phí cải tạo. Chọn Cải tạo khi đủ điều kiện.','#farm, #plotInspect'],
+  buildings:['Chạm Kho để xem vật phẩm. Chạm Nhà để vào Nhà & Vườn từ cấp 10. Có thể mở cả hai qua Tiện ích.','#farm, #farmMenu'],
+  goals:['Mở Nhiệm vụ hoặc Tiện ích → Thành tựu. Nhận thưởng khi tiến trình đạt mục tiêu.','#farmActions [data-feature="missions"], #farmMenu'],
   level:['Mỗi lượt hái cho 10 XP. Tiếp tục thu hoạch để lên cấp 2.','#level'],
   explore:['Bản đồ đã mở. Mở Bản đồ để khám phá địa phương.','#areaNav [data-area="map"]']
  };
  const current=()=>saveBlocked?null:state.guide;
- let highlighted=[], shown='';
+ let highlighted=[];
  function step(next){current().step=next;}
+ function selectPlot(index){
+  const guide=current();
+  if(guide?.paused||guide?.step!=='select'||plantPlotIssue(state,index,kind))return false;
+  guide.plot=index;
+  step('plant');sync();save();
+  return true;
+ }
  function farm(action,ids){
   const guide=current();
   if(!guide||guide.paused)return;
@@ -32,7 +44,7 @@ const Newcomer=(()=>{
  function event(name,persist=true){
   const guide=current();
   if(!guide||guide.paused)return;
-  const next={seed:'plant',warehouse:'sell',sell:'level',explore:'done'};
+  const next={seed:'supply',warehouse:'sell',sell:'restore',explore:'done'};
   if(guide.step===name){step(next[name]);sync();if(persist)save();}
  }
  function sync(){
@@ -49,7 +61,10 @@ const Newcomer=(()=>{
   $('guideReplay').hidden=!guide||guide.step==='done';
   $('guideSettings').textContent=guide&&guide.step!=='done'?'Tiếp tục hướng dẫn':'Xem lại hướng dẫn';
   $('guideStart').hidden=active!=='welcome';
-  if(shown!==active){$('guideText').textContent=lesson?.[0]||'';shown=active;}
+  $('guideShop').hidden=active!=='supply';
+  $('guideNext').hidden=!['supply','restore','buildings','goals'].includes(active);
+  const text=active==='supply'?lesson[0]+' Kho: '+stock(state,kind)+' hạt '+CROPS[kind].name+'.':lesson?.[0]||'';
+  if($('guideText').textContent!==text)$('guideText').textContent=text;
   const targets=lesson?[...document.querySelectorAll(lesson[1])]:[];
   for(const node of highlighted)if(!targets.includes(node))node.classList.remove('guide-target');
   for(const node of targets)if(!highlighted.includes(node))node.classList.add('guide-target');
@@ -57,6 +72,13 @@ const Newcomer=(()=>{
  }
  function init(){
   $('guideStart').onclick=()=>{step('seed');sync();save();};
+  $('guideShop').onclick=()=>ExperienceUI.showFeature('shop',$('guideShop'));
+  $('guideNext').onclick=()=>{
+   const next={supply:'select',restore:'buildings',buildings:'goals',goals:'done'}[current()?.step];
+   if(!next)return;
+   step(next);sync();save();
+   (next==='done'?$('farm'):$('guideText')).focus({preventScroll:true});
+  };
   $('guidePause').onclick=()=>{const guide=current();if(!guide)return;guide.paused=true;sync();save();};
   function resume(restart){
    if(saveBlocked)return;
@@ -70,7 +92,7 @@ const Newcomer=(()=>{
   $('guideSettings').onclick=()=>resume(false);
   $('guideReplay').onclick=()=>resume(true);
  }
- return {init,sync,farm,event,valid:s=>(
+ return {init,sync,selectPlot,farm,event,valid:s=>(
   s.guide&&Object.hasOwn({...steps,done:true},s.guide.step)&&
   (s.guide.paused===undefined||typeof s.guide.paused==='boolean')&&
   (s.guide.plot===undefined||(Number.isInteger(s.guide.plot)&&s.guide.plot>=0&&s.guide.plot<s.tiles.length))

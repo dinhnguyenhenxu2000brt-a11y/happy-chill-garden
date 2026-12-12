@@ -1,0 +1,155 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.CHANNEL||(process.platform==='win32'?'chrome':undefined)});
+ try{
+ const page=await browser.newPage({hasTouch:true}),errors=[];
+ page.setDefaultTimeout(3500);
+ page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+ page.on('dialog',d=>d.accept());
+ await page.route('http://garden.local/**',r=>r.fulfill({path:path.join(__dirname,new URL(r.request().url()).pathname)}));
+ const ev=s=>page.evaluate(s),click=s=>page.locator(s).click();
+ const wait=()=>ev('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+ await page.goto(process.argv[2]?require('node:url').pathToFileURL(path.resolve(process.argv[2])).href:'http://garden.local/index.html');
+ assert(await ev('FarmArt.loaded'));
+ await wait();
+
+
+
+ const decisions=[];
+ assert(await ev('!livingCanDraw()&&!livingFrame'));
+ page.removeAllListeners('dialog');
+ page.on('dialog',async dialog=>{
+  const accept=decisions.shift();
+  if(accept===false)await dialog.dismiss();else await dialog.accept();
+ });
+ const model=await ev(`(()=>{
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  const create=(seeds,coins)=>{const s=fresh(true);s.xp=400;s.coins=coins;s.supplies={carrot:seeds};return s};
+  const ids=[0,1,2,3,4,5,6],job='plant',k='carrot',limit=3,cost=CROPS[k].cost;
+  const quote=s=>farmBatchQuote(s,job,k,ids,limit);
+  let s=create(6,100000);
+  let q=quote(s);
+  check(q.ids.length===3&&q.eligible===6&&q.needed===0&&q.cost===0,'limit and dead plot');
+  check(executeFarmBatch(s,job,k,ids,limit)===3&&stock(s,k)===3&&s.coins===100000,'stock only');
+  check(executeFarmBatch(s,job,k,[0,1,2],limit)===0&&stock(s,k)===3,'duplicate');
+  s=create(1,100000);q=quote(s);
+  check(q.needed===2&&q.cost===2*cost,'exact refill');
+  check(executeFarmBatch(s,job,k,ids,limit)===3&&s.coins===100000-2*cost&&stock(s,k)===0,'commit exact refill');
+  s=create(0,cost);q=quote(s);
+  check(q.ids.length===1&&q.needed===1&&q.cost===cost,'partial funds');
+  s=create(0,0);check(quote(s).issue&&executeFarmBatch(s,job,k,ids,limit)===0&&!s.tiles.some(Boolean),'failed command atomic');
+  s=create(6,100000);check(fieldPlantLimit(s)===3,'hand cap');
+  s.xp=300;check(fieldPlantLimit(s)===0,'level requirement');
+  s.xp=2300;s.technology={version:1,tier:3,counts:Object.fromEntries(TECH_ACTIONS.map(k=>[k,0]))};
+  check(fieldPlantLimit(s)===30&&techCapacity(s)===30,'advanced machine cap');
+  const ids2=[0,1,2];const done=executeFarmBatch(s,'plant',k,ids2,3);
+  check(done===3&&s.technology.counts.plant===3,'machine counts');
+  s.tiles.filter(Boolean).forEach(tile=>{tile.watered=false;delete tile.wetAt;});
+  const w1=executeFarmBatch(s,'water',k,ids2,30),w2=executeFarmBatch(s,'water',k,ids2,30);
+  check(w1===3&&w2===0,'water once '+w1+'/'+w2+' '+JSON.stringify(s.tiles.slice(0,3)));
+  s.supplies.fertilizer=2;
+  check(executeFarmBatch(s,'fertilize',k,ids2,3)===0&&s.supplies.fertilizer===2,'fertilizer shortage atomic');
+  check(executeFarmBatch(s,'fertilize',k,[0,1],3)===2&&s.supplies.fertilizer===0,'fertilizer exact');
+  s.tiles.filter(Boolean).forEach(tile=>tile.start-=3600000);
+  check(executeFarmBatch(s,'harvest',k,ids2,30)===3&&s.farmProgress.total.harvest===3,'harvest actions once');
+  return true;
+ })()`);
+ assert(model);
+ const plot=local=>page.evaluate(i=>{
+  const {a,b}=renderer.hits.find(hit=>hit.index===i),r=renderer.viewRect();
+  return [r.left+((a-90)*renderer.zoom+renderer.ox)*r.width/760,r.top+((b-85)*renderer.zoom+renderer.oy)*r.height/460];
+ },local);
+ await page.setViewportSize({width:390,height:844});await wait();
+ await click('#guideStart');assert(await ev("state.guide.step==='seed'"));
+ await click('#seedToggle');await click('#seedConfirm');assert(await ev("state.guide.step==='supply'"));
+ await click('#guideShop');assert(await ev("$('shop').open"));await click('#drawerClose');await wait();
+ await click('#guideNext');assert(await ev("state.guide.step==='select'"));
+ await page.touchscreen.tap(...await plot(0));assert(await ev("state.guide.step==='plant'&&!state.tiles[0]"));
+ await page.touchscreen.tap(...await plot(0));assert(await ev("state.guide.step==='water'&&state.tiles[0]"));
+ await click('#guidePause');assert(await ev("state.guide.paused"));
+ await click('#farmMenu');await click('#featureMenu details:has([data-feature=settingsPanel]) summary');
+ await click('#featureMenu [data-feature=settingsPanel]');await click('#guideReplay');
+ assert(await ev("state.guide.step==='welcome'&&!state.guide.paused"));await click('#guidePause');
+ await ev("state.xp=400;state.coins=250000;(state.supplies||={}).carrot=1;FeatureUnlock.clear();renderer.selected=1;update();FeatureUnlock.clear();BatchFarm.open('plant')");
+ assert(await page.locator('#batchSow').isEnabled());
+ await click('#batchQuick summary');await click('#batchQuick [data-count="5"]');
+ assert.match(await page.textContent('#batchCosts'),/5 ô chọn · 3 ô xử lý/);
+ assert.match(await page.textContent('#batchIssue'),/Tối đa 3 ô/);
+ const initial=await ev("[state.coins,stock(state,'carrot'),state.tiles.filter(Boolean).length]");
+ decisions.push(false);await click('#batchSow');
+ assert.deepEqual(await ev("[state.coins,stock(state,'carrot'),state.tiles.filter(Boolean).length]"),initial);
+ await click('#batchSow');
+ assert.deepEqual(await ev("[state.coins,stock(state,'carrot'),state.tiles.filter(Boolean).length]"),[initial[0]-20000,0,4]);
+ await click('#batchSow');assert(await ev("state.tiles.filter(Boolean).length===6"));
+ await click('#batchExit');
+ await click('#mapMode');await click('#zoomOut');await wait();
+ assert(await ev('renderer.zoom===.8'));
+ const bounds=await page.locator('#farm').boundingBox();
+ const x=bounds.x+bounds.width/2,y=bounds.y+bounds.height/2;
+ const snapshot=()=>ev('[state.coins,state.xp,state.tiles,state.supplies]');
+ const beforeDrag=await snapshot();
+ const beforePan=await ev('[renderer.ox,renderer.oy]');
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+53,y+36,{steps:4});await page.mouse.up();
+ assert.notDeepEqual(await ev('[renderer.ox,renderer.oy]'),beforePan);
+ assert.deepEqual(await snapshot(),beforeDrag);
+ await click('#zoomReset');assert.deepEqual(await ev('[renderer.zoom,renderer.ox,renderer.oy]'),[1,0,0]);
+ await click('#mapMode');
+ await page.locator('#farm').focus();await page.keyboard.press('ArrowRight');
+ assert(await ev('Number.isInteger(renderer.selected)'));
+ await ev(`const p=$('farm');for(const [type,id,clientX] of [['pointerdown',91,100],['pointerdown',92,230],['pointermove',92,280],['pointerup',92,280],['pointerup',91,100]])p.dispatchEvent(new PointerEvent(type,{pointerId:id,clientX,clientY:280,pointerType:'touch'}))`);
+ assert(await ev('renderer.zoom>1'));
+ assert.deepEqual(await snapshot(),beforeDrag);
+ await click('#zoomReset');
+ await ev("state.livingMotion=true;syncLivingWorld()");await wait();
+ assert(await ev('livingCanDraw()'));
+ assert(await ev("livingResident(Date.now()).x!==livingResident(Date.now()+1000).x"));
+ await ev("state.tiles[1].watered=false;state.tiles[1].start=Date.now();setFarmTool('water');tap(1,'water')");
+ assert(await ev("state.tiles[1].watered&&livingGesture?.action==='water'"));
+ assert(await ev("!!document.querySelector('.farm-fx[data-action=water]')"));
+ await page.emulateMedia({reducedMotion:'reduce'});await wait();
+ assert(await ev("!livingCanDraw()&&!livingFrame&&!document.querySelector('.farm-fx[data-action=water]')"));
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await click('#farmMenu');await wait();
+ assert(await ev('!livingCanDraw()&&!livingFrame'));
+ await click('#drawerClose');await wait();
+ assert(await ev('livingCanDraw()'));
+ const changes=await ev(`(()=>{
+  const c=renderer.ctx,original=FarmArt.nature;
+  let motion=false;
+  FarmArt.nature=(r,w,now,active,visible)=>{motion=active;original(r,w,now,active,visible)};
+  const when=Date.now(),w={...worldAt(when),weather:2,season:3};
+  const image=time=>{
+   c.clearRect(0,0,renderer.canvas.width,renderer.canvas.height);
+   SeasonalArt.light(renderer,w,time);
+   return renderer.canvas.toDataURL();
+  };
+  drawLivingGround(renderer,w,when);
+  FarmArt.nature=original;
+  const moving=image(when)!==image(when+270);
+  requestDraw();
+  return motion&&moving;
+ })()`);
+ assert(changes,'moving vegetation and winter precipitation draw to the farm canvas');
+ for(const [width,height] of [[390,844],[360,800],[768,1024],[844,390],[1366,768],[320,568],[1024,768],[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await wait();
+  const b=await page.locator('#farm').boundingBox();
+  assert(b.width>=154&&b.height>=105,width+'x'+height);
+  const crowded=await ev(`[...document.querySelectorAll('#areaNav button,#farmActions button,#zoomReset')].filter(el=>el.offsetWidth&&el.offsetHeight<44).length`);
+  assert.equal(crowded,0);
+ }
+ await page.setViewportSize({width:844,height:390});await wait();await click('#landscapeButton');
+ await page.waitForFunction("document.fullscreenElement||document.body.classList.contains('play-expanded')");
+ await click('#landscapeButton');
+ const saved=await snapshot();await page.reload();await wait();assert.deepEqual(await snapshot(),saved);
+ await ev(`(()=>{
+  const old=fresh(true);old.xp=950;old.home=HomeCore.fresh();old.home.level=1;old.home.name='Nhà An';
+  old.guide={step:'level',paused:true};old.claimed=['first'];old.farmProgress={total:{plant:10},varieties:['carrot'],periods:{},claimed:[]};
+  Endless.claimQuest(old,'sow',0);
+  localStorage.setItem(key,JSON.stringify(old));
+ })()`);
+ await page.reload();await wait();
+ assert(await ev("!saveBlocked&&state.guide.step==='explore'&&state.home.name==='Nhà An'&&state.claimed[0]==='first'&&state.endless.tiers.sow===1&&state.farmProgress.total.plant===10"));
+ assert.deepEqual(errors,[]);
+ console.log('Batch transactions, walkthrough, input, living effects, 9 viewports and reload passed');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

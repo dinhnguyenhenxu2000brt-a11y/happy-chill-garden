@@ -54,17 +54,45 @@ const SeasonalArt=(()=>{
   }
   return weatherPaths[weather]=path;
  }
- function weatherLayer(r,weather,height,alpha,compact){
+ function movingPrecip(c,weather,height,compact,time){
+  const rain=weather==='rain',count=compact?18:36;
+  c.beginPath();
+  for(let i=0;i<count;i++){
+   const drift=time*(rain?198:27);
+   const x=(i*137+31+(rain?-(drift%230)*.24:Math.sin(time+i)*9)+760)%760;
+   const y=(i*79+17+drift)%height;
+   if(rain){c.moveTo(x,y);c.lineTo(x-4,y+9+i%4);}
+   else{
+    const radius=1+i%3*.35;
+    c.moveTo(x+radius,y);c.arc(x,y,radius,0,Math.PI*2);
+   }
+  }
+  if(rain)c.stroke();else c.fill();
+ }
+ function driftingClouds(c,now,compact,night){
+  if(night)return;
+  const time=now/2500;
+  c.fillStyle='#fffaf01b';
+  c.beginPath();
+  for(let i=0;i<(compact?2:3);i++){
+   const x=(time+i*287)%960-95,y=22+i*16;
+   c.moveTo(x+70,y);c.ellipse(x,y,70,14,0,0,Math.PI*2);
+  }
+  c.fill();
+ }
+ function weatherLayer(r,weather,height,alpha,compact,time){
   if(weather==='clear'||!alpha)return;
   const c=r.ctx;
   c.globalAlpha=alpha;
   wash(c,weather==='snow'?['#dbeaf3',.21,'#d6e4eb',.09]:['#94b0c3',.18,'#a9bec1',.08],height,1);
   if(weather==='rain'){
    c.strokeStyle='#e5f4ff91';c.lineWidth=1.15;
-   c.stroke(precipitationPath(weather,height,compact));
+   if(time===null)c.stroke(precipitationPath(weather,height,compact));
+   else movingPrecip(c,weather,height,compact,time);
   }else if(weather==='snow'){
    c.fillStyle='#f4fcffad';
-   c.fill(precipitationPath(weather,height,compact));
+   if(time===null)c.fill(precipitationPath(weather,height,compact));
+   else movingPrecip(c,weather,height,compact,time);
   }
  }
  function light(r,w,now){
@@ -73,8 +101,11 @@ const SeasonalArt=(()=>{
   wash(c,lights[a.oldLight],height,1-a.lightMix/4);
   wash(c,lights[a.light],height,a.lightMix/4);
   const compact=environmentCompact();
-  weatherLayer(r,a.oldPrecip,height,1-a.weatherMix/4,compact);
-  weatherLayer(r,a.precip,height,a.weatherMix/4,compact);
+  const motion=typeof livingCanDraw==='function'&&livingCanDraw();
+  const time=motion?now%600000/1000:null;
+  if(motion)driftingClouds(c,now,compact,w.night);
+  weatherLayer(r,a.oldPrecip,height,1-a.weatherMix/4,compact,time);
+  weatherLayer(r,a.precip,height,a.weatherMix/4,compact,time);
   c.restore();
  }
  function rgba(hex,a){return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`;}

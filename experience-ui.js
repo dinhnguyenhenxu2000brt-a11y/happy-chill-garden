@@ -4,7 +4,7 @@ const ExperienceUI = (() => {
  const groups=[
   ['Canh tác',[['@seeds','Hạt giống'],['batchPanel','Canh tác hàng loạt'],['toolUpgradePanel','Nâng cấp công cụ'],['techPanel','Công nghệ nông nghiệp'],['accessiblePanel','Canh tác bằng nút']]],
   ['Quản lý nông trại',[['fieldOverview','Tổng quan các ruộng'],['landPanel','Mở rộng ruộng'],['agriculturePanel','Đất đai & cải tạo'],['facilityPanel','Nhà kính & tưới tiêu'],['infraPanel','Hạ tầng, bể nước & dự trữ']]],
-  ['Kinh tế & sản xuất',[['warehouse','Kho và bán từng loại'],['shop','Cửa hàng'],['productionPanel','Chế biến & đơn hàng'],['@village','Làng & giao thương']]],
+  ['Kinh tế & sản xuất',[['warehouse','Kho vật phẩm & bán nông sản'],['shop','Cửa hàng'],['productionPanel','Chế biến & đơn hàng'],['@village','Làng & giao thương']]],
   ['Khám phá & sưu tầm',[['@map','Bản đồ, địa phương & di sản'],['collection','Bách khoa thực vật'],['seasonPanel','Lịch mùa vụ & sự kiện']]],
   ['Cá nhân hóa',[['@character','Nhân vật & trang phục'],['@home','Nhà, sân vườn & nội thất'],['botanicalPanel','Vườn thực vật & chế tác Home']]],
   ['Tiến độ & tiện ích',[['missions','Nhiệm vụ'],['achievements','Thành tựu & huy hiệu'],['gardenPanel','Công trình & trang trí'],['settingsPanel','Hướng dẫn, lưu & cài đặt']]]
@@ -19,7 +19,7 @@ const ExperienceUI = (() => {
  function switchArea(next,focus=false){
   if(!Object.hasOwn(areas,next)||!FeatureUnlock.available(next,state))return;
   if(next!==area&&$('featureDrawer').open)$('featureDrawer').close();
-  if(area!==next){FarmFeedback.cancel();PlotDetails.close();}
+  if(area!==next){FarmFeedback.cancel();if(next!=='home'&&area!=='home')PlotDetails.close();}
   area=next;
   $('farmWorkspace').hidden=area!=='farm';
   if(area==='map')Newcomer.event('explore');
@@ -30,10 +30,6 @@ const ExperienceUI = (() => {
   }
   for(const button of $('areaNav').querySelectorAll('[data-area]')){
    if(button.dataset.area===area)button.setAttribute('aria-current','page');
-   else button.removeAttribute('aria-current');
-  }
-  for(const button of $('farmActions').querySelectorAll('[data-feature="@home"]')){
-   if(area==='home')button.setAttribute('aria-current','page');
    else button.removeAttribute('aria-current');
   }
   syncSeeds();
@@ -87,7 +83,7 @@ const ExperienceUI = (() => {
   feature=key;
   $('featureMenu').hidden=key!=='menu';
   $('warehouseMenu').hidden=key==='menu';
-  $('drawerTitle').textContent=key==='menu'?'Tiện ích':key==='warehouse'?'Kho nông sản':featureNames.get(key);
+  $('drawerTitle').textContent=key==='menu'?'Tiện ích':key==='warehouse'?'Kho vật phẩm':featureNames.get(key);
   if(key!=='menu'){
    const node=$(key);
    node.hidden=false;
@@ -210,6 +206,7 @@ const ExperienceUI = (() => {
   document.addEventListener('keydown',event=>{
    if(drawer.open)return;
    if(event.key==='Escape'){
+    if(area==='home'){event.preventDefault();switchArea('farm',true);return;}
     if(area==='farm'){
 
     if(!$('plotCard').hidden){event.preventDefault();PlotDetails.close();return;}
@@ -239,7 +236,9 @@ const ExperienceUI = (() => {
   const fitFrame=()=>{
    if(!stage.clientWidth||!stage.clientHeight)return;
    const height=portrait.matches?Math.max(460,stage.clientHeight*760/stage.clientWidth):460;
-   if(renderer.resizeFrame(height))requestDraw();
+   renderer.resizeFrame(height);
+   if(typeof FarmCamera!=='undefined')FarmCamera.viewportChanged();
+   else requestDraw();
   };
   new ResizeObserver(fitFrame).observe(stage);
   portrait.addEventListener('change',fitFrame);
@@ -252,5 +251,5 @@ const ExperienceUI = (() => {
   switchArea('farm');
  }
 
- return {init,switchArea,plot,brief,seedChosen:()=>{if(portrait.matches){setSeeds(false);$('farm').focus({preventScroll:true});}}};
+ return {init,switchArea,showFeature,plot,brief,seedChosen:()=>{if(portrait.matches){setSeeds(false);$('farm').focus({preventScroll:true});}}};
 })();

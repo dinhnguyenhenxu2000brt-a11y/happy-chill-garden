@@ -1,3 +1,38 @@
+# Happy Chill Garden 2.5.20 — Layered Visual Architecture
+
+- Hoàn thành 20 Small Update từ 2.5.1 đến 2.5.20. Bản thử độc lập có tại [happy-chill-garden-v2520.html](happy-chill-garden-v2520.html).
+- Nhà, Kho và bụi hoa lối đi là vật thể độc lập. Tám cụm cây, cỏ và hoa dùng cùng dữ liệu điểm neo, Sprite theo mùa và thứ tự chân vật thể.
+- Nhãn, vùng chạm và hình công trình dùng cùng phép chiếu Camera. Giới hạn kéo lấy từ kích thước địa hình hiện có. Vùng chạm ô đất được ưu tiên.
+- Kiểm thử Chrome trên chín kích thước, đủ 120 ô, thứ tự vẽ, bỏ vẽ ngoài khung, tái sử dụng lớp nền khi đổi cấp Nhà, chuyển mùa, chuyển động và bản lưu cũ. Chưa đo FPS trên thiết bị thật.
+
+# Happy Chill Garden 2.4.20 — Living Garden & Universal Experience
+
+- Hoàn thành 20 Small Update từ 2.4.1 đến 2.4.20 trên nhánh `feature/living-garden-2420`. [Mở bản thử 2.4.20](happy-chill-garden-v2420.html).
+- Lỗi gieo nhanh xuất phát từ báo giá từ chối cả nhóm khi quá giới hạn. Nay báo giá chọn số ô trong giới hạn, tính đúng hạt cần mua và giữ các ô còn lại cho lượt sau.
+- Hướng dẫn có bước kiểm tra hạt, chọn ô trước khi gieo và chỉ dẫn cải tạo, Nhà, Kho, nhiệm vụ, thành tựu. Bản đồ có chế độ quan sát tới 80% và nút về giữa.
+- Tăng tỷ lệ sprite cư dân 3 lần. Cư dân, cây cỏ, mưa, tuyết và nước dùng chung nhịp vẽ Living World. Chuyển động tắt mặc định, dừng khi khuất hoặc bật giảm chuyển động.
+- Chrome đã kiểm thử bản HTML độc lập ở 9 kích thước, cảm ứng mô phỏng, bàn phím, chuột, toàn màn hình, giao dịch và bản lưu cũ. Hai bộ kiểm thử lịch sử còn giả định mỗi lượt hái một nông sản và danh mục 128 giống. Các phép thử 2.4 dùng sản lượng và danh mục hiện hành.
+
+# Happy Chill Garden 2.3.20 — Endless Quests & Achievements
+
+- Hoàn thành 20 Small Update từ 2.3.1 đến 2.3.20 trên nhánh `feature/endless-quests-2320`.
+- Thêm 22 nhiệm vụ gồm 17 chuỗi ba tầng, 3 nhiệm vụ ngày và 2 nhiệm vụ tuần. Tổng thưởng mới tối đa 2.000 đ/ngày và 6.000 đ/tuần. Kỳ ngày bắt đầu lúc 00:00 UTC và kỳ tuần bắt đầu vào thứ Hai UTC.
+- Sinh 818 thành tựu mới, gồm 780 thành tựu riêng cho 156 giống và 38 thành tựu sưu tầm, khu vực, mùa vụ và tiến trình dài hạn. Thành tựu mới trao điểm.
+- Chrome đã kiểm thử [HTML 2.3.20](happy-chill-garden-v2320.html) ở chín kích thước. Đã kiểm tra nhận thưởng từng tầng, giao kỳ và lùi đồng hồ, thu hoạch đơn lẻ và hàng loạt, bộ lọc, phân trang và bản lưu cũ. Lượt thu hoạch riêng theo giống bắt đầu được ghi từ 2.3.
+
+# Happy Chill Garden 2.2.20 — Home Identity & Visual Polish
+
+- Hoàn thành 20 Small Update từ 2.2.1 đến 2.2.20 trên nhánh `feature/home-identity-2220`. Chưa triển khai.
+- Nhà lấy tên mặc định từ nhân vật. Người chơi có thể lưu tên riêng trong Nhà & Vườn. Tên dài được rút gọn trên bản đồ.
+- Kiểm thử Chrome trên chín kích thước, chế độ toàn màn hình, tên tiếng Việt, năm cấp Nhà, bốn giai đoạn cây, bản lưu cũ và việc tái sử dụng lớp nền. Kết quả áp dụng cho [bản xem thử 2.2.20](happy-chill-garden-v2220.html).
+
+# Happy Chill Garden 2.1.20 — Storage & Home
+
+- Hoàn thành 20 Small Update từ 2.1.1 đến 2.1.20 trên nhánh `feature/storage-home-2120`. Chưa hợp nhất hoặc triển khai.
+- Chạm nhà mái xanh bên trái để vào Nhà & Vườn, nhà mái xanh bên phải để vào Kho. Khi công trình ngoài màn hình, mở ☰ Tiện ích rồi chọn Cá nhân hóa hoặc Kinh tế & sản xuất.
+- Chrome đã kiểm thử mã nguồn và [HTML độc lập](happy-chill-garden-v2120.html) ở 320×568, 360×800, 390×844, 768×1024, 844×390, 1024×768, 1280×720, 1366×768 và 1920×1080. Kiểm tra chạm, nhấp, kéo, thu phóng, mua hạt, gieo, thu hoạch, bán, nâng nhà, mua nội thất, tải lại và đọc bản lưu Home v1 bằng `test-browser2120.cjs`.
+- Giữ khóa lưu, dữ liệu canh tác, giá và điều kiện mở khóa. Dừng ở 2.1.20.
+
 # Happy Chill Garden 2.0.20 — Balanced Harvest Economy
 
 - Hoàn thành 20 mốc. Thu hoạch 1–5 đơn vị với kỳ vọng 1,86 theo bảng đã duyệt. Cây cảnh nguyên chậu cho một sản phẩm. Mã thu hoạch lưu cùng ô, cây cũ dùng kết quả xác định từ ô và chu kỳ.

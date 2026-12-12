@@ -35,7 +35,15 @@ function homeTransaction(action,message,eventName){
  }finally{homeBusy=false;}
 }
 
+function homeDisplayName(s){
+ return s.home?.name??'Nhà của '+CharacterCore.get(s).name;
+}
+
 function syncHomeOverview(h){
+ const name=homeDisplayName(state);
+ homeText('homeNameHeading',name);
+ $('homeName').placeholder='Nhà của '+CharacterCore.get(state).name;
+ $('homeIdentity').querySelector('button').disabled=saveBlocked;
  const tier=homePreviewTier||h.level||1, key=tier+':'+h.level;
  if(key!==homeExteriorSignature){
   homeExteriorSignature=key;
@@ -57,7 +65,7 @@ function syncHomeOverview(h){
   button.lastElementChild.textContent=(n<=h.level?'Đã sở hữu':'Cấp '+d.player+' · '+money(d.cost))+' · '+rights;
  }
  const q=HomeCore.upgradeQuote(state);
- homeText('homeLevel',(h.level?'Nhà '+h.level+'/5 · '+HomeCore.upgrades[h.level].name:'Chưa sở hữu nhà')+' · '+money(state.coins));
+ homeText('homeLevel',(h.level?'Nhà '+h.level+'/5 · '+HomeCore.upgrades[h.level].name:'Chưa sở hữu nhà'));
  homeText('homeUpgrade',q?(h.level?'Nâng lên ':'Mở khóa ')+q.name:'Đã đạt cấp 5 · Biệt phủ');
  const rights=q?Object.values(HomeCore.rooms).filter(room=>room.level===q.tier).map(room=>room.name).join(', '):'';
  homeText('homeUpgradeHint',q?'Cấp '+q.player+' · '+(q.cost?money(q.cost):'Miễn phí')+' · Mở '+rights+
@@ -185,10 +193,13 @@ function syncHomeCatalog(h){
 function syncHome(){
  if(!$('homePanel').open)return;
  const h=HomeCore.get(state);
- if(homeOwner!==state){homeOwner=state;homeRoom='inside';homeSelected=null;homeFrom=null;homePreviewTier=null;homePreviewItem=null;homeMode='place';}
+ if(homeOwner!==state){
+  $('homeName').value=h.name||'';
+  $('homeNameStatus').textContent='';
+  homeOwner=state;homeRoom='inside';homeSelected=null;homeFrom=null;homePreviewTier=null;homePreviewItem=null;homeMode='place';}
  if(!HomeCore.roomOpen(h,homeRoom)){homeRoom='inside';homeFrom=null;}
  if(homeSelected&&!HomeCore.itemFits(homeSelected,homeRoom))homeSelected=null;
- const sig=JSON.stringify([h,state.coins,state.xp,saveBlocked,homeRoom,homeSelected,homeMode,homeFrom,homePreviewTier,homePreviewItem,$('homeQuery').value,$('homeCatalog').value,$('homeStock').value]);
+ const sig=JSON.stringify([h,homeDisplayName(state),state.coins,state.xp,saveBlocked,homeRoom,homeSelected,homeMode,homeFrom,homePreviewTier,homePreviewItem,$('homeQuery').value,$('homeCatalog').value,$('homeStock').value]);
  if(sig===homeSignature)return;homeSignature=sig;
  syncHomeOverview(h);
  $('homeBody').hidden=!h.level;
@@ -197,6 +208,18 @@ function syncHome(){
 
 function initHome(){
  $('homePanel').addEventListener('toggle',syncHome);
+ $('homeIdentity').onsubmit=event=>{
+  event.preventDefault();
+  if(saveBlocked)return;
+  if(!HomeCore.rename(state,$('homeName').value)){
+   homeText('homeNameStatus','Nhập tên từ 1 đến 30 ký tự, bỏ ký tự điều khiển.');
+   return;
+  }
+  $('homeName').value=state.home.name;
+  save();
+  syncHome();
+  homeText('homeNameStatus','Đã lưu tên Nhà.');
+ };
  $('homeReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
  $('homeUpgrade').onclick=event=>{
   if(event.detail>1)return;
