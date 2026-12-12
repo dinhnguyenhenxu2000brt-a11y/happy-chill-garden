@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.21.20 — Thiên nhiên & Bốn Mùa
+
+- 1.21.1–1.21.5 — Dùng lịch game hiện có để cập nhật mùa và danh mục cây hợp mùa. Tinh chỉnh sắc xuân và ánh sáng mùa hạ. Giữ nguyên cây đã gieo và độ dài mùa.
+- 1.21.6–1.21.10 — Tinh chỉnh màu thu, sắc lạnh mùa đông và chuyển thời tiết theo từng bước. Thanh thời tiết mở lịch mùa vụ. Dự báo ghi rõ tuyết là minh họa của mưa mùa đông.
+- 1.21.11–1.21.17 — Đồng bộ bình minh, ban ngày, hoàng hôn và ban đêm. Giữ hiệu quả tưới, điều kiện sinh trưởng và phần thưởng. Hiện tên mùa trên nhiệm vụ mùa vụ.
+- 1.21.18–1.21.20 — Tách thanh thời tiết khỏi nút camera khi xoay ngang. Giảm mật độ hiệu ứng trên màn hình nhỏ, dừng chuyển động ẩn, hỗ trợ giảm chuyển động và lưu tùy chọn. Kiểm thử ba bố cục Chromium và đóng gói HTML độc lập.
+
 # Happy Chill Garden 1.20.20 — Cuộc sống người nông dân
 
 - 1.20.1–1.20.5 — Đồng bộ hồ sơ, cấp độ và XP với CharacterCore. Xem trước màu da, màu tóc, kiểu tóc và lưu ngoại hình theo xác nhận. Giữ bản nháp khi đóng bảng hoặc chuyển khu.

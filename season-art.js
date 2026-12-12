@@ -16,12 +16,61 @@ const SeasonalArt=(()=>{
   else {r.line([[x-3,y],[x,y-4],[x+2,y]],season===0?'#8bae74':'#719a65',1);if(i%3===0)r.ellipse(x,y-4,2,1.5,p.petal);}}
  c.restore();}
  function roof(r){if(r.groundSeason!==3)return;r.poly([[-68,-50],[-31,-100],[36,-70],[32,-64],[-31,-93],[-61,-44]],'#f2f8f5','#d1e4e5');r.poly([[-31,-100],[38,-101],[71,-49],[65,-50],[35,-94],[-23,-94]],'#e0eeee');}
- function light(r,w){const c=r.ctx,p=phase(w.hour),l=lights[p],weather=precipitation(w);c.save();const scale=r.raster||1,height=r.frameHeight||460;c.setTransform(scale,0,0,scale,0,0);const g=c.createLinearGradient(0,0,760,height);g.addColorStop(0,rgba(l[0],l[1]));g.addColorStop(1,rgba(l[2],l[3]));c.fillStyle=g;c.fillRect(0,0,760,height);
- if(weather!=='clear'){const mist=c.createLinearGradient(0,0,0,height);mist.addColorStop(0,weather==='snow'?'#dbeaf342':'#94b0c33b');mist.addColorStop(.65,'#c7dae00c');mist.addColorStop(1,'#a9bec122');c.fillStyle=mist;c.fillRect(0,0,760,height);}
- if(weather==='rain'){c.strokeStyle='#e5f4ffb0';c.lineWidth=1.25;c.beginPath();for(let i=0;i<54;i++){const x=(i*137+41)%760,y=(i*79+23)%height;c.moveTo(x,y);c.lineTo(x-4,y+9+i%5);}c.stroke();}
- if(weather==='snow'){for(let i=0;i<46;i++){const x=(i*127+31)%760,y=(i*73+17)%height;r.ellipse(x,y,1.2+i%3*.4,1.2+i%3*.4,i%3?'#ffffffbb':'#f4fcff');}}
- c.restore();}
+ // Crossfade in four deterministic steps on the existing game tick.
+ const FADE_MS=20000;
+ function atmosphere(w,now,reduced=false){
+  const light=phase(w.hour),precip=precipitation(w);
+  const lightMix=reduced?4:Math.min(4,Math.floor(now%(WORLD_DAY/24)/FADE_MS*4));
+  const weatherMix=reduced?4:Math.min(4,Math.floor(now%WEATHER_SLOT/FADE_MS*4));
+  const oldLight=lightMix<4?phase((w.hour+23)%24):light;
+  const oldPrecip=weatherMix<4?precipitation(worldAt(Math.max(0,now-now%WEATHER_SLOT-1))):precip;
+  return {
+   light,oldLight,lightMix:oldLight===light?4:lightMix,
+   precip,oldPrecip,weatherMix:oldPrecip===precip?4:weatherMix
+  };
+ }
+ function wash(c,gradient,height,alpha){
+  if(!alpha)return;
+  const g=c.createLinearGradient(0,0,760,height);
+  g.addColorStop(0,rgba(gradient[0],gradient[1]*alpha));
+  g.addColorStop(1,rgba(gradient[2],gradient[3]*alpha));
+  c.fillStyle=g;c.fillRect(0,0,760,height);
+ }
+ function weatherLayer(r,weather,height,alpha,compact){
+  if(weather==='clear'||!alpha)return;
+  const c=r.ctx;
+  c.globalAlpha=alpha;
+  wash(c,weather==='snow'?['#dbeaf3',.25,'#d6e4eb',.12]:['#94b0c3',.23,'#a9bec1',.12],height,1);
+  if(weather==='rain'){
+   c.strokeStyle='#e5f4ffae';c.lineWidth=1.25;c.beginPath();
+   for(let i=0;i<(compact?26:48);i++){
+    const x=(i*137+41)%760,y=(i*79+23)%height;
+    c.moveTo(x,y);c.lineTo(x-4,y+9+i%5);
+   }
+   c.stroke();
+  }else if(weather==='snow'){
+   c.fillStyle='#f4fcffcc';c.beginPath();
+   for(let i=0;i<(compact?22:42);i++){
+    const x=(i*127+31)%760,y=(i*73+17)%height,radius=1.2+i%3*.4;
+    c.moveTo(x+radius,y);c.arc(x,y,radius,0,Math.PI*2);
+   }
+   c.fill();
+  }
+ }
+ function light(r,w,now){
+  const c=r.ctx,a=atmosphere(w,now,environmentReducedMotion()),scale=r.raster||1,height=r.frameHeight||460;
+  c.save();c.setTransform(scale,0,0,scale,0,0);
+  wash(c,lights[a.oldLight],height,1-a.lightMix/4);
+  wash(c,lights[a.light],height,a.lightMix/4);
+  const compact=environmentCompact();
+  weatherLayer(r,a.oldPrecip,height,1-a.weatherMix/4,compact);
+  weatherLayer(r,a.precip,height,a.weatherMix/4,compact);
+  c.restore();
+ }
  function rgba(hex,a){return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`;}
- function ui(node,w){const p=phase(w.hour),prec=precipitation(w);node.dataset.light=p;node.dataset.precip=prec;node.dataset.season=String(w.season);}
- return {themes,phase,precipitation,ground,roof,light,ui,lights};
+ function ui(node,w){
+  const data={light:phase(w.hour),precip:precipitation(w),season:String(w.season)};
+  for(const [key,value] of Object.entries(data))if(node.dataset[key]!==value)node.dataset[key]=value;
+ }
+ return {themes,phase,precipitation,atmosphere,ground,roof,light,ui,lights};
 })();

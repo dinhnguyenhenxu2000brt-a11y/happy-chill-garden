@@ -206,3 +206,14 @@
 .character-offer{grid-template-columns:minmax(54px,86px) minmax(0,1fr);align-items:center}
 .character-offer small{display:block;margin:4px 0 7px}
 #characterOfferArt svg{width:100%;height:auto;display:block}
+
+/* Keep the weather row compact when the farm is expanded. */
+#worldClock{display:block;text-align:start;min-width:0;min-height:32px;margin:0;border-radius:0;white-space:normal;line-height:1.35}
+#worldClock:focus-visible{outline-offset:-2px}
+@media(orientation:landscape) and (max-height:520px){#worldClock{min-height:28px;padding-block:3px}}
+#livingRegion[data-light]::after{background:none;transition:background-color .55s ease}
+#livingRegion[data-light=dawn]::after{background-color:#d9b19420}
+#livingRegion[data-light=day]::after{background-color:#e9e3a810}
+#livingRegion[data-light=dusk]::after{background-color:#b4828030}
+#livingRegion[data-light=night]::after{background-color:#2f4d733c}
+@media(prefers-reduced-motion:reduce){#livingRegion[data-light]::after{transition:none}}

@@ -40,7 +40,7 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
  if(t&&t.watered){this.poly([[a,b-24],[a+49,b],[a,b+24],[a-49,b]],'#2c4c4035')}if(t&&t.fertilized){for(let j=0;j<4;j++)this.ellipse(a-19+j*8,b+10-(j%2)*5,2,1.5,'#ecd9a5');}if(!t)continue;let q=progress(t,now),stage=q>=1?3:q>=.65?2:q>=.25?1:0;if(q<1&&typeof FarmFeedback!=='undefined'&&FarmFeedback.isNew(t)){
   this.ellipse(a-9,b-4,5,2.8,'#513b24');this.ellipse(a+8,b+4,4,2.5,'#5d4027');
   this.ellipse(a-9,b-5,2,1.1,'#efdc9b');
- }else c.drawImage(this.cropSprite(t.kind,stage),a-48,b-71,96,96);}if(typeof drawLivingWorld==='function')drawLivingWorld(this,state,now);SeasonalArt.light(this,w);for(const {a,b,index} of this.hits){const t=state.tiles[index];
+ }else c.drawImage(this.cropSprite(t.kind,stage),a-48,b-71,96,96);}if(typeof drawLivingWorld==='function')drawLivingWorld(this,state,now);SeasonalArt.light(this,w,now);for(const {a,b,index} of this.hits){const t=state.tiles[index];
  if(this.batchSelection){
   const chosen=this.batchSelection.has(index),unavailable=this.batchUnavailable?.has(index);
   if(chosen||unavailable){

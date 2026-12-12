@@ -7,9 +7,9 @@ function missionStatus(s,m){
 }
 function missionAvailable(s,m){return FeatureUnlock.available(m.feature||'farm',s);}
 function missionRewards(s){return MISSIONS.filter(m=>missionAvailable(s,m)&&missionStatus(s,m)==='ready');}
-function syncMissions(){
+function syncMissions(now=Date.now()){
  const visible=MISSIONS.filter(m=>missionAvailable(state,m));
- const rewards=missionRewards(state), newRewards=farmMissionRewardCount(state);
+ const rewards=missionRewards(state), newRewards=farmMissionRewardCount(state,now);
  const next=rewards[0]||visible.find(m=>missionStatus(state,m)==='active');
  const brief=$('missionBrief');
  brief.hidden=!next&&!newRewards;
@@ -19,7 +19,7 @@ function syncMissions(){
  const count=(rewards.length+newRewards)+' thưởng có thể nhận';
  if($('missionCount').textContent!==count)$('missionCount').textContent=count;
  if(!$('missions').open)return;
- syncFarmMissions();
+ syncFarmMissions(now);
  const nextLevel=2+Math.floor(state.xp/100);
  $('xpProgress').textContent='Còn '+(100-state.xp%100)+' XP để lên cấp '+nextLevel+'.';
  const list=$('missionList');
@@ -159,7 +159,7 @@ function avatarActivity(s){
  return 'Tủ đồ '+stats.owned+'/'+stats.total+' · '+CharacterCore.items[c.accessory].name+' · Lưu ngoại hình '+
   (total.avatarAppearance||0)+' lần · Trang bị phụ kiện '+(total.avatarAccessory||0)+' lần';
 }
-function syncFarmMissions(){
+function syncFarmMissions(now=Date.now()){
  const host=$('farmMissionList');
  if(!host||!$('missions').open)return;
  if(!host.children.length)for(const m of FARM_MISSIONS){
@@ -171,8 +171,9 @@ function syncFarmMissions(){
   claim.type='button';claim.onclick=()=>{if(!saveBlocked&&claimFarmMission(state,m.id))update();};
   info.append(label,bar,status);row.append(info,claim);host.append(row);
  }
- const views=FARM_MISSIONS.map(m=>farmMissionView(state,m));
- const signature=JSON.stringify([saveBlocked,views,homeActivity(state),avatarActivity(state)]);
+ const views=FARM_MISSIONS.map(m=>farmMissionView(state,m,now));
+ const season=SEASONS[worldAt(now).season].name;
+ const signature=JSON.stringify([saveBlocked,views,homeActivity(state),avatarActivity(state),season]);
  if(signature===farmMissionSignature)return;
  farmMissionSignature=signature;
  FARM_MISSIONS.forEach((m,i)=>{
@@ -181,7 +182,7 @@ function syncFarmMissions(){
   if(!view)return;
   const ready=view.count>=m.target;
   row.firstElementChild.children[1].value=Math.min(view.count,m.target);
-  row.firstElementChild.lastElementChild.textContent=(view.done?'Đã nhận':ready?'Hoàn thành':'Đang thực hiện')+' · '+Math.min(view.count,m.target)+'/'+m.target+(m.id==='j-home'?' · '+homeActivity(state):m.id==='x-character'?' · '+avatarActivity(state):'');
+  row.firstElementChild.lastElementChild.textContent=(view.done?'Đã nhận':ready?'Hoàn thành':'Đang thực hiện')+' · '+Math.min(view.count,m.target)+'/'+m.target+(m.id==='j-home'?' · '+homeActivity(state):m.id==='x-character'?' · '+avatarActivity(state):m.mode==='season'?' · Mùa '+season:'');
   row.lastElementChild.textContent=view.done?'Đã nhận':'Nhận '+money(m.reward);
   row.lastElementChild.disabled=saveBlocked||view.done||!ready;
  });

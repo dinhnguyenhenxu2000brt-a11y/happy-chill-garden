@@ -1,6 +1,6 @@
-# Happy Chill Garden 1.20.20 — Cuộc sống người nông dân
+# Happy Chill Garden 1.21.20 — Thiên nhiên & Bốn Mùa
 
-- Hoàn thành 20 mốc 1.20.1–1.20.20 trên nhánh làm việc. Đã nâng cấp hồ sơ, xem trước ngoại hình, tủ đồ, cửa hàng, điều hướng Ruộng/Nhà và hiển thị hoạt động trên nhiệm vụ, thành tựu.
-- Giữ khuôn mặt minh họa, kho trang phục, giá, mốc cấp, thưởng, gradient thương hiệu và khóa lưu hiện có. Bản nháp ngoại hình tồn tại trong phiên, còn ngoại hình đã lưu và trang bị được giữ qua tải lại.
-- Kiểm thử đạt bốn bộ Node.js và Chromium ở 1366×768, 390×844, 844×390. Kiểm tra bản lưu, giao dịch, thưởng và bản HTML độc lập.
-- Chơi thử bằng `happy-chill-garden-v12020.html`. Chưa hợp nhất hoặc triển khai GitHub Pages.
+- Hoàn thành 20 mốc 1.21.1–1.21.20 trên nhánh làm việc. Đồng bộ bốn mùa, ánh sáng và thời tiết với lịch game, giữ hình minh họa 2D Isometric và bố cục ruộng.
+- Chuyển tiếp ánh sáng và thời tiết qua nhịp game hiện có. Tối ưu chuyển động tùy chọn, lưu thiết lập trên thiết bị và giữ lịch, giá, hiệu quả tưới, cây đã gieo và phần thưởng hiện hành.
+- Sáu bộ Node.js và Chromium 1366×768, 390×844, 844×390 đã đạt. Kiểm tra thay mùa, mưa/tuyết, cây đang lớn, nhiệm vụ, bản lưu, giảm chuyển động và toàn màn hình. Chưa đo FPS trên điện thoại thật.
+- Chơi thử bằng `happy-chill-garden-v12120.html`. Chưa hợp nhất hoặc triển khai GitHub Pages.

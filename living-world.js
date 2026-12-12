@@ -1,13 +1,14 @@
 // Decorative world layer. No gameplay state changes or new interval.
-let livingMotion=false,livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
+let livingVisible=true,livingRegionVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
 function livingPhase(now){return Math.floor(now/250)%240;}
 function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+4*s,y-2*s],[x+8*s,y+2*s]],'#567469',1.6*s);}
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
-function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingMotion?livingPhase(now):0;
+function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingCanDraw()?livingPhase(now):0;
+ const night=SeasonalArt.phase(w.hour)==='night';
  if(typeof FarmArt!=='undefined'&&FarmArt.ready){
   const drift=Math.sin(phase/12)*14;
   FarmArt.resident(r.ctx,661+drift,214+drift*.5);
-  if(w.night){
+  if(night){
    for(const [x,y] of [[282,162],[650,153],[771,225]]){
     r.ellipse(x,y,10,8,'#ffce6b32');
     r.ellipse(x,y,2.6,3.8,'#ffe2a5');
@@ -20,7 +21,7 @@ function drawLivingWorld(r,s,now){const w=worldAt(now),phase=livingMotion?living
  for(let i=0;i<4;i++){const x=765+i*18,y=230+i*8;r.ellipse(x,y+2,8,3,'#456b3d35');r.line([[x,y],[x,y-9]],'#477b4d',2);r.ellipse(x-3,y-9,3,3,w.season===3?'#d8e9eb':'#e4bd63');r.ellipse(x+3,y-10,3,3,w.season===0?'#e9a8c2':'#f4dda2');}
  // Resident path above crop rows, avatar is decorative (no tile interactions).
  livingPerson(r,700+Math.sin(phase/12)*17,220+Math.sin(phase/12)*8,'#8ca56a');
- if(w.night){for(const [x,y] of [[745,225],[825,225]]){r.line([[x,y],[x,y-24]],'#715b42',3);r.ellipse(x,y-25,12,10,'#ffdb6d35');r.ellipse(x,y-25,4,5,'#ffdf87');}}
+ if(night){for(const [x,y] of [[745,225],[825,225]]){r.line([[x,y],[x,y-24]],'#715b42',3);r.ellipse(x,y-25,12,10,'#ffdb6d35');r.ellipse(x,y-25,4,5,'#ffdf87');}}
  else if(w.weather!==2){for(let i=0;i<3;i++)livingBird(r,310+i*26+Math.sin(phase/16)*14,90+i%2*9,.85);}
 }
 // Original vector illustrations for the existing regions. Static, cached by syncLivingRegion.
@@ -54,7 +55,69 @@ function livingRegionArt(id,season=1){const [grass,light,mode,accent]=REGION_SCE
  add(244,`<g class="living-walker" transform="translate(339 244)"><g><ellipse cy="3" rx="9" ry="4" fill="#48674733"/><path d="M-3 -7l-2 10M3 -7l2 10" stroke="#65584b" stroke-width="3"/><rect x="-6" y="-20" width="12" height="16" rx="5" fill="#b78b70"/><circle cy="-24" r="6" fill="#efcfa8"/><path d="M-9 -28H9" stroke="#957351" stroke-width="4"/></g></g>`);
  out+=objects.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');out+=`<g class="living-bird" fill="none" stroke="#59796c" stroke-width="1.8" stroke-linecap="round"><path d="M245 37q6 -5 12 0q6 -5 12 0M280 28q5 -4 10 0q5 -4 10 0"/></g></svg>`;return out;}
 function atlasLandscape(){let out='<svg viewBox="0 0 400 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="360" fill="#c9d5aa"/><path d="M0 90L70 8 135 83 183 17 265 91 333 18 400 66V0H0Z" fill="#8ca8a1"/><path d="M-15 321Q100 245 151 266T267 178Q310 119 420 116L420 164Q341 157 299 223T159 304Q83 291 -15 356Z" fill="#8abdc2" stroke="#e2e6c7" stroke-width="5"/><path d="M37 36Q127 76 173 155T350 322M37 323Q124 221 207 187T365 32" stroke="#e7d3a9" stroke-width="14" fill="none"/>';for(let i=0;i<17;i++){const x=12+(i*71)%374,y=47+(i*59)%290;out+=sceneTree(x,y,.38,'',1);}return out+'</svg>';}
-function syncLivingRegion(now=Date.now()){const node=$('livingRegion');if(!node||!$('mapPanel').open)return;const id=activeRegion,w=worldAt(now),k=id+':'+w.season;if(k!==livingRegionKey){livingRegionKey=k;node.innerHTML=livingRegionArt(id,w.season);}node.dataset.night=String(w.night);node.dataset.weather=String(w.weather);if(typeof SeasonalArt!=='undefined')SeasonalArt.ui(node,w);const r=REGIONS.find(v=>v.id===id),phase=typeof SeasonalArt!=='undefined'?SeasonalArt.lights[SeasonalArt.phase(w.hour)][4]:(w.night?'Buổi tối':'Ban ngày');const label=r.name+' · '+SEASONS[w.season].name+' · '+phase+' · '+WEATHERS[w.weather].name+(w.season===3&&w.weather===2?' (tuyết minh họa)':'');if($('livingRegionInfo').textContent!==label)$('livingRegionInfo').textContent=label;}
-function livingLoop(t){livingFrame=0;if(!livingMotion||!livingVisible||document.hidden||$('featureDrawer')?.open)return;if(t-livingLast>=100){livingLast=t;requestDraw();}livingFrame=requestAnimationFrame(livingLoop);}
-function syncLivingWorld(now=Date.now()){const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.body.classList.toggle('living-motion',livingMotion&&!reduce&&!document.hidden&&livingRegionVisible);$('livingToggle').setAttribute('aria-pressed',String(livingMotion));$('livingToggle').textContent=livingMotion?'Tắt chuyển động nhẹ':'Bật chuyển động nhẹ';$('livingStatus').textContent=reduce?'Thiết bị yêu cầu giảm chuyển động.':livingMotion?'Chuyển động giới hạn 10 lần vẽ/giây khi thấy ruộng.':'Chế độ tĩnh · tiết kiệm pin';$('livingVillage').disabled=!regionOpen(state,'village');syncLivingRegion(now);if(livingMotion&&!reduce&&livingVisible&&!document.hidden&&!$('featureDrawer')?.open){if(!livingFrame)livingFrame=requestAnimationFrame(livingLoop);}else if(livingFrame){cancelAnimationFrame(livingFrame);livingFrame=0;}}
-function initLivingWorld(){$('livingToggle').onclick=()=>{livingMotion=!livingMotion;syncLivingWorld();requestDraw();};$('livingVillage').onclick=()=>{if(!regionOpen(state,'village'))return;ExperienceUI.switchArea('map',true);visitRegion('village');};if('IntersectionObserver'in window){livingVisible=false;livingRegionVisible=false;const obs=new IntersectionObserver(entries=>{for(const e of entries){if(e.target===$('farm'))livingVisible=e.isIntersecting;else livingRegionVisible=e.isIntersecting;}syncLivingWorld();});obs.observe($('farm'));obs.observe($('regionScene'));}document.addEventListener('visibilitychange',()=>syncLivingWorld());window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>syncLivingWorld());}
+function syncLivingRegion(now=Date.now()){
+ const node=$('livingRegion');
+ if(!node||!$('mapPanel').open)return;
+ const id=activeRegion,w=worldAt(now),key=id+':'+w.season;
+ if(key!==livingRegionKey){
+  livingRegionKey=key;
+  node.innerHTML=livingRegionArt(id,w.season);
+ }
+ SeasonalArt.ui(node,w);
+ const name=REGIONS.find(v=>v.id===id).name,phase=SeasonalArt.lights[SeasonalArt.phase(w.hour)][4];
+ setText('livingRegionInfo',name+' · '+SEASONS[w.season].name+' · '+phase+' · '+worldWeatherLabel(w));
+}
+function livingActive(){
+ return state.livingMotion===true&&!environmentReducedMotion()&&!document.hidden&&!$('featureDrawer')?.open;
+}
+function livingCanDraw(){
+ return livingActive()&&livingVisible&&!$('farmArea').hidden;
+}
+function livingLoop(t){
+ livingFrame=0;
+ if(!livingCanDraw())return;
+ if(t-livingLast>=(environmentCompact()?250:100)){livingLast=t;requestDraw();}
+ livingFrame=requestAnimationFrame(livingLoop);
+}
+function syncLivingWorld(now=Date.now()){
+ const motion=state.livingMotion===true;
+ document.body.classList.toggle('living-motion',livingActive()&&livingRegionVisible&&$('mapPanel').open);
+ const toggle=$('livingToggle');
+ if(toggle.getAttribute('aria-pressed')!==String(motion))toggle.setAttribute('aria-pressed',String(motion));
+ toggle.disabled=saveBlocked;
+ setText('livingToggle',motion?'Tắt chuyển động nhẹ':'Bật chuyển động nhẹ');
+ setText('livingStatus',environmentReducedMotion()?'Thiết bị yêu cầu giảm chuyển động.':motion?
+  'Chuyển động khi thấy cảnh. Tối đa '+(environmentCompact()?4:10)+' lần vẽ/giây cho hiệu ứng ở ruộng.':
+  'Chế độ tĩnh · tiết kiệm pin');
+ $('livingVillage').disabled=!regionOpen(state,'village');
+ syncLivingRegion(now);
+ if(livingCanDraw()){
+  if(!livingFrame)livingFrame=requestAnimationFrame(livingLoop);
+ }else if(livingFrame){
+  cancelAnimationFrame(livingFrame);livingFrame=0;
+ }
+}
+function initLivingWorld(){
+ $('livingToggle').onclick=()=>{
+  if(saveBlocked)return;
+  state.livingMotion=state.livingMotion!==true;
+  save();syncLivingWorld();requestDraw();
+ };
+ $('livingVillage').onclick=()=>{
+  if(!regionOpen(state,'village'))return;
+  ExperienceUI.switchArea('map',true);visitRegion('village');
+ };
+ if('IntersectionObserver' in window){
+  livingVisible=false;livingRegionVisible=false;
+  const obs=new IntersectionObserver(entries=>{
+   for(const e of entries){
+    if(e.target===$('farm'))livingVisible=e.isIntersecting;
+    else livingRegionVisible=e.isIntersecting;
+   }
+   syncLivingWorld();
+  });
+  obs.observe($('farm'));obs.observe($('regionScene'));
+ }
+ document.addEventListener('visibilitychange',()=>syncLivingWorld());
+ environmentMotionQuery?.addEventListener?.('change',()=>{syncLivingWorld();requestDraw();});
+}

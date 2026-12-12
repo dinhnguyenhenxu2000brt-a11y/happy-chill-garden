@@ -357,13 +357,13 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #farmArea{grid-template-columns:100px minmax(0,1fr)}
  #farmArea[data-seeds=true]{grid-template-columns:100px minmax(0,1fr) 182px}
  #farmArea #tools button{gap:2px;padding:1px;font-size:10px}
- #farmArea .world{grid-template-columns:minmax(0,1fr) auto}
+ #farmArea .world{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
  #farmArea .field-nav{gap:2px;padding-inline:2px}
  .world .camera{position:static;grid-area:1/2/2/3;flex-direction:row;width:auto;padding:1px;gap:2px;overflow:visible}
  .world .camera div{flex-direction:row;gap:2px}
  .world .camera button{padding-inline:1px}
- .farm-stage{margin-inline-end:0}
- #farmArea .world-clock{position:absolute;inset:auto 4px 4px auto;max-width:42%;font-size:10px;pointer-events:none;padding:2px 5px;border-radius:5px;background:#f4f0dcea}
+ .farm-stage{grid-area:3/1/4/-1;margin-inline-end:0}
+ #farmArea .world-clock{grid-area:2/1/3/-1;font-size:10px;text-align:start;padding:2px 5px}
  #message[role=status]{inset:auto auto 4px 4px;max-width:36%}
  #plotCard{top:48px;max-height:calc(100% - 48px)}
  #plotInfo{right:4px;bottom:24px}

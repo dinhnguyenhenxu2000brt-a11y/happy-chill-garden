@@ -186,7 +186,8 @@ const FarmArt = (() => {
       [7, 429, 531, 52], [6, 535, 552, 67]
     ];
     props.sort((a, b) => a[2] - b[2]);
-    if (winter) c.filter = 'saturate(.56) brightness(1.11)';
+    const propFilter = ['saturate(1.04) brightness(1.04)', 'saturate(1.12)', 'sepia(.12) saturate(.94)', 'saturate(.56) brightness(1.11)'];
+    c.filter = propFilter[season];
     for (const prop of props) stamp(c, ...prop);
     c.filter = 'none';
   }
