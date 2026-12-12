@@ -36,6 +36,7 @@ const CropCatalog = (() => {
  const byKey=new Map(rows.map(row=>[row.key,row]));
  const profits=Object.fromEntries(rows.map(({key})=>[key,cropEconomics(key).profit]));
  const economy={};
+ let seedPreview=null;
  const pageSize=24;
  const ui={seed:{limit:pageSize,nodes:new Map(),keys:''},stock:{limit:pageSize,nodes:new Map(),keys:'',tab:'owned'}};
 
@@ -57,6 +58,19 @@ const CropCatalog = (() => {
   const ranks=all('Tất cả độ hiếm',Object.entries(badges));
   const locations=all('Tất cả địa phương',Object.entries(regions));
   selector(seed,'cropCategory','Nhóm cây',types);
+  for(const [id,label] of [['all','Tất cả'],['vegetable','Rau củ'],['grain','Ngũ cốc'],['fruit','Quả'],['flower','Hoa']]){
+   const button=document.createElement('button');button.type='button';button.dataset.group=id;button.textContent=label;
+   button.onclick=()=>{$('cropCategory').value=id;ui.seed.limit=pageSize;render('seed');};
+   $('seedGroups').append(button);
+  }
+  $('seedConfirm').onclick=()=>{
+   if(!seedPreview||!unlocked(state,seedPreview))return;
+   kind=seedPreview;
+   if(tool!=='batch'&&tool!=='smart')tool='plant';
+   FarmCamera.farmMode();
+   PlotDetails.close();controls();
+   ExperienceUI.seedChosen();Newcomer.event('seed');
+  };
   selector(seed,'seedRarity','Độ hiếm',ranks);
   selector(seed,'seedSoil','Loại đất',all('Tất cả loại đất',SOIL_TYPES.map(s=>[s.soil,s.name])));
   selector(seed,'seedRegion','Địa phương',locations);
@@ -106,11 +120,8 @@ const CropCatalog = (() => {
    node.type='button';
    node.dataset.seed=key;
    node.onclick=()=>{
-    kind=key;
-    if(tool!=='batch'&&tool!=='smart')tool='plant';
-    FarmCamera.farmMode();
-    PlotDetails.close();controls();
-    ExperienceUI.seedChosen();Newcomer.event("seed");
+    seedPreview=key;
+    render('seed');
    };
   }else{
    const description=()=>detail.textContent;
@@ -171,6 +182,16 @@ const CropCatalog = (() => {
    entries.push({row,qty,open,fit,priority,ownership});
   }
   economy[side]();
+  if(isSeed){
+   const crop=CROPS[seedPreview||kind], key=seedPreview||kind;
+   const preview=$('seedPreviewArt');
+   if(preview.dataset.crop!==key){preview.dataset.crop=key;preview.replaceChildren(artIcon(key));}
+   const info=money(crop.cost)+'/hạt · '+crop.seconds+' giây · '+badges[rarity(key)];
+   if($('seedPreviewName').textContent!==crop.name)$('seedPreviewName').textContent=crop.name;
+   if($('seedPreviewInfo').textContent!==info)$('seedPreviewInfo').textContent=info;
+   $('seedConfirm').disabled=!unlocked(state,key);
+   for(const button of $('seedGroups').children)button.setAttribute('aria-pressed',String(button.dataset.group===group));
+  }
   const compare={
    profit:(a,b)=>profits[b.row.key]-profits[a.row.key],
    name:()=>0,level:(a,b)=>(a.row.crop.level||1)-(b.row.crop.level||1),
@@ -189,14 +210,14 @@ const CropCatalog = (() => {
    if(!view.nodes.has(itemKey))view.nodes.set(itemKey,item(row,isSeed));
    const card=view.nodes.get(itemKey),id=rarity(key);
    const availability=qty?(isSeed?'Có '+qty+' hạt':'× '+qty):open?(isSeed?'Chưa có hạt':'Chưa sở hữu'):'Chưa mở khóa';
-   const label=isSeed?availability+' · Cấp '+(crop.level||1)+(open&&!qty?(localCrop(key)?' · '+row.region:' · '+money(crop.cost)):'')
+   const label=isSeed?money(crop.cost)+' · '+crop.seconds+' giây · '+(open?(qty?'Có '+qty+' · ':'')+badges[rarity(key)]:'Cấp '+(crop.level||1)+' · '+badges[rarity(key)])
     :availability+' · '+categories[row.type]+' · '+money(row.type==='seed'?crop.cost:crop.price)+'/đơn vị';
    if(card.detail.textContent!==label)card.detail.textContent=label;
    const title=badges[id]+' · '+row.region+(row.soils?' · '+row.soils.map(s=>SOIL_BY_ID[s].name).join(', '):'');
    if(card.node.dataset.stock!==ownership)card.node.dataset.stock=ownership;
    if(card.node.title!==title)card.node.title=title;
    if(isSeed){
-    const active=key===kind&&(tool==='smart'||tool==='plant'||tool==='batch');
+    const active=key===(seedPreview||kind);
     if(card.node.disabled===open)card.node.disabled=!open;
     card.node.classList.toggle('active',active);
     if(card.node.getAttribute('aria-pressed')!==String(active))card.node.setAttribute('aria-pressed',String(active));
@@ -235,5 +256,5 @@ const CropCatalog = (() => {
     (rank==='all'||rarity(key)===rank);
   };
  }
- return {init,shopFilter,botanicalRows:rows,groupNames,rarityNames:badges,regions,fold,selector,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
+ return {init,beginSeedPick:()=>{seedPreview=kind;},shopFilter,botanicalRows:rows,groupNames,rarityNames:badges,regions,fold,selector,shopEconomy:()=>economy.shop(),seed:(now)=>render('seed',false,now),warehouse:()=>render('stock')};
 })();

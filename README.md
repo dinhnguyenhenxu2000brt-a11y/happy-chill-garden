@@ -1,3 +1,7 @@
+# Happy Chill Garden 1.16.1
+
+Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v1161.html` độc lập. Chạm **Hạt giống**, chọn một giống rồi chạm **Chọn trồng**. Các khu vực nâng cao vẫn truy cập được từ menu ba gạch trong Kho. Chạy `python3 test-browser1161.py` để kiểm thử với Chromium.
+
 # Happy Chill Garden 1.15.20
 
 Mở `index.html` qua máy chủ tĩnh hoặc dùng `happy-chill-garden-v11520.html` độc lập. Dùng nút ⛶ cạnh zoom để toàn màn hình hoặc mở rộng vùng chơi. Trên iPhone, mở bằng Safari rồi chọn **Chia sẻ → Thêm vào MH chính**. Bản web có manifest standalone và tải bản mới trực tiếp từ máy chủ.

@@ -40,20 +40,24 @@ const ExperienceUI = (() => {
   if(area==='farm')requestDraw();
   plot();
   syncLivingWorld();
-  if(focus)$('areaNav').querySelector('[aria-current]').focus({preventScroll:true});
+  if(focus){
+   const target=$('areaNav').querySelector('[aria-current]');
+   (target?.getClientRects().length?target:$('areaNav').querySelector('[data-area="farm"]'))?.focus({preventScroll:true});
+  }
  }
 
  function syncSeeds(){
   const sheet=portrait.matches, rail=$('seedRail');
   const host=$(sheet?'experience':'farmArea');
   const scroll=$('seedPanel').scrollTop;
+  const wasOpen=!rail.hidden;
   if(rail.parentElement!==host){host.append(rail);$('seedPanel').scrollTop=scroll;}
   const open=area==='farm'&&(seedPreference[sheet?'portrait':'side']??autoSeeds.matches);
   $('farmArea').dataset.seeds=String(open);
   rail.hidden=!open;
   $('seedShade').hidden=!(open&&sheet);
   $('seedToggle').setAttribute('aria-expanded',String(open));
-  if(open)CropCatalog.seed();
+  if(open){if(!wasOpen)CropCatalog.beginSeedPick();CropCatalog.seed();}
  }
  function syncViewport(){
   const viewport=window.visualViewport;
@@ -65,7 +69,7 @@ const ExperienceUI = (() => {
  function setSeeds(open,focus=false){
   seedPreference[portrait.matches?'portrait':'side']=open;
   syncSeeds();
-  if(focus)$(open?'seedQuery':'seedToggle').focus({preventScroll:true});
+  if(focus)$(open?(portrait.matches?'seedClose':'seedQuery'):'seedToggle').focus({preventScroll:true});
  }
 
  function showFeature(key,source=document.activeElement){
@@ -105,6 +109,8 @@ const ExperienceUI = (() => {
   if($('briefSummary').textContent!==summary)$('briefSummary').textContent=summary;
   const label=crop.name+' · '+(qty?'Có '+qty+' hạt':localCrop(kind)?'Mua ở địa phương':money(crop.cost)+'/hạt');
   if($('briefSeed').textContent!==label)$('briefSeed').textContent=label;
+  const art=$('briefArt');
+  if(art.dataset.crop!==kind){art.dataset.crop=kind;art.replaceChildren(artIcon(kind));}
   const seedLabel='Chọn hạt giống. Đang chọn '+label;
   if($('seedToggle').title!==seedLabel){
    $('seedToggle').title=seedLabel;
@@ -224,6 +230,14 @@ const ExperienceUI = (() => {
    $('toolsToggle').setAttribute('aria-expanded',String(toolsShown));
    $('toolsToggle').textContent=toolsShown?'Thu gọn':'Công cụ';
   };
+  const stage=$('farm').parentElement;
+  const fitFrame=()=>{
+   if(!stage.clientWidth||!stage.clientHeight)return;
+   const height=portrait.matches?Math.max(460,stage.clientHeight*760/stage.clientWidth):460;
+   if(renderer.resizeFrame(height))requestDraw();
+  };
+  new ResizeObserver(fitFrame).observe(stage);
+  portrait.addEventListener('change',fitFrame);
   $('experience').append($('seedShade'));
   $('landscapeButton').onclick=fullscreen;
   document.addEventListener('fullscreenchange',syncFullscreen);

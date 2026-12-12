@@ -332,7 +332,6 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]){
   height:auto;min-height:100%;grid-template-rows:max-content max-content minmax(min-content,1fr);padding-bottom:6px;
  }
- #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]) .farm-stage{width:100%;aspect-ratio:760/460}
  #farmArea:not(:has(#plotCard:not([hidden]))):not([data-batch=true]) #farmBrief{display:flex}
  .shell>header .brand .cosmic-brand{display:none}
  #areaNav button{flex-direction:row}

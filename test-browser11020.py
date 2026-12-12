@@ -13,7 +13,7 @@ DIMENSIONS = previous["DIMENSIONS"]
 
 def plot_point(page, index):
     return page.evaluate("""i=>{
-      const r=$('farm').getBoundingClientRect(),h=renderer.hits.find(hit=>hit.index===i);
+      const r=renderer.viewRect?renderer.viewRect():$('farm').getBoundingClientRect(),h=renderer.hits.find(hit=>hit.index===i);
       const x=r.left+((h.a-90)*renderer.zoom+renderer.ox)*r.width/760;
       const y=r.top+((h.b-85)*renderer.zoom+renderer.oy)*r.height/460;
       if(document.elementFromPoint(x,y)!==$('farm')||renderer.hit({clientX:x,clientY:y})!==i)
@@ -106,6 +106,8 @@ def check_desktop(browser, boot, url):
             camera = page.evaluate("[renderer.zoom,renderer.ox,renderer.oy]")
             page.locator("#seedQuery").fill("ca rot")
             page.locator('[data-seed="carrot"]').click()
+            if page.locator('#seedConfirm').is_visible():
+                page.locator('#seedConfirm').click()
             expect(page.locator("#mapMode")).to_have_attribute("aria-pressed", "false")
             assert page.evaluate("[renderer.zoom,renderer.ox,renderer.oy]") == camera
             page.mouse.click(*plot_point(page, idx))
@@ -193,6 +195,8 @@ def check_batch_and_touch(browser, boot, url, width, height):
         page.locator("#seedToggle").tap()
     page.locator("#seedQuery").fill("ca rot")
     page.locator('[data-seed="carrot"]').tap()
+    if page.locator('#seedConfirm').is_visible():
+        page.locator('#seedConfirm').tap()
     page.evaluate("""()=>{
       let time=Date.now();while(worldAt(time).weather===2)time+=WEATHER_SLOT;
       Date.now=()=>time;state.supplies={fertilizer:1};update(false);
@@ -229,7 +233,11 @@ def check_batch_and_touch(browser, boot, url, width, height):
     assert page.evaluate("JSON.stringify(state)")==before
     page.locator("#zoomReset").tap()
     level(page,5);dismiss(page)
-    page.locator("#batchPlantTool").tap()
+    if page.locator("#batchPlantTool").is_visible():
+        page.locator("#batchPlantTool").tap()
+    else:
+        feature(page, "batchPanel")
+        page.locator("#startBatchPlant").tap()
     page.locator("#batchQuick summary").tap()
     page.locator('#batchQuick [data-count="5"]').tap()
     expect(page.locator("#batchIssue")).to_contain_text("Giới hạn 3")

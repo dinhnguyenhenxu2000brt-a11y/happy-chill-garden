@@ -1,0 +1,149 @@
+/* The mobile workspace uses the existing farm, tool buttons and drawers. */
+:root{
+ --mobile-green:#276449;
+ --mobile-green-dark:#174937;
+ --mobile-cream:#fff8e3;
+ --mobile-border:#d6d4ae;
+}
+
+#tools #seedToggle,#seedConfirm{
+ color:#fffbea;background:var(--mobile-green);border:1px solid #a6c57a;
+ box-shadow:inset 0 0 0 1px #ffffff35,0 2px 0 var(--mobile-green-dark);
+ font-weight:750;
+}
+#tools #seedToggle[aria-expanded=true],#seedConfirm:hover{background:var(--mobile-green-dark)}
+#tools #seedToggle:active,#seedConfirm:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px #ffffff35}
+#tools #seedToggle{min-height:44px}
+#seedRail{background:var(--mobile-cream);border-color:var(--mobile-border)}
+.seed-heading{flex:none}
+.seed-heading h2{line-height:1.15}
+#seedGroups{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#seedGroups button{min-height:44px;padding:3px 7px;border-radius:10px;background:#f2efda;color:#284638;font-size:12px}
+#seedGroups button[aria-pressed=true]{background:var(--mobile-green);color:#fffbea}
+#seeds.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#seeds button.seed-line{
+ position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+ min-width:0;min-height:92px;padding:5px 2px;border:1px solid var(--mobile-border);
+ border-radius:12px;background:#fffbed;color:#263f31;box-shadow:none
+}
+#seeds button.seed-line>span{width:100%;min-width:0}
+#seeds .seed-line .crop-art,#seedPreviewArt .crop-art,#briefArt .crop-art,#plotThumb .crop-art{margin:0}
+#seeds .seed-line .crop-art{width:38px;height:38px}
+#seeds .seed-line strong{font-size:12px}
+#seeds .seed-line small{font-size:10px}
+#seeds button.seed-line:disabled{opacity:1;background:#eae9dd;color:#596254}
+#seeds button.seed-line[aria-pressed=true]{border:2px solid #377c50;background:#edf5d9}
+#seeds button.seed-line[aria-pressed=true]::after{
+ content:"✓";position:absolute;top:3px;right:4px;border-radius:50%;width:17px;height:17px;
+ background:var(--mobile-green);color:white;font-size:12px;line-height:17px
+}
+#seedSelection{
+ flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;
+ padding:5px 8px;border-top:1px solid var(--mobile-border);background:#f7efd7
+}
+#seedSelection small{display:block;font-size:11px;line-height:1.2}
+#seedConfirm{justify-self:stretch;min-height:44px;grid-column:1/-1;border-radius:11px}
+#seedConfirm:disabled{opacity:.65}
+#briefArt:empty,#plotThumb:empty{display:none}
+#plotThumb .crop-art,#briefArt .crop-art{width:34px;height:34px}
+#plotInfo>div{min-width:0;flex:1}
+#plotInfo strong,#plotInfo small{display:block;line-height:1.2}
+#plotTime{font-size:11px}
+#collectionList{gap:5px}
+#collectionList button{background:#fff9e9;border:1px solid var(--mobile-border);border-radius:10px;color:#284638}
+#collectionList button:hover{background:#edf3da}
+#featureDrawer:has(#collection:not([hidden])) .drawer-header{background:var(--mobile-green);color:#fffbe9}
+#featureDrawer:has(#collection:not([hidden])) .drawer-header h2{color:inherit}
+
+@media (orientation:portrait) and (max-width:850px),(max-width:540px){
+ .shell{
+  background:#ebf0d6;--garden-gap:4px;
+  padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
+ }
+ .shell>header{
+  background:#285d45;color:#fffbea;padding:5px 8px;gap:4px;
+  border:1px solid #b9ce88;border-radius:15px
+ }
+ .shell>header .brand{color:inherit;font-size:clamp(15px,4.5vw,23px);font-weight:850}
+ .shell>header .brand small{color:#f4f0d4;margin:3px 0 0;font-size:9px}
+ .shell>header .stats span{background:#f7f0d3;color:#234332;font-size:10px;border-radius:12px}
+ #areaNav,#farmActions{padding:2px;gap:3px;background:#f5f1db;border-color:var(--mobile-border)}
+ #areaNav button{border-color:var(--mobile-border);border-radius:11px;background:#fff9e8;font-size:12px}
+ #areaNav button[aria-current=page]{background:var(--mobile-green);color:#fffbea;border-color:#94b66c}
+ #areaNav [data-area=village],#areaNav [data-area=home],
+ #farmActions [data-feature]:not([data-feature=collection]):not([data-feature=missions]):not([data-feature=warehouse]){display:none}
+ #farmActions button{
+  border:1px solid #8fb776;border-radius:11px;background:var(--mobile-green);color:#fffbea;
+  box-shadow:inset 0 0 0 1px #ffffff20;font-size:12px
+ }
+ #farmActions button:hover{background:var(--mobile-green-dark);color:#fffbea}
+ #farmActions .nav-dot{background:#cd6340}
+ .shell>footer{height:0;overflow:hidden}
+ .shell{grid-template-rows:auto auto minmax(0,1fr) auto}
+ .shell>footer{position:absolute;clip-path:inset(50%)}
+ #farmStatus{background:#f4efd8;border:1px solid var(--mobile-border);border-radius:11px;min-width:0}
+ #farmStatus .farm-status-line{background:transparent;max-width:100%;min-height:44px;justify-content:space-between}
+ #farmStatus #missionBrief{font-size:11px;background:none;border:0;box-shadow:none;color:#304e37;text-align:left}
+ #unlockHint{font-size:10px;overflow-wrap:anywhere}
+ #guideLesson{background:#f9f3de;flex-wrap:wrap;gap:3px}
+ #guideText{flex:1 1 100px;font-size:11px;overflow-wrap:anywhere;min-width:0}
+
+ #farmArea{gap:3px}
+ #farmArea:not([data-batch=true]):not(:has(#plotCard:not([hidden]))){
+  height:100%;min-height:0;grid-template-rows:minmax(min-content,1fr) auto auto;padding-bottom:2px
+ }
+ #farmArea>.world{grid-template-rows:auto auto minmax(min-content,1fr) auto auto;border-radius:12px;overflow:hidden}
+ #farmArea>.world .farm-stage{
+  container-type:size;position:relative;min-height:clamp(166px,43vw,230px);
+  width:100%;aspect-ratio:auto;border:0
+ }
+ #farmArea>.world .farm-stage #farm{
+  width:min(100%,165.217cqh);height:auto;max-height:100%;
+  aspect-ratio:auto;display:block;border:0;box-shadow:none
+ }
+ #farmArea:has(#plotCard:not([hidden]))>.world .farm-stage,#farmArea[data-batch=true]>.world .farm-stage{min-height:0}
+ #farmArea:has(#plotCard:not([hidden]))>.world,#farmArea[data-batch=true]>.world{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ #fieldLabel{font-size:11px}
+ #worldClock{font-size:11px;background:#e3efeb;padding:3px 7px;color:#294e49}
+ .world .field-nav{background:#f4efd9}
+ .world .camera{gap:2px;padding-inline:2px}
+ .world .camera div{gap:2px}
+ .world .camera button{padding-inline:2px}
+ #message[role=status]{min-width:0;padding:2px 4px;font-size:10px;line-height:1.2}
+ #plotInfo{
+  position:static;grid-area:5/1/6/-1;width:auto;max-width:none;min-height:44px;margin:0;padding:0 5px 0 7px;
+  background:var(--mobile-green-dark);color:#fffbe9;border-radius:0;pointer-events:auto
+ }
+ #plotInfo #plotSummary{font-size:12px}
+ #plotToggle{background:#fff9e8;color:#294c3c}
+ #toolRail{padding:2px;border-radius:12px;background:#faf2d9}
+ #toolRail #tools{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%
+ }
+ #toolRail #tools button{
+  min-height:50px;min-width:0;border:1px solid var(--mobile-border);border-radius:10px;background:#fff9e7;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#234332
+ }
+ #toolRail #tools #seedToggle{order:-5;background:var(--mobile-green);color:#fffbea}
+ #toolRail #tools #seedToggle[aria-expanded=true]{background:var(--mobile-green-dark);border-color:#e2ce72}
+ #toolRail #tools [data-tool=water]{order:-4}
+ #toolRail #tools [data-tool=harvest]{order:-3}
+ #toolRail #tools [data-tool=fertilize]{order:-2}
+ #toolRail #tools [data-tool=smart]{order:-1}
+ #toolRail #tools [data-tool=plant],#toolRail #tools [data-tool=batch]{display:none}
+ #toolRail #tools button.active{background:#e1edc5;border-color:#5a8c5f;color:#214f34}
+ #toolRail #tools .tool-art{width:22px;height:22px}
+ #farmBrief{padding:1px 6px;gap:4px;background:#fbf4df}
+ #farmBrief>div{min-width:0;flex:1}
+ #farmBrief p{font-size:11px;margin:2px 0;overflow-wrap:anywhere}
+ #seedRail{inset:auto 0 0;width:min(100%,520px);margin-inline:auto;height:min(100%,615px)}
+ #seeds.buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #featureDrawer{margin-bottom:max(0px,env(safe-area-inset-bottom));max-height:min(100%,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px))}
+}
+@media (max-width:359px){
+ #seeds.buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #farmStatus #unlockHint{max-width:34%}
+}
+@media (prefers-reduced-motion:reduce){
+ #tools #seedToggle:active,#seedConfirm:active{transform:none}
+}

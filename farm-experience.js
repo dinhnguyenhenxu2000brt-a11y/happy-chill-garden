@@ -28,7 +28,7 @@ const FarmFeedback=(()=>{
  function play(action,ids,crop){
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
-  const canvas=$('farm').getBoundingClientRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
+  const canvas=renderer.viewRect(),dock=document.querySelector('#farmActions [data-feature="warehouse"]').getBoundingClientRect();
   const visible=ids.filter(i=>Math.floor(i/25)===field);
   for(const i of visible.slice(0,action==='harvest'?1:3)){
    const hit=renderer.hits.find(h=>h.index===i%25);
@@ -82,7 +82,14 @@ const PlotDetails=(()=>{
   const index=field*25+local,tile=state.tiles[index],soil=soilAt(state,index);
   const progressValue=progress(tile,now),condition=stage(tile,progressValue),crop=CROPS[tile?.kind||kind];
   const prefix='Ô '+(local+1)+' · ';
-  text('plotSummary',prefix+(tile?crop.name+' · '+condition:condition)+' · '+soil.name);
+  const seconds=tile?Math.ceil((1-progressValue)*crop.seconds):0;
+  text('plotSummary',prefix+(tile?crop.name:'Đất trống'));
+  text('plotTime',tile?condition+(seconds?' · Còn '+seconds+' giây':''):soil.name);
+  const thumb=$('plotThumb');
+  if(thumb.dataset.crop!==(tile?.kind||'')){
+   thumb.dataset.crop=tile?.kind||'';
+   thumb.replaceChildren(...(tile?[artIcon(tile.kind)]:[]));
+  }
   if($('plotCard').hidden)return;
   const fit=plantingAllowed(state,tile?.kind||kind,index)?soilFit(state,tile?.kind||kind,index)?'Đất ưu tiên':'Trồng được':'Sai sinh cảnh hoặc đất';
   const cropKey=tile?.kind||kind;
@@ -91,7 +98,6 @@ const PlotDetails=(()=>{
   text('plotName',prefix+crop.name);
   text('plotSoil',soil.name+' · '+fit+' · '+rarities[rarity(cropKey)]);
   const remaining=tile?(tile.remaining??crop.regrow??1):0;
-  const seconds=Math.ceil((1-progressValue)*crop.seconds);
   text('plotGrowth',condition+(tile?' · '+Math.floor(progressValue*100)+'%'+(seconds?' · '+seconds+' giây':''):''));
   text('plotCare','Ẩm '+soilMoisture(state,index,now)+'%'+(tile?' · '+(tile.watered?'Đã tưới':'Chưa tưới')+' · '+(tile.fertilized?'Đã bón':'Chưa bón'):''));
   text('plotYield',tile?'Dự kiến '+harvestUnits(state,index)+' nông sản/lượt'+(crop.regrow?' · '+remaining+' lượt thu còn lại':''):'');

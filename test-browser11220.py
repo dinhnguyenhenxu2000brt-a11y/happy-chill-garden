@@ -24,6 +24,8 @@ def walkthrough(page, url, boot):
     if not page.locator("#seedRail").is_visible():
         page.locator("#seedToggle").click()
     page.locator('[data-seed="carrot"]').click()
+    if page.locator('#seedConfirm').is_visible():
+        page.locator('#seedConfirm').click()
 
     page.evaluate("""()=>{
       let now=Date.now();while(worldAt(now).weather===2)now+=WEATHER_SLOT;

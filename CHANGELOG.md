@@ -1,3 +1,10 @@
+# Happy Chill Garden 1.16.1 — Mobile UI Redesign
+
+- Mở rộng vùng hiển thị vườn theo viewport, giữ tỷ lệ tranh nền và tọa độ 25 ô.
+- Làm gọn tiêu đề, điều hướng, thời tiết, nhiệm vụ, thanh thao tác và thông tin ô. Giữ các khu vực nâng cao trong menu hiện có.
+- Đưa Hạt giống vào thanh thao tác, thêm danh mục lưới có lọc, tìm kiếm, trạng thái khóa và bước Chọn trồng.
+- Đồng bộ bố cục Kho, Sưu tập và các panel với phần còn lại của giao diện. Giữ dữ liệu, luật và giá trị gameplay.
+
 # Happy Chill Garden 1.15.20 — Botanical Encyclopedia & Fullscreen Experience
 
 - 1.15.1–1.15.5 — Đưa nút toàn màn hình cạnh zoom, thêm chế độ mở rộng trong viewport, manifest standalone và hướng dẫn Safari.

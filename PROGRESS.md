@@ -1,7 +1,5 @@
-# Happy Chill Garden 1.15.20
+# Happy Chill Garden 1.16.1
 
-- Đã đối chiếu GitHub main tại `e7bd05c` (1.14.20).
-- Nút toàn màn hình nằm cạnh zoom, có chế độ mở rộng viewport và manifest standalone. Hạt giống trên điện thoại đứng dùng vùng cuộn riêng được neo phía trên thanh dưới. Đã chỉnh bố cục ngang để ưu tiên bản đồ.
-- Đã mở rộng Bộ sưu tập bằng bộ lọc, hồ sơ và tiến độ. Đã đạt 32 bộ Node.js, kiểm toán kinh tế và hồi quy Chromium ở 1366×768, 390×844, 844×390. Đã mô phỏng vuốt ở 390×440 và truy cập mục hạt cuối. Bản HTML độc lập đạt, có kiểm tra manifest và icon trên bản web.
-- Ở 844×390, canvas mặc định tăng từ 264×160 lên 360×218 px. Fullscreen API và chế độ mở rộng đã kiểm thử trên Chromium. Môi trường thiếu WebKit và thiết bị thật.
-- Đã được xác nhận phát hành lên main và GitHub Pages theo quy trình hiện có.
+- Nền đối chiếu GitHub main là `0711cbb` (1.15.20). Bản 1.16.1 bám bố cục trong ảnh mẫu và dùng lại đồ họa của game.
+- Đã triển khai vùng ruộng linh hoạt theo chiều cao, nút Hạt giống chính, lưới danh mục và bước “Chọn trồng”. Thanh thao tác, tóm tắt ô và Bách khoa dùng chung bảng màu.
+- Chromium đạt ở 320×568, 390×844, 430×932, 844×390 và 1366×768. Đã kiểm tra đủ 25 ô, cuộn tới mục hạt cuối, camera, canh tác, mở/đóng panel và tải lại tiến độ. Ở 390×844, bản đồ cao khoảng 389 px so với 229 px trước. Bản HTML độc lập, ba bộ kiểm thử Node.js liên quan và kiểm tra cú pháp đều đạt. Chưa kiểm tra trên điện thoại thật.
