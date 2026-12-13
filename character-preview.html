@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Chill Garden · 2.20.20 · Nhân vật · 2.19.20</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3e6;color:#264f40;font:16px/1.5 system-ui}main{max-width:850px;margin:auto;padding:clamp(12px,3vw,30px)}
+header,nav,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;font-weight:700}h1{font: bold clamp(24px,5vw,38px) Georgia;margin:16px 0}
+small{letter-spacing:.09em;text-transform:uppercase}button,select{font:inherit;color:inherit;background:#fffdf4;border:1px solid #becfb9;border-radius:24px;min-height:44px;padding:6px 14px;cursor:pointer}
+[aria-pressed=true]{background:#285846;color:white}canvas{width:100%;display:block;border-radius:24px;margin:14px 0;box-shadow:0 8px 24px #30452116}
+p{margin:12px 0}footer{margin-top:22px;border-top:1px solid #bbcdb9;padding-top:12px}b{color:#976130}
+[hidden]{display:none!important}#room svg{width:100%;max-height:55vh}#room{margin:1em auto;border-radius:24px;background:#d9e6cb;overflow:hidden}#room:not(.night) :is(.home-window-light,.home-lamp-glow){opacity:0}.night{filter:brightness(.88)}.night .home-lamp-glow{opacity:.6}nav{margin:8px 0}header:after{content:"";width:100%;height:4px;background:linear-gradient(90deg,#83E6FF,#C1A4FF,#FFB6EC)}</style></head><body><main id="farmArea"><header>🌱 Happy Chill Garden <small>2.20.20 · Nhân vật · 2.19.20</small></header>
+<h1>Nhịp sống trong vườn</h1>
+<nav><select id="action" aria-label="Hoạt ảnh"></select><button id="side">Nhìn phải</button><button id="play">Tạm dừng</button><button id="zoom">100%</button></nav>
+<canvas id="view" width="1200" height="790" aria-label="Nhân vật gốc bên trái và hình ghép bên phải"></canvas>
+<nav><select id="part" aria-label="Từng bộ phận"></select><button id="pins" aria-pressed="false">Hiện khớp</button></nav>
+<nav><select id="style" aria-label="Tóc"></select><select id="outfit" aria-label="Áo"></select><select id="accessory" aria-label="Phụ kiện"></select></nav>
+<p id="detail" aria-live="polite">Bên trái là bản gốc. Bên phải là các lớp ghép theo khớp. Lựa chọn ở đây chỉ dùng để xem thử.</p>
+<footer>Happy Chill Garden · Veyracosm Social Media</footer>
+</main><script src="model.js"></script><script src="season-art.js"></script><script src="character-model.js"></script><script src="character-ui.js"></script><script src="character-layers.js"></script><script src="farm-art.js"></script><script src="render.js"></script><script src="living-world.js"></script><script src="character-preview.js"></script></body></html>

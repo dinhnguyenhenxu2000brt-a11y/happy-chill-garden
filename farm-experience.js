@@ -27,7 +27,7 @@ const FarmFeedback=(()=>{
   previousState=s;previousLevel=level;
  }
  function play(action,ids,crop){
-  if(ids.length&&typeof livingReact==='function')livingReact(action,ids);
+  if(ids.length&&typeof livingReact==='function')livingReact(action,ids,typeof crop==='function'?crop(ids[0]):crop);
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
   const rect=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=FarmBuildings.dock();
@@ -167,6 +167,7 @@ const PlotDetails=(()=>{
      issue:field!==fieldAtOpen||!quote?.eligible?'Ô đất đã thay đổi hoặc chưa đủ cấp.':'',accept:'Xác nhận cải tạo'};
    });
    if(!approved||!restorePlot(state,i))return;
+   livingReact('restore',[i]);
    const quote={cost:approved.cost};
    FarmFeedback.message('Đã cải tạo ô đất · −'+money(quote.cost),'ok');
    update();

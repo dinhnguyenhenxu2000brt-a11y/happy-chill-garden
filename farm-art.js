@@ -167,7 +167,7 @@ const FarmArt = (() => {
   surface('soil-texture','Nền đất nâu','path',29);
   surface('trail-texture','Mặt đường lát đá','path',30);
   surface('water-texture','Vân mặt nước','water',31,true,ripple);
-  atlas('resident','Cư dân nông trại','character',47,138,{animation:Object.freeze({kind:'walk'})});
+  atlas('resident','Cư dân nông trại','character',47,138,{get joints(){return typeof CharacterLayers==='undefined'?null:CharacterLayers.joints;},animation:Object.freeze({kind:'walk'})});
   atlas('sprout','Mầm hai lá','crop',12,32);
   atlas('seedling','Cây non','crop',13,42);
   atlas('sprout-alt','Mầm nhú','crop',46,32);
@@ -847,7 +847,8 @@ const FarmArt = (() => {
 
   function resident(r, actor) {
     const {x,y,flip,step,action,breath=0,pose=0}=actor,c=r.ctx;
-    r.ellipse(x,y-2,15,4,'#38483040');
+    r.ellipse(x,y-2,15,4,actor.night?'#38483026':'#38483040');
+    if(typeof CharacterLayers!=='undefined'&&CharacterLayers.draw(r,CharacterCore.get(state),actor,assetFor('resident').size))return;
     c.save();
     c.translate(x,y);
     c.scale(1+breath*.009,1-breath*.012);

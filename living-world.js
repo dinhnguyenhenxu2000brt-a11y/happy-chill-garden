@@ -28,8 +28,13 @@ function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
 const residentPath=[[777,345],[765,373],[736,389]];
 let livingGesture=null;
-function livingReact(action,ids=[]){
- if(!livingCanDraw()||!FarmArt.ready||!['plant','water','harvest'].includes(action))return;
+function livingReact(action,ids=[],crop){
+ if(!livingCanDraw()||!FarmArt.ready||!['plant','water','harvest','fertilize','restore','compost'].includes(action))return;
+ if(action==='harvest'&&crop){
+  if(CROPS[crop]?.category==='flower')action='flower';
+  else if(['tree','climber','fruit'].includes(BotanicalArt.profile(crop)?.form))action='fruit';
+ }
+ if(action==='compost')action='restore';
  const now=Date.now();
  const hit=renderer.hits.find(tile=>tile.index===ids[0]%farmSlots(state));
  const actor=livingResident(now);
@@ -39,18 +44,20 @@ function livingResident(now){
  if(typeof FarmArt==='undefined'||!FarmArt.ready)return null;
  const motion=livingCanDraw();
  const seconds=now/1000;
+ const environment=worldAt(now);
  const walk=motion?(1-Math.cos(seconds*.52)):0;
  const i=Math.min(residentPath.length-2,Math.floor(walk));
  const t=walk-i,amt=t;
  const [a,b]=[residentPath[i],residentPath[i+1]];
  const actor={x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
-  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0,
+  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(walk*Math.PI*2):0,
+  time:motion?now:0,wind:motion&&environment.weather===2?1.4:1,night:environment.night,
   breath:motion?Math.sin(seconds*2.2):0};
  if(motion&&livingGesture){
   const age=now-livingGesture.at,still=livingGesture.actor;
   if(age>=0&&age<500){
-   const pose=Math.sin(Math.PI*age/500),direction=livingGesture.flip?-1:1;
-   return {...still,x:still.x+direction*pose*3,flip:livingGesture.flip,step:0,breath:actor.breath,
+   const pose=Math.sin(Math.PI*age/500);
+   return {...still,time:actor.time,flip:livingGesture.flip,step:0,breath:actor.breath,
     action:livingGesture.action,pose};
   }
   if(age>=500&&age<820){

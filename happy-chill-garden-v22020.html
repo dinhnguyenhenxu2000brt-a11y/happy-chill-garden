@@ -1191,8 +1191,8 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  .living-motion #atlasSurface .living-tree:not(.atlas-outside),.living-region-motion #livingRegion .living-tree{
   transform-origin:0 0;animation:hcg-map-breeze 4.7s ease-in-out infinite;animation-delay:var(--tree-delay,0s)
  }
- .living-avatar-motion #characterPanel:not([hidden]) #characterArt svg{
-  transform-origin:50% 95%;animation:hcg-avatar-breathe 4.9s ease-in-out infinite
+ .living-avatar-motion #characterPanel:not([hidden]) #characterArt .character-upper{
+  animation:hcg-avatar-breathe 4.9s ease-in-out infinite
  }
  .living-avatar-motion #characterPanel:not([hidden]) #characterArt .avatar-eyes{
   transform-box:fill-box;transform-origin:center;animation:hcg-avatar-blink 7.3s linear infinite
@@ -1208,7 +1208,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  @keyframes hcg-cloud-drift{from{transform:translateX(-18px)}to{transform:translateX(29px)}}
  @keyframes hcg-map-breeze{0%,100%{transform:skewX(-1deg)}50%{transform:skewX(1.4deg)}}
  @keyframes hcg-pin-highlight{0%,100%{outline:2px solid #efd88e80}50%{outline:3px solid #efd88ed0}}
- @keyframes hcg-avatar-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.99)}}
+ @keyframes hcg-avatar-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
  @keyframes hcg-avatar-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
 }
 
@@ -2486,7 +2486,110 @@ const ArchitectureArt=(()=>{
   c.restore();return true;
  }
  return {prepare,profile,layer,draw,enter,get ready(){return !!sheet;}};
-})();</script><script>/* Original painted game sprites and materials, packed into one 256px-cell atlas. */
+})();</script><script>// CharacterArt's native SVG coordinates. All rotations are local to the parent.
+const CharacterLayers=(()=>{
+ const joints={back:[60,34],torso:[60,120],clothes:[60,82],face:[60,78],eyes:[60,55],smile:[60,68],fringe:[60,25],accessory:[60,42]};
+ for(const side of ['L','R']){
+  const x=n=>side==='L'?n:120-n;
+  Object.assign(joints,{['thigh'+side]:[x(52),120],['shin'+side]:[x(52),128],['shoe'+side]:[x(52),135],
+   ['sleeve'+side]:[x(42),87],['arm'+side]:[x(34),100],['hand'+side]:[x(30),110]});
+ }
+ const names=Object.keys(joints);
+ const ink='stroke="#665747" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"';
+ const cache=new Map();
+ const neckwear=c=>['bow','scarf'].includes(c.accessory);
+ const order=['back','thighL','shinL','shoeL','thighR','shinR','shoeR','armL','armR','handL','handR','torso','clothes','sleeveL','sleeveR','face','eyes','smile','fringe','accessory'];
+ function avatar(c){
+  const art=CharacterArt.picture(c,undefined,'',true);
+  return '<svg viewBox="0 0 120 156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="146" rx="35" ry="6" fill="#4b6852" opacity=".15"/><g '+ink+'>'+
+   order.map(id=>(id==='armL'?'<g class="character-upper">':'')+'<g data-part="'+id+'">'+art[id]+'</g>').join('')+'</g></g></svg>';
+ }
+ function sheet(c){
+  const key=CharacterArt.signature(c);
+  if(!cache.has(key)){
+   const art=CharacterArt.picture(c,undefined,'',true),image=new Image();
+   const cells=names.map((id,i)=>'<g transform="translate('+i%5*120+' '+Math.floor(i/5)*156+')">'+art[id]+'</g>');
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1248" viewBox="0 0 600 624" '+ink+'>'+cells.join('')+'</svg>';
+   image.onload=()=>{if(cache.has(key))requestDraw(true);};
+   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+   cache.set(key,{image,art,parts:hierarchy(c)});
+   if(cache.size>2)cache.delete(cache.keys().next().value);
+  }
+  return cache.get(key);
+ }
+ function part(r,id,s){
+  const i=names.indexOf(id),ctx=r.ctx;
+  if(s.only&&s.only!==id)return;
+  if(id==='accessory'&&s.noAccessory||id==='back'&&s.noBack)return;
+  if(id==='eyes'&&s.blink){
+   for(const x of [48,72])r.line([[x-4,55],[x,56],[x+4,55]],'#493e36',1.8);
+  }else ctx.drawImage(s.image,i%5*240,Math.floor(i/5)*312,240,312,0,0,120,156);
+  if(s.pins)r.ellipse(...joints[id],2.3,2.3,'#cb3852');
+ }
+ function tool(r,s,side){
+  if(!s.action||s.side!==side||s.only)return;
+  const c=r.ctx;c.save();c.translate(...joints['hand'+side]);c.scale(s.dir,1);
+  c.rotate(s.pose*.2);
+  if(s.action==='water'){
+   r.poly([[2,-2],[19,-2],[17,13],[3,13]],'#6ca5a0','#315a59');
+   r.line([[1,5],[-3,3],[-2,-3],[4,-3],[4,0]],'#385c56',2);
+   r.line([[17,8],[29,-3],[32,-2]],'#537d7a',4);
+   if(s.pose>.25)for(let i=0;i<3;i++)r.line([[32,-2],[37+i*2,4],[39+i*3,14+s.pose*9]],'#9ee7f6',1.5);
+  }else if(['plant','fertilize','restore'].includes(s.action)){
+   const color={plant:'#e2b670',fertilize:'#704c38',restore:'#9c6b48'}[s.action];
+   for(let i=0;i<4;i++)r.ellipse(4+i*3,5+(6+i*4)*s.pose,1.9,1.4,color);
+  }else{
+   const flower=s.action==='flower';
+   r.ellipse(8,0,6,6,flower?'#ef99b1':s.action==='fruit'?'#d86942':'#e9b753');
+   r.ellipse(11,-6,5,2,'#74a164');
+   if(flower)r.ellipse(8,0,2,2,'#ffe5a4');
+  }
+  c.restore();
+ }
+ function hierarchy(c){
+  const node=(id,angle,children=[],attrs={})=>{
+   const [x,y]=joints[id];
+   return {id,pivot:{x,y},angle,children,paint:(r,s)=>part(r,id,s),...attrs};
+  };
+  const leg=(side,d)=>node('thigh'+side,s=>s.step*d*.35,[
+   node('shin'+side,s=>Math.max(0,s.step*d)*.38,[
+    node('shoe'+side,s=>-s.step*d*.35-Math.max(0,s.step*d)*.38)
+   ])
+  ],{y:s=>-Math.max(0,s.step*d)*2.8});
+  const arm=(side,d)=>node('sleeve'+side,s=>-d*(s.side===side?s.reach*.49:s.pose*.08)-d*s.step*.28,[
+   node('arm'+side,s=>-d*(s.side===side?s.reach*.53:0),[
+    node('hand'+side,s=>s.side===side?d*s.reach*.82:0,[{paint:(r,s)=>tool(r,s,side)}])
+   ])
+  ]);
+  const head=s=>s.dir*(s.breath*.019-s.pose*.055);
+  const hair=s=>s.wind*Math.sin(s.time*.003)*.031+s.step*.045;
+  const body=s=>s.dir*s.pose*s.lean+s.step*.022;
+  const lift=s=>-s.breath*1.1-Math.abs(s.step)*1.2;
+  const hat=node('accessory',0);
+  const face=node('face',head,[node('eyes',0,[],{x:s=>s.look}),node('smile',0,[],{x:s=>s.look*.7}),
+   node('fringe',s=>hair(s)*.34),...(neckwear(c)?[]:[hat])],{x:s=>s.look*.75});
+  return [
+   {pivot:{x:60,y:120},angle:body,y:lift,children:[{pivot:{x:60,y:78},angle:head,x:s=>s.look*.75,children:[node('back',hair)]}]},
+   leg('L',1),leg('R',-1),
+   node('torso',body,[node('clothes',0),arm('L',-1),arm('R',1),face,...(neckwear(c)?[hat]:[])],{y:lift})
+  ];
+ }
+ const actions={plant:[.24,.16],water:[.38,.11],fertilize:[.54,.14],restore:[.12,.23],harvest:[.7,.15],flower:[1.05,.06],fruit:[1.62,-.07]};
+ function draw(r,c,actor,size,options={}){
+  const pack=sheet(c);
+  if(!pack.image.complete||!pack.image.naturalWidth)return false;
+  const {x,y,flip,step=0,breath=0,action,pose=0,time=0,wind=1}=actor;
+  const dir=flip?-1:1,k=size*.83/156,ctx=r.ctx;
+  const [reach,lean]=actions[action]||[0,0];
+  ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-60,-141);
+  ctx.imageSmoothingQuality='high';
+  FarmArt.paintParts(r,pack.parts,{...pack,...options,noAccessory:c.accessory==='none',noBack:c.style==='short',dir,step,breath,action,pose,time,wind,lean,
+   side:flip?'L':'R',reach:reach*pose,blink:time>0&&time%4100>3890,look:dir*(action?2:time?1.3+Math.abs(step)*.65:0)});
+  ctx.restore();return true;
+ }
+ return {draw,avatar,joints,names,sheet,actions};
+})();
+</script><script>/* Original painted game sprites and materials, packed into one 256px-cell atlas. */
 const FarmArt = (() => {
   const image = new Image();
   const script = document.currentScript;
@@ -2655,7 +2758,7 @@ const FarmArt = (() => {
   surface('soil-texture','Nền đất nâu','path',29);
   surface('trail-texture','Mặt đường lát đá','path',30);
   surface('water-texture','Vân mặt nước','water',31,true,ripple);
-  atlas('resident','Cư dân nông trại','character',47,138,{animation:Object.freeze({kind:'walk'})});
+  atlas('resident','Cư dân nông trại','character',47,138,{get joints(){return typeof CharacterLayers==='undefined'?null:CharacterLayers.joints;},animation:Object.freeze({kind:'walk'})});
   atlas('sprout','Mầm hai lá','crop',12,32);
   atlas('seedling','Cây non','crop',13,42);
   atlas('sprout-alt','Mầm nhú','crop',46,32);
@@ -3335,7 +3438,8 @@ const FarmArt = (() => {
 
   function resident(r, actor) {
     const {x,y,flip,step,action,breath=0,pose=0}=actor,c=r.ctx;
-    r.ellipse(x,y-2,15,4,'#38483040');
+    r.ellipse(x,y-2,15,4,actor.night?'#38483026':'#38483040');
+    if(typeof CharacterLayers!=='undefined'&&CharacterLayers.draw(r,CharacterCore.get(state),actor,assetFor('resident').size))return;
     c.save();
     c.translate(x,y);
     c.scale(1+breath*.009,1-breath*.012);
@@ -5295,7 +5399,7 @@ const CharacterCore=(()=>{
 })();
 </script><script>// Host adapter; render only when avatar changes, no independent animation loop.
 
-// CharacterArt: static layered 2D ink and wash illustrations; no state mutations.
+// CharacterArt: shared layered 2D ink and wash illustrations; no state mutations.
 const CharacterArt=(()=>{
  const stroke='#665747';
  const farmSprites=new Map();
@@ -5315,18 +5419,41 @@ const CharacterArt=(()=>{
   return image.complete&&image.naturalWidth?image:null;
  }
  const hairBack={long:'<path d="M37 34Q22 55 29 91L45 87 79 92Q96 60 84 35Z"/>',bob:'<path d="M37 32Q19 51 30 76L46 72 76 78Q98 58 82 32Z"/>',bun:'<ellipse cx="76" cy="23" rx="16" ry="15"/>',ponytail:'<path d="M80 37Q113 35 99 81Q91 94 83 78Q93 64 77 57Z"/>',curly:'<path d="M39 29Q22 30 26 51Q14 63 31 77L43 72 80 76Q101 67 91 48Q97 33 80 29Z"/>',short:''};
- function picture(c,view='0 0 120 156',npc=''){
+ function picture(c,view='0 0 120 156',npc='',parts=false){
   const skin=CharacterCore.skins[c.skin]||CharacterCore.skins[0],hair=npc==='chief'?'#a6a49a':CharacterCore.hairs[c.hair]||CharacterCore.hairs[0],cloth=CharacterCore.items[c.outfit]?.color||'#648e75';
   const outfit={shirt:'<path d="M46 84l14 10 14-10M60 94v27"/><path d="M46 106h9v10h-9z"/>',denim:'<path d="M46 82v15h28V82M46 97l-7 26h42l-7-26" fill="#547c9a"/><circle cx="46" cy="96" r="2" fill="#e2c58a"/><circle cx="74" cy="96" r="2" fill="#e2c58a"/>',rose:'<path d="M43 86q17 18 34 0M42 119q18-6 36 0"/><path d="M53 99q7-8 14 0l-7 7z" fill="#efd3c8"/>',forest:'<path d="M60 88v33M44 103h11v10H44zM65 103h11v10H65z"/><path d="M44 86l9 10 7-8 7 8 9-10" fill="#a4b17c"/>',linen:'<path d="M48 85l12 12 12-12M47 102l26 0M47 111h26" stroke-dasharray="2 3"/>',spring:'<g fill="#fbe1ad" stroke="none"><circle cx="48" cy="99" r="3"/><circle cx="72" cy="107" r="3"/><circle cx="59" cy="116" r="3"/></g><path d="M49 102l-3 5m27 3 3 5"/>',summer:'<path d="M40 99h40M40 109h40M40 119h40" stroke="#f8edcf" stroke-width="3"/>',autumn:'<path d="M46 99q2-9 9-6q0 8-9 6m17 13q2-9 9-6q0 8-9 6" fill="#edc478"/>',winter:'<path d="M60 87v35M42 91l18 8 18-8M42 116h36" stroke="#e7e9e0" stroke-width="3"/>',festival:'<path d="M43 86l17 17 17-17M43 117h34" stroke="#eed18b" stroke-width="3"/><path d="M60 103l5 7-5 7-5-7Z" fill="#eed18b"/>'}[c.outfit]||'';
   const accessory={none:'',hat:'<path d="M26 39q32-13 67-1l5 8q-39 13-77 0Z" fill="#d4a76d" stroke="#9e7951"/><path d="M39 38q-4-31 20-31t23 31q-20 7-43 0" fill="#e8c48a" stroke="#9e7951"/><path d="M40 31q20 6 42 0" stroke="#9e7951" stroke-width="5"/><path d="M45 15l-2 11m9-14-2 13m11-14v13m9-10 2 11" stroke="#f6dfad" stroke-width="2"/>',scarf:'<path d="M44 79q16 10 32 0l1 12-14 4-2 21-10-3 3-21-13-4Z" fill="#ba6659" stroke="#8d5147"/><path d="M48 86l25 2" stroke="#eab49a"/>',glasses:'<g fill="#eaf4e8" fill-opacity=".27" stroke="#72584b" stroke-width="1.8"><circle cx="48" cy="54" r="10"/><circle cx="72" cy="54" r="10"/><path d="M58 54h4M38 51l-4-3m48 3 4-3"/></g>',flower:'<g transform="translate(83 35)"><path d="M0 6q12-4 11-11q-10-2-11 11" fill="#78a17b"/><g fill="#e6a5b4" stroke="#ba778b" stroke-width=".7"><ellipse cy="-5" rx="4" ry="6"/><ellipse cx="5" rx="6" ry="4"/><ellipse cy="5" rx="4" ry="6"/><ellipse cx="-5" rx="6" ry="4"/></g><circle r="3" fill="#f1d289"/></g>',beret:'<path d="M31 35Q22 13 53 12Q89 7 89 31Q70 40 31 35Z" fill="#8c627c" stroke="#634557"/><path d="M35 29q25-10 45-2" fill="none" stroke="#ba8ca1" stroke-width="2"/><path d="M58 12V7" stroke="#634557" stroke-width="3" stroke-linecap="round"/>',bow:'<path d="M60 91l-14-9v18l14-5 14 5V82Z" fill="#9e5067" stroke="#743d52"/><circle cx="60" cy="92" r="4" fill="#df9eaa"/>',earrings:'<g stroke="#b98c4e" fill="#eacb79"><path d="M33 65v5m54-5v5"/><path d="M33 68l4 7-4 4-4-4ZM87 68l4 7-4 4-4-4Z"/></g>',crown:'<path d="M35 37l-3-22 15 10L60 8l13 17 15-10-3 22q-25 6-50 0" fill="#eac86f" stroke="#a88947"/><path d="M36 33q24 5 48 0" stroke="#fff0ad" stroke-width="2"/><circle cx="60" cy="25" r="3" fill="#ad626a"/>'}[c.accessory]||'';
   const hairTop=c.style==='curly'?'<path d="M31 48Q19 36 34 30Q28 14 46 18Q57 5 69 18Q89 12 90 29Q103 37 88 49L79 39Q70 46 60 36Q48 48 39 40Z"/>':c.style==='bob'?'<path d="M31 49Q23 17 57 17Q97 15 90 53L80 47 78 32Q59 46 41 37L39 54Z"/>':'<path d="M32 48Q22 19 51 16Q81 8 90 34L89 49Q75 46 62 32Q52 45 38 44Z"/>';
-  return `<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="146" rx="35" ry="6" fill="#4b6852" opacity=".15"/><g stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><g class="avatar-hair-back" fill="${hair}">${hairBack[c.style]||''}</g><path d="M44 117l1 19 13 1 2-16 2 16 13-1 1-19Z" fill="#667477"/><path d="M45 133q-10 0-12 8q8 5 25 0v-8m17 0q10 0 12 8q-8 5-25 0v-8" fill="#896e55"/><path d="M38 87q-9 3-15 21q-1 7 7 9q6 0 9-12l7-13m36-5q9 3 15 21q1 7-7 9q-6 0-9-12l-7-13" fill="${skin}"/><path d="M43 80q17 6 34 0l12 12-9 12-5-6 5 24q-20 6-40 0l5-24-5 6-9-12Z" fill="${cloth}"/><path d="M41 85l-8 7 7 9m1 20q18 5 38 0" fill="none" stroke="#f8f2da" opacity=".65"/><g stroke="#574c43" stroke-opacity=".65" fill="none" class="avatar-outfit">${outfit}</g><path d="M41 84q19 8 38 0M48 124q12 2 24 0" stroke="#fff5dc" stroke-width=".8" opacity=".38" fill="none"/><path d="M53 75v8q7 6 14 0v-8" fill="${skin}"/><ellipse cx="32" cy="57" rx="5" ry="8" fill="${skin}"/><ellipse cx="88" cy="57" rx="5" ry="8" fill="${skin}"/><path d="M33 41Q35 20 60 20Q85 20 87 41L86 59Q84 79 60 81Q36 79 34 59Z" fill="${skin}"/><path d="M36 50q0-21 20-25" fill="none" stroke="#fff4db" stroke-width="4" opacity=".36"/><ellipse cx="42" cy="64" rx="6" ry="3" fill="#d88979" stroke="none" opacity=".43"/><ellipse cx="78" cy="64" rx="6" ry="3" fill="#d88979" stroke="none" opacity=".43"/><path d="M43 47q5-3 10 0m14 0q5-3 10 0" fill="none" stroke="${hair}" stroke-width="1.5"/><g class="avatar-eyes"><ellipse cx="48" cy="55" rx="3.7" ry="4.7" fill="#493e36" stroke="none"/><ellipse cx="72" cy="55" rx="3.7" ry="4.7" fill="#493e36" stroke="none"/><circle cx="47" cy="53" r="1.2" fill="#fff9e7" stroke="none"/><circle cx="71" cy="53" r="1.2" fill="#fff9e7" stroke="none"/></g><path d="M37 59q1 6 4 10m42-10q-1 6-4 10" stroke="#8a634e" stroke-opacity=".19" stroke-width="1.5" fill="none"/><path d="M59 60l-1 3 3 0m-6 6q5 4 10 0" stroke="#9d6256" fill="none"/>${npc==='chief'?'<path d="M48 66q7-5 12 0q5-5 12 0l-4 3-8-1-8 1Z" fill="#a6a49a" stroke="none"/>':''}<g fill="${hair}">${hairTop}</g><path d="M38 31q10-13 28-9m3 3 10 9" fill="none" stroke="#f7dbab" stroke-width="2" opacity=".30"/><g class="avatar-accessory">${accessory}</g></g></svg>`;
+  const art={
+   back:`<g class="avatar-hair-back" fill="${hair}">${hairBack[c.style]||''}</g>`,
+   clothes:`<g stroke="#574c43" stroke-opacity=".65" fill="none" class="avatar-outfit">${outfit}</g><path d="M41 84q19 8 38 0M48 124q12 2 24 0" stroke="#fff5dc" stroke-width=".8" opacity=".38" fill="none"/>`,
+   face:`<path d="M53 75v8q7 6 14 0v-8" fill="${skin}"/><ellipse cx="32" cy="57" rx="5" ry="8" fill="${skin}"/><ellipse cx="88" cy="57" rx="5" ry="8" fill="${skin}"/><path d="M33 41Q35 20 60 20Q85 20 87 41L86 59Q84 79 60 81Q36 79 34 59Z" fill="${skin}"/><path d="M36 50q0-21 20-25" fill="none" stroke="#fff4db" stroke-width="4" opacity=".36"/><ellipse cx="42" cy="64" rx="6" ry="3" fill="#d88979" stroke="none" opacity=".43"/><ellipse cx="78" cy="64" rx="6" ry="3" fill="#d88979" stroke="none" opacity=".43"/><path d="M43 47q5-3 10 0m14 0q5-3 10 0" fill="none" stroke="${hair}" stroke-width="1.5"/>`,
+   eyes:`<g class="avatar-eyes"><ellipse cx="48" cy="55" rx="3.7" ry="4.7" fill="#493e36" stroke="none"/><ellipse cx="72" cy="55" rx="3.7" ry="4.7" fill="#493e36" stroke="none"/><circle cx="47" cy="53" r="1.2" fill="#fff9e7" stroke="none"/><circle cx="71" cy="53" r="1.2" fill="#fff9e7" stroke="none"/></g>`,
+   smile:`<path d="M37 59q1 6 4 10m42-10q-1 6-4 10" stroke="#8a634e" stroke-opacity=".19" stroke-width="1.5" fill="none"/><path d="M59 60l-1 3 3 0m-6 6q5 4 10 0" stroke="#9d6256" fill="none"/>${npc==='chief'?'<path d="M48 66q7-5 12 0q5-5 12 0l-4 3-8-1-8 1Z" fill="#a6a49a" stroke="none"/>':''}`,
+   fringe:`<g fill="${hair}">${hairTop}</g><path d="M38 31q10-13 28-9m3 3 10 9" fill="none" stroke="#f7dbab" stroke-width="2" opacity=".30"/>`,
+   accessory:`<g class="avatar-accessory">${accessory}</g>`,
+  };
+  if(parts){
+   art.torso=`<path d="M43 80q17 6 34 0l-2 18 5 24q-20 6-40 0l5-24Z" fill="${cloth}"/><path d="M42 119q18 6 36 0" fill="none" stroke="#fff3cd" opacity=".6"/><path d="M44 113l3-11m29 11-3-11" stroke="#493d35" opacity=".19"/>`;
+   for(const side of ['L','R']){
+    const mirror=side==='L'?'':'translate(120 0) scale(-1 1)';
+    const add=(key,body)=>art[key+side]=`<g transform="${mirror}">${body}</g>`;
+    add('thigh','<path d="M44 117L45 131H59L60 118Z" fill="#667477"/>');
+    add('shin','<path d="M45 127V137H58L59 127" fill="#667477"/>');
+    add('shoe','<path d="M45 133q-10 0-12 8q8 5 25 0v-8Z" fill="#896e55"/><path d="M35 141q12 3 22 0" fill="none" stroke="#563f35" stroke-width="2"/>');
+    add('sleeve',`<path d="M44 81Q37 82 31 92L28 99L39 105L46 93" fill="${cloth}"/><path d="M30 96L40 102" stroke="#fff1d1" opacity=".7"/>`);
+    add('arm',`<path d="M29 98Q25 102 24 110L34 114L39 103Z" fill="${skin}"/>`);
+    add('hand',`<path d="M24 107q-3 6 3 9t9-5l-1-4q-2-2-4 1" fill="${skin}"/>`);
+   }
+   return art;
+  }
+  return `<svg viewBox="${view}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="146" rx="35" ry="6" fill="#4b6852" opacity=".15"/><g stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">${art.back}<path d="M44 117l1 19 13 1 2-16 2 16 13-1 1-19Z" fill="#667477"/><path d="M45 133q-10 0-12 8q8 5 25 0v-8m17 0q10 0 12 8q-8 5-25 0v-8" fill="#896e55"/><path d="M38 87q-9 3-15 21q-1 7 7 9q6 0 9-12l7-13m36-5q9 3 15 21q1 7-7 9q-6 0-9-12l-7-13" fill="${skin}"/><path d="M43 80q17 6 34 0l12 12-9 12-5-6 5 24q-20 6-40 0l5-24-5 6-9-12Z" fill="${cloth}"/><path d="M41 85l-8 7 7 9m1 20q18 5 38 0" fill="none" stroke="#f8f2da" opacity=".65"/>${art.clothes}${art.face}${art.eyes}${art.smile}${art.fringe}${art.accessory}</g></svg>`;
  }
  function item(k,appearance){const i=CharacterCore.items[k],c={...appearance,outfit:'shirt',accessory:'none',[i.slot]:k};return picture(c,i.slot==='outfit'?'17 77 86 52':k==='scarf'||k==='bow'?'26 69 68 53':'18 0 84 84');}
  function npc(i){const a=[{skin:1,hair:0,style:'short',outfit:'linen',accessory:'glasses'},{skin:0,hair:1,style:'bun',outfit:'rose',accessory:'flower'},{skin:2,hair:0,style:'short',outfit:'forest',accessory:'hat'}][i];return picture(a,'18 0 84 91',i===0?'chief':'');}
  return Object.freeze({picture,item,npc,signature,farmSprite});
 })();
-function avatarSVG(c){return CharacterArt.picture(c);}
+function avatarSVG(c){return typeof CharacterLayers==='undefined'?CharacterArt.picture(c):CharacterLayers.avatar(c);}
 const characterFields={characterName:'name',characterSkin:'skin',characterHair:'hair',characterStyle:'style'};
 const wardrobeButtons=new Map();
 let characterOwner,characterDraft,characterPreview=null,characterBusy=false;
@@ -5772,8 +5899,13 @@ function livingBird(r,x,y,s=1){r.line([[x-8*s,y+2*s],[x-4*s,y-2*s],[x,y+1*s],[x+
 function livingPerson(r,x,y,color){r.ellipse(x,y+2,8,3,'#354b3840');r.line([[x-2,y-8],[x-3,y],[x+1,y]],'#524c48',2);r.line([[x+2,y-8],[x+3,y]],'#524c48',2);r.ellipse(x,y-10,5,7,color);r.ellipse(x,y-20,4.5,5,'#f1cc9f');r.ellipse(x,y-23,5,2,'#866243');}
 const residentPath=[[777,345],[765,373],[736,389]];
 let livingGesture=null;
-function livingReact(action,ids=[]){
- if(!livingCanDraw()||!FarmArt.ready||!['plant','water','harvest'].includes(action))return;
+function livingReact(action,ids=[],crop){
+ if(!livingCanDraw()||!FarmArt.ready||!['plant','water','harvest','fertilize','restore','compost'].includes(action))return;
+ if(action==='harvest'&&crop){
+  if(CROPS[crop]?.category==='flower')action='flower';
+  else if(['tree','climber','fruit'].includes(BotanicalArt.profile(crop)?.form))action='fruit';
+ }
+ if(action==='compost')action='restore';
  const now=Date.now();
  const hit=renderer.hits.find(tile=>tile.index===ids[0]%farmSlots(state));
  const actor=livingResident(now);
@@ -5783,18 +5915,20 @@ function livingResident(now){
  if(typeof FarmArt==='undefined'||!FarmArt.ready)return null;
  const motion=livingCanDraw();
  const seconds=now/1000;
+ const environment=worldAt(now);
  const walk=motion?(1-Math.cos(seconds*.52)):0;
  const i=Math.min(residentPath.length-2,Math.floor(walk));
  const t=walk-i,amt=t;
  const [a,b]=[residentPath[i],residentPath[i+1]];
  const actor={x:a[0]+(b[0]-a[0])*amt,y:a[1]+(b[1]-a[1])*amt,
-  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(seconds*12)*Math.abs(Math.sin(seconds*.52)):0,
+  flip:motion&&Math.sin(seconds*.52)>0,step:motion?Math.sin(walk*Math.PI*2):0,
+  time:motion?now:0,wind:motion&&environment.weather===2?1.4:1,night:environment.night,
   breath:motion?Math.sin(seconds*2.2):0};
  if(motion&&livingGesture){
   const age=now-livingGesture.at,still=livingGesture.actor;
   if(age>=0&&age<500){
-   const pose=Math.sin(Math.PI*age/500),direction=livingGesture.flip?-1:1;
-   return {...still,x:still.x+direction*pose*3,flip:livingGesture.flip,step:0,breath:actor.breath,
+   const pose=Math.sin(Math.PI*age/500);
+   return {...still,time:actor.time,flip:livingGesture.flip,step:0,breath:actor.breath,
     action:livingGesture.action,pose};
   }
   if(age>=500&&age<820){
@@ -7000,7 +7134,7 @@ const FarmFeedback=(()=>{
   previousState=s;previousLevel=level;
  }
  function play(action,ids,crop){
-  if(ids.length&&typeof livingReact==='function')livingReact(action,ids);
+  if(ids.length&&typeof livingReact==='function')livingReact(action,ids,typeof crop==='function'?crop(ids[0]):crop);
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
   const rect=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=FarmBuildings.dock();
@@ -7140,6 +7274,7 @@ const PlotDetails=(()=>{
      issue:field!==fieldAtOpen||!quote?.eligible?'Ô đất đã thay đổi hoặc chưa đủ cấp.':'',accept:'Xác nhận cải tạo'};
    });
    if(!approved||!restorePlot(state,i))return;
+   livingReact('restore',[i]);
    const quote={cost:approved.cost};
    FarmFeedback.message('Đã cải tạo ô đất · −'+money(quote.cost),'ok');
    update();
