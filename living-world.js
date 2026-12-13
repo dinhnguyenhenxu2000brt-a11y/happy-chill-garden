@@ -70,6 +70,7 @@ function drawLivingGround(r,w,now){
  if(!FarmArt.ready||!motion)return;
  const time=now/1000,compact=environmentCompact();
  const streams=FarmArt.terrain.ripples,flowPeriod=FarmArt.assetFor('ripple').animation.period;
+ r.ctx.save();FarmArt.clipWater(r.ctx);
  for(let i=0;i<streams.length;i++){
   if(compact&&i%2)continue;
   const [x,y,dx,dy]=streams[i];
@@ -81,11 +82,7 @@ function drawLivingGround(r,w,now){
   if(!compact&&i%3===1)r.line([[x+dx*mix-3,y+dy*mix+4],[x+dx*mix+2,y+dy*mix+3],[x+dx*mix+7,y+dy*mix+5]],
    w.season===1&&!w.night&&w.weather===0?'#ffedc88c':w.season===3?'#e0f6fc76':'#e8f6df63',1);
  }
- const pondX=306,pondY=542;
- if(visible(pondX,pondY,20)){
-  const pulse=(time*.52)%1;
-  r.line([[pondX-12-pulse*6,pondY],[pondX,pondY+2+pulse*2],[pondX+12+pulse*6,pondY]],'#e2f8ef81',1);
- }
+ r.ctx.restore();
  if((w.season===0||w.season===2)&&!w.night){
   for(let i=0;i<(compact?3:6);i++){
    const x=103+(time*8+i*15)%125,y=171+i*19+Math.sin(time+i)*7;

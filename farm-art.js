@@ -103,6 +103,21 @@ const FarmArt = (() => {
     overlay:['environment','lighting','weather','labels']
   });
   const groundShadow=Object.freeze({x:.06,y:-3,rx:.29,ry:.067,alpha:.169,layer:'shadow'});
+  // Masks use the original 256px cell coordinates. Each polygon follows the
+  // visible silhouette and stops at a joint or seam. The rest is the base.
+  const separationMasks=Object.freeze({
+    'tree-summer':[['Tán và cành ngoài',128,179,[[0,0],[256,0],[256,219],[177,219],[158,186],[140,177],[124,186],[104,179],[83,213],[0,226]]]],
+    'hydrangea':[['Cụm hoa trên',169,139,[[130,55],[241,55],[215,113],[192,127],[169,133],[147,116],[135,93]]]],
+    'meadow-flowers':[['Ngọn cỏ và bông',112,183,[[4,45],[169,45],[167,122],[143,160],[130,179],[111,183],[94,166],[67,179],[28,161],[4,158]]]],
+    'crop:sunflower':[['Đầu hoa',91,112,[[19,19],[162,16],[158,71],[139,105],[104,114],[83,113],[58,108],[27,91]]]],
+    'crop:lettuce':[['Lá ngoài bên trái',95,205,[[5,110],[52,113],[68,154],[77,174],[105,188],[103,210],[85,229],[52,243],[5,229]]]],
+    'crop:carrot':[['Chùm lá',130,178,[[6,13],[249,13],[248,143],[209,166],[188,184],[163,176],[128,177],[103,188],[82,182],[61,173],[9,179]]]],
+    'crop:tomato':[['Chùm quả phía trên',161,96,[[125,83],[162,87],[184,103],[192,130],[216,145],[221,153],[208,167],[185,169],[152,160],[146,143],[127,133],[116,111]]]],
+    'crop:corn':[['Bông ngô bên trái',69,126,[[37,24],[104,25],[116,51],[88,68],[80,80],[73,104],[73,126],[65,128],[64,100],[53,78],[37,57]]]],
+    'resident':[['Giỏ đan',158,155,[[157,140],[186,139],[215,147],[235,171],[231,196],[218,213],[180,211],[156,190],[150,168]]]],
+    'home':[['Cửa sổ',202,194,[[180,186],[218,171],[222,187],[221,202],[196,215],[180,215]]]],
+    'pond':[['Mặt ao',125,175,[[49,167],[72,147],[110,141],[145,142],[182,151],[204,169],[207,189],[184,203],[148,213],[101,214],[69,200],[51,186]]]]
+  });
   const registry=new Map();
   function addAsset(id,name,category,ref,size,options={}){
     const {decorate=false,width=size*.45,depth=size*.2,...display}=options;
@@ -111,6 +126,7 @@ const FarmArt = (() => {
     registry.set(id,Object.freeze({
       region,nativeSize:region?256:null,pivot:anchor,shadow,parts:null,
       composition:region?'atlas-cell':ref.kind,
+      separation:separationMasks[id]??(id==='warehouse'?separationMasks.home:null),
       id,get name(){return typeof name==='function'?name():name;},category,ref:Object.freeze(ref),size,anchor,foot:anchor,
       footprint:Object.freeze({width,depth}),interaction:null,animation:null,seasonal:null,
       placement:decorate?(decorate===true?placement:decorate):null,...display
@@ -218,6 +234,13 @@ const FarmArt = (() => {
     makeObject('garden-bench','decoration','bench',189,337),
     makeObject('garden-lantern','decoration','lantern',736,395)
   ];
+  const lifted=[
+    makeObject('courtyard-tree','vegetation','tree-summer',565,135,113,{flip:true,fixedSeason:true}),
+    makeObject('courtyard-flowers','vegetation','meadow-flowers',227,265,44),
+    makeObject('outer-pond','water','pond',300,579,161),
+    makeObject('south-tree','vegetation','tree-summer',132,563,149,{flip:true,seasonal:true}),
+    makeObject('harvest-tree','vegetation','tree-autumn',526,585,132)
+  ];
   const sceneCache=new Map();
   function computedObject(object){
     const {foot,anchor,size,x,y}=object;
@@ -230,7 +253,7 @@ const FarmArt = (() => {
     const flags=gardenObjects.reduce((mask,o,i)=>mask|(decor?.[o.assetId]?1<<i:0),0);
     const key=level*8+flags;
     if(!sceneCache.has(key)){
-      const layers=objects.concat(gardenObjects.filter((_,i)=>flags&(1<<i))).map(object=>{
+      const layers=objects.concat(lifted,gardenObjects.filter((_,i)=>flags&(1<<i))).map(object=>{
         const sized=object.id==='home'?{...object,tier:level,size:homeLevels[level-1].size}:object;
         return computedObject(sized);
       });
@@ -323,6 +346,47 @@ const FarmArt = (() => {
     image.src = script?.dataset.atlas || 'assets/farm-atlas.webp';
   });
 
+  // One shared native-resolution buffer, lazily filled for the comparison.
+  // Source-over at rest uses complementary binary masks, with no fading at
+  // the joint. Animated angles stay small because hidden pixels are absent.
+  const separated=new Map();
+  let partSheet;
+  function separatedSprite(id){
+    const asset=assetFor(id),mask=asset?.separation?.[0];
+    if(!ready||!mask)return null;
+    const cellId=asset.ref.cell;
+    if(separated.has(cellId))return separated.get(cellId);
+    if(!partSheet){
+      partSheet=document.createElement('canvas');
+      partSheet.width=512;partSheet.height=Object.keys(separationMasks).length*256;
+    }
+    const row=separated.size*256;
+    const context=partSheet.getContext('2d');
+    const [sx,sy]=asset.region,[name,x,y,points]=mask;
+    // Threshold the mask alone so local file previews need no Atlas pixel reads.
+    context.save();
+    context.translate(0,row);
+    const maskCanvas=document.createElement('canvas');maskCanvas.width=maskCanvas.height=256;
+    const maskContext=maskCanvas.getContext('2d');
+    maskContext.beginPath();points.forEach(([a,b],i)=>i?maskContext.lineTo(a,b):maskContext.moveTo(a,b));
+    maskContext.closePath();maskContext.fill();
+    const binary=maskContext.getImageData(0,0,256,256);
+    for(let i=3;i<binary.data.length;i+=4)binary.data[i]=binary.data[i]>=128?255:0;
+    context.putImageData(binary,0,row);
+    context.putImageData(binary,256,row);
+    context.save();context.beginPath();context.rect(0,0,256,256);context.clip();
+    context.globalCompositeOperation='source-in';
+    context.drawImage(image,sx+1,sy+1,254,254,1,1,254,254);
+    context.restore();
+    context.save();context.beginPath();context.rect(256,0,256,256);context.clip();
+    context.globalCompositeOperation='source-out';
+    context.drawImage(image,sx+1,sy+1,254,254,257,1,254,254);
+    context.restore();context.restore();
+    const draw=(r,side)=>r.ctx.drawImage(partSheet,side*256,row,256,256,-128,-256,256,256);
+    const base={paint:r=>draw(r,1)};
+    const moving={pivot:{x:x-128,y:y-256},paint:r=>draw(r,0)};
+    const result={name,base,moving};separated.set(cellId,result);return result;
+  }
   function stamp(c,id,x,y,size,flip=false,pivot=anchor) {
     const asset=assetFor(id);
     if(!ready||!atlasAvailable(asset))return false;
@@ -445,6 +509,14 @@ const FarmArt = (() => {
     c.restore();
   }
 
+  let waterPath;
+  function clipWater(c){
+    if(!waterPath){
+      waterPath=new Path2D();
+      for(const points of terrain.water)waterPath.addPath(outline(points,.22));
+    }
+    c.clip(waterPath);
+  }
   function creek(c, points, palette, winter) {
     const path = outline(points, .22);
     c.lineJoin = 'round';
@@ -570,17 +642,16 @@ const FarmArt = (() => {
 
     const tree=seasonalTrees[season];
     const props = [
-      ['tree-summer', 565, 135, 113, true],
       ['market', 650, 184, 120],
       ['rocks', 95, 226, 71], ['stepping-stones', 345, 158, 50],
-      ['bridge', 141, 292, 144], ['meadow-flowers', 227, 265, 44], ['hydrangea', 168, 351, 68],
+      ['bridge', 141, 292, 144], ['hydrangea', 168, 351, 68],
       ['rocks', 143, 403, 48], ['meadow-flowers', 181, 382, 50], ['meadow-flowers', 760, 309, 63],
       ['fence', 209, 356, 86, true], ['fence', 261, 383, 82, true], ['fence', 314, 411, 82, true],
       ['fence', 626, 427, 84], ['fence', 682, 400, 82], ['fence', 737, 374, 82],
       ['hydrangea', 228, 401, 77], ['meadow-flowers', 280, 433, 58], ['meadow-flowers', 730, 417, 52],
       ['bridge', 806, 465, 132, true], ['rocks', 713, 485, 95], ['rocks', 660, 530, 72, true], ['meadow-flowers', 692, 468, 48],
       ['hydrangea', 345, 474, 70], ['hydrangea', 613, 478, 78],
-      ['pond', 300, 579, 161], [tree, 132, 563, 149, true], ['tree-autumn', 526, 585, 132]
+
     ];
     for(const [sprite,...placement] of edgeScenery)props.push([sprite==='tree'?tree:sprite,...placement]);
     props.sort((a,b)=>a[2]-b[2]);
@@ -745,15 +816,19 @@ const FarmArt = (() => {
       }else if(assetId==='warehouse')stamp(c,'stepping-stones',x+40,y+4,42);
     }else{
       const season=asset.seasonal?.[w.season];
-      const variant=assetVariant(assetId,w.season).id;
+      const variant=object.fixedSeason?assetId:object.seasonal?seasonalTrees[w.season]:assetVariant(assetId,w.season).id;
       if(asset.category==='tree')shadowAt(r,object,asset.shadow);
-      if(season&&variant===assetId)c.filter=propFilter[w.season];
+      if(object.fixedSeason||object.type==='water'||season&&variant===assetId)c.filter=propFilter[w.season];
       c.translate(x,y);
       if(motion&&asset.animation?.kind==='sway'){
         const {period,strength}=asset.animation;
         c.transform(1,0,(Math.sin(now/(period+x%67)+x)+.22*Math.sin(now/1390+y))*(object.sway??strength)*(w.weather===2?1.28:w.season===3 ? .78 : 1),1,0,0);
       }
       stamp(c,variant,0,0,size,flip,anchor);
+      if(assetId==='pond'&&motion){
+        const pulse=(now/1000*.52)%1,u=size/161;
+        r.line([[(-6-pulse*6)*u,-37*u],[6*u,(-35+pulse*2)*u],[(18+pulse*6)*u,-37*u]],'#e2f8ef81',1);
+      }
     }
     c.restore();
   }
@@ -851,5 +926,5 @@ const FarmArt = (() => {
   }
 
   return {loaded,world,layers,makeObject,computedObject,paintParts,lighting,shadowAt,terrain,landscapeZone,scene,assets,categories,assetFor,assetVariant,placementPreview,placementResult,decorationVisual,drawPlacement,gardenObjects,drawPreview,
-    initPreview,waterRipple,lampGlow,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
+    initPreview,stamp,separatedSprite,lifted,clipWater,waterRipple,lampGlow,objectBounds,objectHitBounds,drawObject, get ready() { return ready; }, ground, crop, resident, deadSoil, restoredSoil};
 })();

@@ -1,3 +1,13 @@
+# Happy Chill Garden 2.17.20 — Advanced Sprite Separation
+
+- Đợt 3/3 kể từ 2.14.20. [Game HTML](happy-chill-garden-v21720.html) · [So sánh phân tách](preview-sprites-v21720.html).
+- 2.17.1–5. Phân biệt ô Atlas độc lập, ảnh có chi tiết gộp, địa hình đệm và vật thể nhiều lớp. Chuyển 5 vật thể ra khỏi Canvas nền (3 cây, hoa ven sân và ao), giữ tọa độ. 11 ô Atlas gốc sinh 22 lớp ảnh độc lập 256 px từ mặt nạ khớp hình. Kho dùng chung ảnh Nhà. Không thêm tệp ảnh.
+- 2.17.6–10. Mẫu tán/cành, bụi cẩm tú cầu, ngọn cỏ hoa, hướng dương, xà lách, cà rốt, cà chua và ngô. Nền ô giữ trong cache. Đất chết, nước tưới, phân bón, cây và bóng, phản hồi thu hoạch và viền chọn tiếp tục đi qua các lượt vẽ riêng hiện có.
+- 2.17.11–15. Tách giỏ cư dân và cửa sổ Nhà/Kho. Nhóm SVG trang phục/phụ kiện có lớp định danh. Mặt ao và bờ là hai lớp trong mẫu. Luồng nước suối bị cắt theo biên địa hình và gợn ao đi cùng độ sâu của ao. Cầu, hàng rào và đá tĩnh giữ trong bộ đệm.
+- 2.17.16–18. 12 lựa chọn xem trên 11 ô gốc. 9 mẫu xoay bộ phận nhẹ quanh khớp và 3 mẫu thay đổi ánh sáng hoặc gợn riêng. Mẫu có hình gốc, tách riêng, tái hợp, điểm kỹ thuật và zoom 100/125/150%. Mẫu chạy ngoài giao diện Game.
+- 2.17.19–20. Chrome mô phỏng 4 kích thước. Kiểm tra mặt nạ: alpha tái hợp trùng khớp, màu sai khác tối đa 1/255. Kiểm tra vùng chạm ô, Nhà và Kho tại 100/125/250%, hủy và xác nhận gieo, tải lại bản lưu thử và chế độ giảm chuyển động. Hai lượt × 30 khung canvas 1200 × 640 có đọc lại pixel từng khung: gốc 71,9 ms, đa lớp 651,2 ms. Phép đo gồm chi phí đọc pixel đồng bộ và chỉ đại diện cho trang mẫu.
+- Cần lớp che khuất vẽ bổ sung cho gốc và cành ở biên độ lớn, mặt sau lá/cành và các giai đoạn khác ở 2.18. Cần tay/chân và tóc đủ nền cho 2.19, mặt tường sau cửa/mái cho 2.20. Không có lớp ảnh mới chỉ tính từ metadata.
+
 # Happy Chill Garden 2.16.20 — 2.5D Graphic Foundation
 
 - Đợt 2/3. [Game độc lập](happy-chill-garden-v21620.html) · [So sánh mẫu kỹ thuật](preview-25d-v21620.html). Mẫu riêng không đọc hay ghi bản lưu.

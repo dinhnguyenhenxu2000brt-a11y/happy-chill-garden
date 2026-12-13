@@ -1,3 +1,8 @@
+# Happy Chill Garden 2.17.20 — Advanced Sprite Separation
+
+- Chuyển năm vật thể sang lớp thế giới và đặt gợn nước theo chiều sâu ao, giới hạn hiệu ứng suối theo biên nước.
+- Thêm [trang so sánh Sprite](preview-sprites-v21720.html) với 11 ô Atlas được tách ở độ phân giải gốc. Tái hợp và chuyển động thử qua FarmArt. [Mở Game 2.17.20](happy-chill-garden-v21720.html).
+
 # Happy Chill Garden 2.16.20 — 2.5D Graphic Foundation
 
 - 2.16.1–2.16.20 mở rộng FarmArt cho thành phần cha–con, bóng riêng, neo và chiều sâu, dùng chung tọa độ Camera, giới hạn độ phân giải theo ngân sách điểm ảnh.

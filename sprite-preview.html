@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Chill Garden · 2.17.20 · Phân tách Sprite</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3e6;color:#264f40;font:16px/1.5 system-ui}main{max-width:850px;margin:auto;padding:clamp(12px,3vw,30px)}
+header,nav,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;font-weight:700}h1{font: bold clamp(24px,5vw,38px) Georgia;margin:16px 0}
+small{letter-spacing:.09em;text-transform:uppercase}button,select{font:inherit;color:inherit;background:#fffdf4;border:1px solid #becfb9;border-radius:24px;min-height:44px;padding:6px 14px;cursor:pointer}
+[aria-pressed=true]{background:#285846;color:white}canvas{width:100%;display:block;border-radius:24px;margin:14px 0;box-shadow:0 8px 24px #30452116}
+p{margin:12px 0}footer{margin-top:22px;border-top:1px solid #bbcdb9;padding-top:12px}b{color:#976130}
+</style></head><body><main id="farmArea"><header>🌱 Happy Chill Garden <small>2.17.20 · Mẫu kỹ thuật</small></header>
+<h1>Phân tách hình ảnh</h1>
+<nav id="samples" aria-label="Vật thể"></nav>
+<canvas id="view" width="1200" height="640" aria-label="So sánh từng mẫu đồ họa"></canvas>
+<nav><button id="old">Gốc</button><button id="parts">Tái hợp</button><button id="split">Tách riêng</button><button id="pins">Điểm neo</button><button id="play">Tạm dừng</button><button id="zoom">100%</button></nav>
+<p id="detail" aria-live="polite"></p>
+<footer></footer>
+<p>Chấm đỏ đánh dấu chân vật thể. Vòng trắng đánh dấu điểm xoay hoặc tâm vùng hiệu ứng.</p>
+</main><script src="model.js"></script><script src="season-art.js"></script><script src="farm-art.js"></script><script src="render.js"></script><script src="living-world.js"></script><script src="sprite-preview.js"></script></body></html>
