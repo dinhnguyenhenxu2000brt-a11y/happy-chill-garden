@@ -1,3 +1,13 @@
+# Happy Chill Garden 2.16.20 — 2.5D Graphic Foundation
+
+- Đợt 2/3. [Game độc lập](happy-chill-garden-v21620.html) · [So sánh mẫu kỹ thuật](preview-25d-v21620.html). Mẫu riêng không đọc hay ghi bản lưu.
+- 2.16.1–5. FarmArt giữ nền đệm, lớp thế giới theo chân và lớp phủ. Cụm ngoại thất Nhà dùng chung phép vẽ thành phần. Mẫu thiếu tham chiếu quay về Sprite gốc.
+- 2.16.6–10. Camera và hit-test dùng chung phép đổi tọa độ. Điểm chân tính sau khi xác định kích thước, giữ thứ tự ổn định theo độ sâu và ID. Khớp con không tạo vùng chạm. Giữ phép chiếu ô và neo nhân vật, nội thất hiện có.
+- 2.16.11–15. Vùng Atlas gốc 256 px phân biệt với kích thước vẽ, DPR tối đa 2,5 và ngân sách 4,8 triệu pixel (2,4 triệu khi deviceMemory ≤ 4). Không thêm ảnh HD. Hỗ trợ biến đổi cục bộ, khung hình, mùa và độ trong suốt. Chưa có bộ khung HD mới.
+- 2.16.16–18. Mẫu vector cây có 8 phần (thân, 2 cành, 3 tán, 2 cụm hoa/quả), hoa có 3 phần (thân, lá, đầu hoa). Đây là 11 bộ phận vẽ bằng mã, không tách ảnh Atlas. Cư dân mang đèn, Nhà có hoa và đèn, ao có gợn nước là lớp bổ sung trên ảnh gộp. Bóng bám chân, độ đậm theo sáng và thời tiết. Không loại bóng có sẵn trong ảnh.
+- 2.16.19–20. Chrome mô phỏng 9 kích thước, DPR 2. Kiểm tra 30 tâm ô, Nhà/Kho ở 100/125/175/250%, kéo 100%, con lăn, khớp cha–con, fallback, giảm chuyển động, so sánh pixel 5 mẫu, hủy/xác nhận gieo và tải lại bản lưu thử. Lệnh node test-graphics21620.cjs preview-25d-v21620.html happy-chill-garden-v21620.html. Mẫu cây 1440×800, 2 lượt × 30 lần vẽ và đọc điểm ảnh cuối lượt, tổng gốc 42,1 ms, đa lớp 48,2 ms. Không suy ra FPS Game. Chưa thử thiết bị thật.
+- Chuẩn bị 2.17 sau khi duyệt mẫu. Cần ảnh tán/cành tách nền, khớp tay và phụ kiện nhân vật, cửa và cửa sổ, mặt nước không gộp bờ. Chưa áp dụng mẫu thử vào hình ảnh chính.
+
 # Happy Chill Garden 2.15.20 — Garden Stabilization
 
 - Bàn giao 2.15.20, đợt 1/3 kể từ 2.14.20. [Mở bản xem trước 2.15.20](happy-chill-garden-v21520.html).

@@ -262,11 +262,19 @@ function livingActive(){
 function livingCanDraw(){
  return livingActive()&&livingVisible&&!$('farmArea').hidden;
 }
+// The standalone comparison runs on the same bounded clock as the farm.
 function livingLoop(t){
  livingFrame=0;
  if(!livingCanDraw())return;
  if(t-livingLast>=(environmentCompact()?250:100)){livingLast=t;requestDraw(true);}
  livingFrame=requestAnimationFrame(livingLoop);
+}
+function syncLivingFrame(){
+ if(livingCanDraw()){
+  if(!livingFrame)livingFrame=requestAnimationFrame(livingLoop);
+ }else if(livingFrame){
+  cancelAnimationFrame(livingFrame);livingFrame=0;
+ }
 }
 function syncLivingWorld(now=Date.now()){
  const motion=state.livingMotion===true;
@@ -291,11 +299,7 @@ function syncLivingWorld(now=Date.now()){
  const village=$('livingVillage'),locked=!regionOpen(state,'village');
  if(village.disabled!==locked)village.disabled=locked;
  syncLivingRegion(now);
- if(livingCanDraw()){
-  if(!livingFrame)livingFrame=requestAnimationFrame(livingLoop);
- }else if(livingFrame){
-  cancelAnimationFrame(livingFrame);livingFrame=0;
- }
+ syncLivingFrame();
 }
 function initLivingWorld(){
  $('livingToggle').onclick=()=>{

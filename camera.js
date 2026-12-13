@@ -28,7 +28,7 @@ const FarmCamera=(()=>{
   $('zoomIn').disabled=z>=2.5;
   redraw();
  }
- function pos(e){const r=renderer.viewRect();return {x:(e.clientX-r.left)*renderer.frameWidth/r.width,y:(e.clientY-r.top)*460/r.height,cx:e.clientX,cy:e.clientY};}
+ function pos(e){return {...renderer.clientToCamera(e.clientX,e.clientY),cx:e.clientX,cy:e.clientY};}
  function zoomTo(z,x,y,nx=x,ny=y){z=Math.max(minZoom(),Math.min(2.5,z));const ratio=z/renderer.zoom;renderer.ox=nx-(x-renderer.ox)*ratio;renderer.oy=ny-(y-renderer.oy)*ratio;renderer.zoom=z;clamp();}
  function pair(){const a=Array.from(points.values());return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].cx-a[1].cx,a[0].cy-a[1].cy)};}
  canvas.addEventListener('pointerdown',e=>{if((e.pointerType==='mouse'&&e.button!==0)||points.has(e.pointerId))return;if(points.size>=2||extra.size){extra.add(e.pointerId);dragged=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}return;}if(!points.size){dragged=false;buildingTap=false;origin=pos(e);}else dragged=true;points.set(e.pointerId,pos(e));try{canvas.setPointerCapture(e.pointerId)}catch(_){} });

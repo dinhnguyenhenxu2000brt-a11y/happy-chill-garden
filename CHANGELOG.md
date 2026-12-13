@@ -1,3 +1,8 @@
+# Happy Chill Garden 2.16.20 — 2.5D Graphic Foundation
+
+- 2.16.1–2.16.20 mở rộng FarmArt cho thành phần cha–con, bóng riêng, neo và chiều sâu, dùng chung tọa độ Camera, giới hạn độ phân giải theo ngân sách điểm ảnh.
+- Thêm [5 mẫu so sánh 2.5D](preview-25d-v21620.html) dùng nhịp Living World, bộ đệm tán cây và nền riêng. [Mở Game](happy-chill-garden-v21620.html). Giữ Atlas, gameplay, GameDialog và khóa lưu.
+
 # Happy Chill Garden 2.15.20 — Garden Stabilization
 
 - 2.15.1–2.15.5 — Đồng bộ phần xem trước giống với bản lưu mới và kiểm thử gieo, tưới, thu hoạch, cải tạo đất và công nghệ trên bốn ruộng.
