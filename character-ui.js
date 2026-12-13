@@ -145,15 +145,15 @@ function finishCharacterChange(text,event,spent=false){
  CharacterArt.farmSprite(CharacterCore.get(state));
  requestDraw();
  syncCharacter();
- characterText('characterStatus',text);
+ characterText('characterStatus',text);GameDialog.toast(text);
 }
 
-function applyCharacterItem(){
+async function applyCharacterItem(){
  if(saveBlocked||characterBusy||!characterPreview)return;
  const k=characterPreview,offer=CharacterCore.quote(state,k);
  if(!offer||offer.active)return;
  if(offer.owned){
-  if(!CharacterCore.equip(state,k))return;
+  if(!await GameDialog.ask({title:k==='none'?'Tháo phụ kiện':'Trang bị '+offer.name,accept:'Xác nhận trang bị'})||!CharacterCore.equip(state,k))return;
   characterPreview=null;
   finishCharacterChange(k==='none'?'Đã tháo phụ kiện.':'Đã trang bị '+offer.name+'.',offer.slot==='accessory'&&k!=='none'?'avatarAccessory':null);
   return;
@@ -161,7 +161,8 @@ function applyCharacterItem(){
  if(!offer.unlocked||!offer.affordable)return;
  characterBusy=true;
  try{
-  if(!confirm('Mua '+offer.name+' với '+money(offer.cost)+'?'))return;
+  if(!await GameDialog.ask(()=>({title:'Mua '+offer.name,type:'transaction',cost:offer.cost,
+   issue:CharacterCore.quote(state,k)?.owned?'Vật phẩm đã thuộc sở hữu.':'',accept:'Xác nhận mua'})))return;
   if(CharacterCore.buy(state,k))finishCharacterChange('Đã mua '+offer.name+'. Chọn Trang bị để sử dụng.',null,true);
   else characterText('characterStatus','Giao dịch chưa thực hiện. Hãy kiểm tra số dư và tủ đồ.');
  }finally{characterBusy=false;}
@@ -206,10 +207,15 @@ function initCharacter(){
  $('homePanel').addEventListener('toggle',syncCharacter);
  $('characterReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
  $('characterHome').onclick=()=>ExperienceUI.switchArea('home',true);
- $('characterSaveName').onclick=()=>{
+ $('characterSaveName').onclick=async()=>{
   if(saveBlocked)return;
   const old=CharacterCore.get(state),draft={...characterDraft,name:characterDraft.name.trim()};
   const newLook=['skin','hair','style'].some(k=>draft[k]!==old[k]);
+  const rename=draft.name!==old.name;
+  const accepted=await GameDialog.ask({title:rename?'Đổi tên nhân vật':'Lưu ngoại hình',type:rename?'input':'confirmation',
+   inputLabel:'Tên nhân vật',value:draft.name,maxLength:24,accept:'Lưu thay đổi'});
+  if(!accepted)return;
+  if(rename)draft.name=accepted.input.trim();
   if(CharacterCore.edit(state,draft)){
    characterDraft=CharacterCore.appearance(CharacterCore.get(state));
    finishCharacterChange('Đã lưu ngoại hình.',newLook?'avatarAppearance':null);

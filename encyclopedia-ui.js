@@ -32,11 +32,12 @@ const BotanicalEncyclopedia=(()=>{
    buttons.get(previous.key)?.focus({preventScroll:true});
   };
   $('collectionClaim').onclick=()=>{
-   if(!selected||saveBlocked||!claimCollection(state,selected.key))return;
-   update();
-   assign('collectionNotice','Đã nhận thưởng bộ sưu tập.');
-   livingFeedback($('drawerTitle'),'reward');
-   assign('message','Đã nhận thưởng bộ sưu tập.');
+   if(!selected)return;
+   const key=selected.key,reward=collectionReward(key);
+   GameDialog.reward(CROPS[key].name,()=>{
+    if(!claimCollection(state,key))return false;
+    update();assign('collectionNotice','Đã nhận thưởng bộ sưu tập.');return true;
+   },[['Tiền thưởng',money(reward.coins)],['Điểm',reward.points]]);
   };
  }
  function refreshList(reset=true){

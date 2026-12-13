@@ -9,4 +9,39 @@ function syncInfrastructure(now=Date.now()){
  for(const [k,d] of Object.entries(INFRA_FIELD)){const b=$('infraField-'+k),owned=infraFieldOwned(state,field,k);b.textContent=(k==='greenhouse'?'Nhà kính IV · giảm 30%':'Tưới tự động III · giảm 35%')+' · '+(owned?'Đã xây':money(d.cost)+' · Cấp '+d.level);b.disabled=saveBlocked||owned||!infraFieldReady(state,field,k)||state.coins<d.cost;}
  if(typeof syncIndustrialInfrastructure==='function')syncIndustrialInfrastructure(a);
 }
-function initInfrastructure(){const sel=$('infraCrop');for(const [k,v] of Object.entries(CROPS)){const o=document.createElement('option');o.value=k;o.textContent=v.name;sel.append(o);}for(const id of ['infraKind','infraCrop','infraQty'])$(id).addEventListener('change',()=>syncInfrastructure());const run=(fn,msg)=>{if(!saveBlocked&&fn()){update();$('infraStatus').textContent=msg;}};for(const k of Object.keys(INFRA_NAMES))$('infra-'+k).onclick=()=>{if(confirm('Xây / nâng '+INFRA_NAMES[k]+'?'))run(()=>infraUpgrade(state,k),'Đã nâng cấp.');};for(const [id,deposit] of [['infraDeposit',true],['infraWithdraw',false]])$(id).onclick=()=>run(()=>infraMove(state,$('infraKind').value,sel.value,Number($('infraQty').value),deposit),'Đã chuyển vật phẩm.');$('infraRefill').onclick=()=>{if(confirm('Nạp bể với '+money(infraRefillCost(state))+'?'))run(()=>infraRefill(state),'Đã nạp nước.');};$('infraIrrigate').onclick=()=>run(()=>infraWater(state,field),'Đã tưới các ô phù hợp.');for(const k of Object.keys(INFRA_FIELD))$('infraField-'+k).onclick=()=>{if(confirm('Nâng cấp công trình ruộng '+(field+1)+'?'))run(()=>infraFieldBuy(state,field,k),'Đã nâng cấp; áp dụng từ chu kỳ mới.');};$('infraPanel').addEventListener('toggle',()=>syncInfrastructure());}
+function initInfrastructure(){
+ const sel=$('infraCrop');
+ for(const [k,v] of Object.entries(CROPS))sel.append(new Option(v.name,k));
+ for(const id of ['infraKind','infraCrop','infraQty'])$(id).addEventListener('change',()=>syncInfrastructure());
+ const run=(read,commit,msg)=>GameDialog.perform(read,()=>{
+  if(!commit())return false;
+  update();$('infraStatus').textContent=msg;return true;
+ },msg);
+ for(const k of Object.keys(INFRA_NAMES))$('infra-'+k).onclick=()=>{
+  const tier=infraGet(state).tiers[k];
+  run(()=>({title:'Nâng cấp '+INFRA_NAMES[k],type:'transaction',cost:INFRA_TIERS[k][tier]?.cost,
+   issue:infraGet(state).tiers[k]!==tier?'Cấp công trình đã thay đổi.':''}),()=>infraUpgrade(state,k),'Đã nâng cấp.');
+ };
+ for(const [id,deposit] of [['infraDeposit',true],['infraWithdraw',false]])$(id).onclick=()=>{
+  const kind=$('infraKind').value,crop=sel.value,n=Number($('infraQty').value);
+  run({title:deposit?'Gửi vào Kho dự trữ':'Rút từ Kho dự trữ',crop,details:[['Số lượng',n]]},
+   ()=>infraMove(state,kind,crop,n,deposit),'Đã chuyển vật phẩm.');
+ };
+ $('infraRefill').onclick=()=>run(()=>({title:'Nạp đầy bể nước',type:'transaction',cost:infraRefillCost(state),
+  details:[['Nước hiện có',infraGet(state).water]],issue:infraRefillCost(state)<=0?'Bể đã đầy hoặc chưa mở.':''}),
+  ()=>infraRefill(state),'Đã nạp nước.');
+ $('infraIrrigate').onclick=()=>{
+  const f=field;
+  run(()=>{
+   const ids=infraWaterPlan(state,f);
+   return farmDialogOffer('Tưới từ bể nước','water',undefined,ids,{ids,issue:ids.length?'':'Không có ô phù hợp.'});
+  },()=>infraWater(state,f),'Đã tưới các ô phù hợp.');
+ };
+ for(const [k,d] of Object.entries(INFRA_FIELD))$('infraField-'+k).onclick=()=>{
+  const f=field;
+  run(()=>({title:'Nâng cấp công trình ruộng',type:'transaction',cost:d.cost,details:[['Ruộng',f+1]],
+   issue:!infraFieldReady(state,f,k)||infraFieldOwned(state,f,k)?'Công trình đã đổi hoặc chưa đủ điều kiện.':''}),
+   ()=>infraFieldBuy(state,f,k),'Đã nâng cấp. Áp dụng từ chu kỳ mới.');
+ };
+ $('infraPanel').addEventListener('toggle',()=>syncInfrastructure());
+}

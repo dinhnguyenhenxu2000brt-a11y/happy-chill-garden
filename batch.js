@@ -81,19 +81,21 @@ const BatchFarm=(()=>{
   if($('batchSow').textContent!==submit)$('batchSow').textContent=submit;
   $('batchSow').disabled=saveBlocked||busy||!!quote.issue;
  }
- function run(){
+ async function run(){
   if(!active()||saveBlocked||busy||selectionField!==field||!unlockedAction(action))return;
   const before=state,currentField=field,job=action,crop=kind,selection=ids();
-  const quote=plantQuote(job,crop,selection,Date.now());
-  if(quote.issue){sync();return;}
+  const review=()=>{
+   const quote=plantQuote(job,crop,selection,Date.now());
+   if(field!==currentField||kind!==crop||job!==action||!active()||ids().join()!==selection.join())
+    quote.issue='Lựa chọn đã thay đổi. Hủy và chọn lại thao tác.';
+   const displayCrop=job==='plant'?crop:state.tiles[quote.ids[0]]?.kind;
+   return farmDialogOffer(names[job],job,displayCrop,selection,quote);
+  };
   busy=true;
   try{
-   if(!confirm(names[job]+' '+quote.ids.length+' ô'+(job==='plant'?' '+CROPS[crop].name:'')+' · '+quote.seeds+' hạt kho · '+quote.needed+' hạt bổ sung · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
-   if(state!==before||field!==currentField||kind!==crop||job!==action||!active()||saveBlocked)return;
-   const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,ids(),now);
-   if(check.issue||check.ids.length!==quote.ids.length||check.ids.some((id,i)=>id!==quote.ids[i])||check.seeds!==quote.seeds||check.cost!==quote.cost||check.fertilizer!==quote.fertilizer){
-    FarmFeedback.message(check.issue||'Điều kiện đã thay đổi. Hãy xem lại các ô đã chọn.','blocked');return;
-   }
+   if(!await GameDialog.ask(review)||state!==before)return;
+   const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,selection,now);
+   if(check.issue)return;
    const harvest=job==='harvest'?new Map(check.ids.map(i=>[state.tiles[i].kind,state.inventory[state.tiles[i].kind]])):null;
    const harvestKinds=harvest&&new Map(check.ids.map(i=>[i,state.tiles[i].kind]));
    const n=executeFarmBatch(state,job,crop,check.ids,limit,now);
@@ -102,11 +104,11 @@ const BatchFarm=(()=>{
    FarmFeedback.play(job,check.ids,harvestKinds?i=>harvestKinds.get(i):crop);
    const done=job==='harvest'?'Thu '+qty+' nông sản · +'+n*10+' XP':'Đã '+names[job].toLowerCase()+' '+n+' ô';
    const reasons=new Map();
-   for(const {reason} of quote.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
+   for(const {reason} of check.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
    const skipped=[...reasons].map(([reason,count])=>count+' ô: '+reason).join(' ');
    FarmFeedback.message(done+(skipped?' · Bỏ qua '+skipped:'.'),'ok');
    for(const id of check.ids)selected.delete(id-currentField*farmSlots(state));
-   Newcomer.farm(job,check.ids);update();
+   Newcomer.farm(job,check.ids);update();GameDialog.toast(done);
   }finally{busy=false;sync();}
  }
  function init(){

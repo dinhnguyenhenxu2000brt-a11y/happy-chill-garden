@@ -41,14 +41,16 @@ function buildShopRows(){
   if(!CROPS[key])title.prepend(good.icon+' ');
   info.append(title,detail);
   const button=document.createElement('button');button.type='button';
-  button.onclick=event=>{
+  button.onclick=async event=>{
    const qty=$('shopQty').valueAsNumber, owner=state;
    if(shopBuying||saveBlocked||event.detail>1||button.disabled||!validShopQuantity(key,qty))return;
    shopBuying=true;
    try{
-   if(!confirm('Mua '+qty+' '+good.name.toLowerCase()+' với '+money(good.cost*qty)+'?'))return;
+   if(!await GameDialog.ask(()=>({title:'Mua '+good.name,type:'transaction',crop:key,cost:good.cost*qty,
+    details:[['Số lượng',qty],['Trong Kho',stock(state,key)]],
+    issue:!validShopQuantity(key,qty)||key!=='fertilizer'&&!unlocked(state,key)?'Vượt số lượng hoặc chưa mở khóa.':'',accept:'Xác nhận mua'})))return;
    if(state!==owner||saveBlocked||!buyGoods(state,key,qty))return;
-   update();$('shopStatus').textContent='Đã mua '+qty+' '+good.name.toLowerCase()+'.';
+   update();$('shopStatus').textContent='Đã mua '+qty+' '+good.name.toLowerCase()+'.';GameDialog.toast($('shopStatus').textContent);
    }finally{shopBuying=false;}
   };
   row.append(info,button);rows.append(row);shopRows.set(key,{row,detail,button,title});

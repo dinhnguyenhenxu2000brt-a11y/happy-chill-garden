@@ -1,6 +1,8 @@
 # Happy Chill Garden 2.15.20 — Garden Stabilization
 
 - Bàn giao 2.15.20, đợt 1/3 kể từ 2.14.20. [Mở bản xem trước 2.15.20](happy-chill-garden-v21520.html).
+- Bổ sung 2.15.15: thay 17 lời gọi hộp thoại trình duyệt bằng GameDialog. Một bảng xác nhận cho cả lượt canh tác hoặc giao dịch, cập nhật báo giá và yêu cầu xác nhận lại khi điều kiện đổi. Giữ nguyên phiên bản và chu kỳ phát hành.
+- Chrome đạt 5 kích thước mô phỏng cho Dialog. Đã thử gieo một ô và 30 ô, tưới, bón, thu hoạch, mua bán, nâng cấp, đổi tên, nhận thưởng, hủy, bấm xác nhận lặp và bảo vệ bản lưu khi khôi phục. Mã Game và HTML 2.15.20 không còn lời gọi hộp thoại trình duyệt. Chưa thử trên thiết bị thật.
 - Sửa 5 lỗi đã tái hiện. P0: khôi phục có thể ghi đè bản lưu mới từ tab khác. P1: bộ lọc Cửa hàng truyền nhầm đối tượng sự kiện vào lịch mùa, và bản lưu khác có thể giữ phần xem trước hạt giống cũ. P2: lăn để zoom khi đang giữ con trỏ có thể mở địa danh, và khung hình hoạt ảnh tính lại dữ liệu của 30 ô.
 - Chrome kiểm thử 9 kích thước mô phỏng trên bản HTML 2.15.20. Đã kiểm tra đổi giống, gieo 30 ô, tưới và thu hoạch, bốn ruộng, cải tạo, công nghệ cấp IV, giá và phần thưởng, Nhà, Avatar, trang trí, Camera ở 100%, lễ hội và bảo vệ bản lưu cũ hoặc lỗi. Dùng bản lưu kiểm thử riêng. Chưa thử trên thiết bị thật hoặc đo FPS.
 - 2.15.8 giữ công thức hiện tại theo yêu cầu bảo toàn nền kinh tế. Kho bán thường theo 100% giá gốc trong mã, khác mốc 20% ghi trong đề bài. Khung đấu giá 101–200% hiện là giá tham chiếu. Kiểm thử xác nhận chỉ chọn một hệ số và giữ sản lượng 1–5 của nông sản.

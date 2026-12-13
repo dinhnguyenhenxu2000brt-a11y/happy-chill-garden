@@ -199,11 +199,15 @@ const GardenDecoration=(()=>{
   const object=active()&&!editing&&selected?.pose&&layout(state).visuals.get(selected.id);
   return object?{object,outlineOnly:true}:null;
  }
- function change(){
+ async function change(){
   if(saveBlocked||busy||!selected||!point)return;
   busy=true;
   try{
-   if(!commit(state,selected.id,point,expected)){refresh();return;}
+   const id=selected.id,target={...point},prior=expected,name=FarmArt.assetFor(selected.assetId).name;
+   if(!await GameDialog.ask(()=>({title:prior?'Di chuyển trang trí':'Đặt trang trí',
+    details:[['Vật phẩm',name],['Ruộng',target.field+1]],
+    issue:selected?.id!==id?'Vật phẩm đã thay đổi.':check(state,selected,target).reason}))||
+    !commit(state,id,target,prior)){refresh();return;}
    const assetId=selected.assetId;
    const assigned=layout(state).byId.get(selected.id);
    if(!expected&&['fence','stepping-stones'].includes(assetId)){
@@ -254,13 +258,13 @@ const GardenDecoration=(()=>{
     const desc=document.createElement('small'),button=document.createElement('button');
     row.className='shop-row decor-row';row.dataset.asset=asset.id;button.type='button';name.textContent=asset.name;
     body.append(name,desc);row.append(thumbnail(asset),body,button);list.append(row);
-    button.onclick=e=>{
+    button.onclick=async e=>{
      if(e.detail>1||saveBlocked||busy)return;
      if(kind==='warehouse'){choose(asset.id);return;}
      busy=true;
      try{
       const owner=state;
-      if(confirm('Mua '+asset.name+' với '+money(prices[asset.id])+'?')&&state===owner&&!saveBlocked&&buy(state,asset.id)){
+      if(await GameDialog.ask({title:'Mua '+asset.name,type:'transaction',cost:prices[asset.id],accept:'Xác nhận mua'})&&state===owner&&!saveBlocked&&buy(state,asset.id)){
        update();text($('shopStatus'),'Đã mua '+asset.name+'. Vật phẩm đã vào Kho.');
       }
      }finally{busy=false;renderPanel(kind);}
@@ -320,9 +324,12 @@ const GardenDecoration=(()=>{
    point={...point,flip:!point.flip};refresh();requestDraw();
   };
   $('decorSize').onchange=()=>{if(point){point={...point,scale:Number($('decorSize').value)};refresh();requestDraw();}};
-  $('decorRetrieve').onclick=e=>{
-   if(e.detail>1||saveBlocked||!selected?.pose||!commit(state,selected.id,null,expected))return;
-   clear();update();
+  $('decorRetrieve').onclick=async e=>{
+   if(e.detail>1||saveBlocked||!selected?.pose)return;
+   const id=selected.id,prior=expected;
+   if(!await GameDialog.ask({title:'Cất vật phẩm trang trí',message:FarmArt.assetFor(selected.assetId).name})||
+    !commit(state,id,null,prior))return;
+   clear();update();GameDialog.toast('Đã cất vật phẩm trang trí.');
   };
   $('decorCommit').onclick=e=>{if(e.detail<=1)change();};
   $('decorCancel').onclick=()=>{

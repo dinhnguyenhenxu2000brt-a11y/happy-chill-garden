@@ -156,11 +156,18 @@ const PlotDetails=(()=>{
  function open(){opened=true;sync();}
  function close(){opened=false;sync();}
  function init(){
-  $('restorePlot').onclick=()=>{
+  $('restorePlot').onclick=async()=>{
    if(saveBlocked||!Number.isInteger(renderer.selected))return;
    const i=field*farmSlots(state)+renderer.selected;
-   const quote=restorationQuote(state,i);
-   if(!quote?.eligible||!quote.affordable||!restorePlot(state,i))return;
+   const fieldAtOpen=field;
+   const approved=await GameDialog.ask(()=>{
+    const quote=restorationQuote(state,i);
+    return {title:'Cải tạo ô đất',type:'transaction',cost:quote?.cost,
+     details:[['Vị trí','Ruộng '+(fieldAtOpen+1)+' · Ô '+(i%farmSlots(state)+1)]],
+     issue:field!==fieldAtOpen||!quote?.eligible?'Ô đất đã thay đổi hoặc chưa đủ cấp.':'',accept:'Xác nhận cải tạo'};
+   });
+   if(!approved||!restorePlot(state,i))return;
+   const quote={cost:approved.cost};
    FarmFeedback.message('Đã cải tạo ô đất · −'+money(quote.cost),'ok');
    update();
   };

@@ -408,6 +408,30 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
  }
  @keyframes festival-flutter{from{transform:skewX(-3deg)}to{transform:skewX(4deg)}}
 }
+
+#gameDialog{box-sizing:border-box;width:min(480px,calc(100vw - 24px));max-height:85vh;max-height:85dvh;padding:0;border:1px solid #879f79;border-radius:18px;background:#fff8e7;color:#24483b;box-shadow:0 12px 38px #20362b46;opacity:0;transform:translateY(8px);transition:opacity .16s,transform .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+#gameDialog[open]{opacity:1;transform:none}
+#gameDialog [hidden]{display:none}
+#gameDialog::backdrop{background:#162c2570}
+@starting-style{#gameDialog[open]{opacity:0;transform:translateY(8px)}}
+#gameDialogForm{display:flex;flex-direction:column;max-height:85vh;max-height:85dvh;margin:0}
+#gameDialog header,#gameDialog footer{display:flex;align-items:center;gap:10px;padding:12px 16px;flex:none}
+#gameDialog header{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#83E6FF,#C1A4FF,#FFB6EC) 1;background:#e9efd8}
+#gameDialog h2{font-size:1.15rem;margin:0;overflow-wrap:anywhere}
+#gameDialogIcon{min-width:38px;text-align:center;font-size:1.35rem}
+#gameDialogIcon img{display:block;margin:0;width:40px;height:40px}
+.game-dialog-content{overflow:auto;overscroll-behavior:contain;padding:4px 16px 10px;overflow-wrap:anywhere}
+#gameDialogDetails{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
+#gameDialogDetails dd{margin:0;font-weight:700;text-align:end}
+#gameDialog :is(p,dl):empty{display:none}
+#gameDialogNotice{color:#865020}
+#gameDialog input{width:100%;min-height:44px}
+#gameDialog footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #d9d7bb;background:#f5efdc}
+#gameDialog footer button{min-height:44px;min-width:44px;max-width:100%;white-space:normal}
+#gameDialogAccept{background:#38674e;color:#fffdf0}
+#gameDialog :focus-visible{outline:2px solid #365b46;outline-offset:2px}
+#gameDialogToast{position:fixed;z-index:1000;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);margin:0;padding:9px 16px;border-radius:12px;background:#28513c;color:#fffdf0;box-shadow:0 4px 18px #263f3540;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#gameDialog{transition:none}}
 </style><style>/* Responsive workspace built from the existing game panels. */
 :root{--garden-ink:#284638;--garden-paper:#fffaf0;--garden-line:#d5d6b5;--garden-deep:#355d49;--garden-gap:8px}
 [hidden]{display:none!important}
@@ -1401,7 +1425,14 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
  <label>Mùa <select id="assetSeason"><option value="0">Xuân</option><option value="1">Hạ</option><option value="2">Thu</option><option value="3">Đông</option></select></label>
  <label hidden>Cấp Nhà <select id="assetTier"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 </div><canvas id="assetCanvas" width="170" height="132" role="img"></canvas><p id="assetFacts"></p></details><button id="backup">Tải bản sao tiến độ</button><div class="living-toolbar"><button id="livingToggle" aria-describedby="livingStatus" aria-pressed="false">Bật chuyển động nhẹ</button><button id="livingVillage">Ghé làng</button><small id="livingStatus" aria-live="polite"></small></div><label for="restoreFile">Khôi phục từ bản sao JSON</label><input id="restoreFile" type="file" accept=".json,application/json"><button id="restoreButton" disabled>Kiểm tra và khôi phục</button><p id="backupStatus" role="status"></p><button id="reset">Chơi lại</button></details></div>
-</dialog><aside id="unlockToast" hidden aria-label="Mở khóa tính năng"><div role="status"><strong id="unlockTitle"></strong><small id="unlockDetail"></small></div><div class="unlock-actions"><button type="button" id="unlockOpen">Mở</button><button type="button" id="unlockDismiss">Tiếp tục</button></div></aside></main><footer>Mobile-first · iOS / Android · <span id="saveStatus">Tiến độ cục bộ</span></footer></div><script>const CROPS={carrot:{name:'Cà rốt',icon:'🥕',cost:10,price:24,seconds:18},corn:{name:'Ngô',icon:'🌽',cost:18,price:42,seconds:35},tomato:{name:'Cà chua',icon:'🍅',cost:25,price:60,seconds:55},lettuce:{name:'Xà lách',icon:'🥬',cost:30,price:72,seconds:70,level:2},pumpkin:{name:'Bí đỏ',icon:'🎃',cost:45,price:108,seconds:95,level:3},strawberry:{name:'Dâu tây',icon:'🍓',cost:60,price:145,seconds:120,level:4}};
+</dialog><dialog id="gameDialog" aria-labelledby="gameDialogTitle" aria-describedby="gameDialogText">
+<form id="gameDialogForm">
+ <header><span id="gameDialogIcon" aria-hidden="true"></span><h2 id="gameDialogTitle"></h2></header>
+ <div class="game-dialog-content"><p id="gameDialogText"></p><dl id="gameDialogDetails"></dl>
+ <label hidden><span id="gameDialogInputLabel"></span><input id="gameDialogInput" type="text" autocomplete="off"></label>
+ <p id="gameDialogNotice" role="status"></p></div>
+ <footer><button id="gameDialogCancel" type="button">Hủy bỏ</button><button id="gameDialogAccept" type="submit"></button></footer>
+</form></dialog><p id="gameDialogToast" role="status" hidden></p><aside id="unlockToast" hidden aria-label="Mở khóa tính năng"><div role="status"><strong id="unlockTitle"></strong><small id="unlockDetail"></small></div><div class="unlock-actions"><button type="button" id="unlockOpen">Mở</button><button type="button" id="unlockDismiss">Tiếp tục</button></div></aside></main><footer>Mobile-first · iOS / Android · <span id="saveStatus">Tiến độ cục bộ</span></footer></div><script>const CROPS={carrot:{name:'Cà rốt',icon:'🥕',cost:10,price:24,seconds:18},corn:{name:'Ngô',icon:'🌽',cost:18,price:42,seconds:35},tomato:{name:'Cà chua',icon:'🍅',cost:25,price:60,seconds:55},lettuce:{name:'Xà lách',icon:'🥬',cost:30,price:72,seconds:70,level:2},pumpkin:{name:'Bí đỏ',icon:'🎃',cost:45,price:108,seconds:95,level:3},strawberry:{name:'Dâu tây',icon:'🍓',cost:60,price:145,seconds:120,level:4}};
 Object.assign(CROPS,{potato:{name:'Khoai tây',icon:'🥔',cost:70,price:165,seconds:150,level:5},eggplant:{name:'Cà tím',icon:'🍆',cost:85,price:195,seconds:180,level:6},apple:{name:'Táo',icon:'🍎',cost:120,price:115,seconds:210,level:7,regrow:3},orange:{name:'Cam',icon:'🍊',cost:150,price:140,seconds:260,level:8,regrow:3}});
 Object.assign(CROPS,{rice:{name:'Lúa',icon:'🌾',cost:100,price:230,seconds:190,level:6},coffee:{name:'Cà phê',icon:'☕',cost:180,price:155,seconds:300,level:9,regrow:3},tea:{name:'Trà',icon:'🍃',cost:160,price:135,seconds:240,level:8,regrow:3},goldenCarrot:{name:'Cà rốt vàng',icon:'🥕',cost:220,price:510,seconds:330,level:10,rare:true},whiteStrawberry:{name:'Dâu tây trắng',icon:'🍓',cost:300,price:710,seconds:420,level:12,rare:true}});
 Object.assign(CROPS,{cucumber:{name:"Dưa leo",icon:"🥒",cost:35,price:85,seconds:80,level:3}});
@@ -3145,12 +3176,10 @@ function syncMissions(now=Date.now()){
   const bar=document.createElement('progress');bar.max=m.xp;bar.setAttribute('aria-label',m.label);
   const status=document.createElement('small');label.append(title,bar,status);
   const button=document.createElement('button');button.type='button';
-  button.onclick=()=>{
-   if(saveBlocked||!missionAvailable(state,m))return;
-   if(claimMission(state,m.id)){
-    update();livingFeedback($('drawerTitle'),'reward');$('message').textContent='Nhận thưởng +'+money(m.reward);
-   }
-  };
+  button.onclick=()=>GameDialog.reward(m.label,()=>{
+   if(!missionAvailable(state,m)||!claimMission(state,m.id))return false;
+   update();$('message').textContent='Nhận thưởng +'+money(m.reward);return true;
+  },[['Phần thưởng',money(m.reward)]]);
   row.append(label,button);list.append(row);
  }
  MISSIONS.forEach((m,i)=>{
@@ -3278,7 +3307,7 @@ function syncFarmMissions(now=Date.now()){
   label.textContent=farmMissionGroups[m.group]+' · '+m.label;
   bar.max=m.target;bar.setAttribute('aria-label',label.textContent);
   const status=document.createElement('small'),claim=document.createElement('button');
-  claim.type='button';claim.onclick=()=>{if(!saveBlocked&&claimFarmMission(state,m.id)){update();livingFeedback($('drawerTitle'),'reward');}};
+  claim.type='button';claim.onclick=()=>GameDialog.reward(m.label||'Thưởng nhiệm vụ',()=>{if(!claimFarmMission(state,m.id))return false;update();return true;});
   info.append(label,bar,status);row.append(info,claim);host.append(row);
  }
  const views=FARM_MISSIONS.map(m=>farmMissionView(state,m,now));
@@ -3340,14 +3369,16 @@ function buildShopRows(){
   if(!CROPS[key])title.prepend(good.icon+' ');
   info.append(title,detail);
   const button=document.createElement('button');button.type='button';
-  button.onclick=event=>{
+  button.onclick=async event=>{
    const qty=$('shopQty').valueAsNumber, owner=state;
    if(shopBuying||saveBlocked||event.detail>1||button.disabled||!validShopQuantity(key,qty))return;
    shopBuying=true;
    try{
-   if(!confirm('Mua '+qty+' '+good.name.toLowerCase()+' với '+money(good.cost*qty)+'?'))return;
+   if(!await GameDialog.ask(()=>({title:'Mua '+good.name,type:'transaction',crop:key,cost:good.cost*qty,
+    details:[['Số lượng',qty],['Trong Kho',stock(state,key)]],
+    issue:!validShopQuantity(key,qty)||key!=='fertilizer'&&!unlocked(state,key)?'Vượt số lượng hoặc chưa mở khóa.':'',accept:'Xác nhận mua'})))return;
    if(state!==owner||saveBlocked||!buyGoods(state,key,qty))return;
-   update();$('shopStatus').textContent='Đã mua '+qty+' '+good.name.toLowerCase()+'.';
+   update();$('shopStatus').textContent='Đã mua '+qty+' '+good.name.toLowerCase()+'.';GameDialog.toast($('shopStatus').textContent);
    }finally{shopBuying=false;}
   };
   row.append(info,button);rows.append(row);shopRows.set(key,{row,detail,button,title});
@@ -3395,7 +3426,8 @@ const soilTitle=SOIL_BY_ID[fieldSoilId(state,field)].name+(field===3?' · Khí h
 $('fieldLabel').textContent=fieldTitle+' · '+soilTitle;
 $('fieldLabel').title='Tổng quan '+fieldTitle.toLowerCase()+' · '+n*farmSlots(state)+' ô · '+soilTitle;$('prevField').disabled=field===0;$('nextField').disabled=field>=n-1;$('expand').disabled=!r||(n===3&&!state.exploration?.highland)||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;$('expand').textContent=r?'Mở ruộng · Cấp '+r.level+' · '+money(r.cost)+(n===3?' · Khám phá Cao nguyên Gió':''):'Đã mở đủ 4 ruộng';$('recover').hidden=!canRecover(state)||saveBlocked;}
 function changeField(n){if(n<0||n>=fieldCount(state))return;field=n;renderer.selected=undefined;FarmFeedback.cancel();PlotDetails.close();syncLand();syncTiles();syncFacilities();syncFieldSummary();syncGarden();syncAgriculture();syncCropCategory();ExperienceUI.plot();BatchFarm.sync();GardenDecoration.sync();syncTechnology();syncInfrastructure();requestDraw();$('message').textContent='Đang xem ruộng '+(field+1);}
-function initLand(){$('readyField').onclick=()=>changeField(Number($('readyField').dataset.field));$('prevField').onclick=()=>changeField(field-1);$('nextField').onclick=()=>changeField(field+1);$('expand').onclick=event=>{if(saveBlocked||event.detail>1)return;const r=LAND[fieldCount(state)];if(r&&confirm('Mở ruộng mới với '+money(r.cost)+'?')&&buyField(state)){field=fieldCount(state)-1;renderer.selected=undefined;update();$('message').textContent='Đã mở thêm '+farmSlots(state)+' ô đất!';}};$('recover').onclick=()=>{if(!saveBlocked&&recover(state)){update();$('message').textContent='Đã nhận 1 hạt cà rốt hỗ trợ.';}};$('warehouse').addEventListener('toggle',syncWarehouse);}
+function initLand(){$('readyField').onclick=()=>changeField(Number($('readyField').dataset.field));$('prevField').onclick=()=>changeField(field-1);$('nextField').onclick=()=>changeField(field+1);$('expand').onclick=async event=>{if(saveBlocked||event.detail>1)return;const r=LAND[fieldCount(state)];if(r&&await GameDialog.ask(()=>({title:'Mở ruộng mới',type:'transaction',cost:r.cost,
+ details:[['Cấp yêu cầu',r.level]],issue:LAND[fieldCount(state)]!==r?'Ruộng cần mở đã thay đổi.':'',accept:'Xác nhận mở ruộng'}))&&buyField(state)){field=fieldCount(state)-1;renderer.selected=undefined;update();$('message').textContent='Đã mở thêm '+farmSlots(state)+' ô đất!';}};$('recover').onclick=()=>{if(!saveBlocked&&recover(state)){update();$('message').textContent='Đã nhận 1 hạt cà rốt hỗ trợ.';}};$('warehouse').addEventListener('toggle',syncWarehouse);}
 function syncWarehouse(){
  if(!$('warehouse').open)return;
  const label='Phân bón: '+stock(state,'fertilizer')+' · Chi phí 8.000 đ/lần';
@@ -3485,19 +3517,21 @@ const BatchFarm=(()=>{
   if($('batchSow').textContent!==submit)$('batchSow').textContent=submit;
   $('batchSow').disabled=saveBlocked||busy||!!quote.issue;
  }
- function run(){
+ async function run(){
   if(!active()||saveBlocked||busy||selectionField!==field||!unlockedAction(action))return;
   const before=state,currentField=field,job=action,crop=kind,selection=ids();
-  const quote=plantQuote(job,crop,selection,Date.now());
-  if(quote.issue){sync();return;}
+  const review=()=>{
+   const quote=plantQuote(job,crop,selection,Date.now());
+   if(field!==currentField||kind!==crop||job!==action||!active()||ids().join()!==selection.join())
+    quote.issue='Lựa chọn đã thay đổi. Hủy và chọn lại thao tác.';
+   const displayCrop=job==='plant'?crop:state.tiles[quote.ids[0]]?.kind;
+   return farmDialogOffer(names[job],job,displayCrop,selection,quote);
+  };
   busy=true;
   try{
-   if(!confirm(names[job]+' '+quote.ids.length+' ô'+(job==='plant'?' '+CROPS[crop].name:'')+' · '+quote.seeds+' hạt kho · '+quote.needed+' hạt bổ sung · '+quote.fertilizer+' phân · '+money(quote.cost)+'?'))return;
-   if(state!==before||field!==currentField||kind!==crop||job!==action||!active()||saveBlocked)return;
-   const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,ids(),now);
-   if(check.issue||check.ids.length!==quote.ids.length||check.ids.some((id,i)=>id!==quote.ids[i])||check.seeds!==quote.seeds||check.cost!==quote.cost||check.fertilizer!==quote.fertilizer){
-    FarmFeedback.message(check.issue||'Điều kiện đã thay đổi. Hãy xem lại các ô đã chọn.','blocked');return;
-   }
+   if(!await GameDialog.ask(review)||state!==before)return;
+   const now=Date.now(),limit=fieldBatchLimit(state,job),check=plantQuote(job,crop,selection,now);
+   if(check.issue)return;
    const harvest=job==='harvest'?new Map(check.ids.map(i=>[state.tiles[i].kind,state.inventory[state.tiles[i].kind]])):null;
    const harvestKinds=harvest&&new Map(check.ids.map(i=>[i,state.tiles[i].kind]));
    const n=executeFarmBatch(state,job,crop,check.ids,limit,now);
@@ -3506,11 +3540,11 @@ const BatchFarm=(()=>{
    FarmFeedback.play(job,check.ids,harvestKinds?i=>harvestKinds.get(i):crop);
    const done=job==='harvest'?'Thu '+qty+' nông sản · +'+n*10+' XP':'Đã '+names[job].toLowerCase()+' '+n+' ô';
    const reasons=new Map();
-   for(const {reason} of quote.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
+   for(const {reason} of check.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);
    const skipped=[...reasons].map(([reason,count])=>count+' ô: '+reason).join(' ');
    FarmFeedback.message(done+(skipped?' · Bỏ qua '+skipped:'.'),'ok');
    for(const id of check.ids)selected.delete(id-currentField*farmSlots(state));
-   Newcomer.farm(job,check.ids);update();
+   Newcomer.farm(job,check.ids);update();GameDialog.toast(done);
   }finally{busy=false;sync();}
  }
  function init(){
@@ -3541,7 +3575,8 @@ function facilityValid(s){return s.facilities===undefined||(Array.isArray(s.faci
 function buyFacility(s,f,k){const r=FACILITIES[k];if(!Object.prototype.hasOwnProperty.call(FACILITIES,k)||!Number.isInteger(f)||f<0||f>=s.tiles.length/farmSlots(s)||hasFacility(s,f,k)||s.coins<r.cost||1+Math.floor(s.xp/100)<r.level)return false;s.facilities=s.facilities||[];while(s.facilities.length<=f)s.facilities.push(null);s.facilities[f]=s.facilities[f]||{};s.facilities[f][k]=true;s.coins-=r.cost;return true;}
 function prepareCycle(s,i,now){const t=s.tiles[i];if(!t)return;const f=Math.floor(i/farmSlots(s)),ms=CROPS[t.kind].seconds*1000;if(hasFacility(s,f,'greenhouse'))t.start-=ms*(infraFieldOwned(s,f,'greenhouse')?.30:greenhouse3(s,f)?.25:gardenOwned(s,'buildUp',f,'greenhouse')?.20:.15);if(hasFacility(s,f,'irrigation')&&!t.watered){t.watered=true;t.start-=ms*(infraFieldOwned(s,f,'irrigation')?.35:gardenOwned(s,'buildUp',f,'irrigation')?.30:.25);}applySeasonCycle(s,i,now);soilCycle(s,i,now);t.start=Math.max(0,t.start);}
 function syncFacilities(){for(const [k,r] of Object.entries(FACILITIES)){const b=$('facility-'+k),owned=hasFacility(state,field,k);b.textContent=owned?'✓ '+r.name:r.name+' · '+money(r.cost)+' · Cấp '+r.level;b.disabled=owned||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;}if(typeof syncIndustrialFacilities==='function')syncIndustrialFacilities();}
-function initFacilities(){document.querySelector('.facilities').addEventListener('toggle',()=>syncFacilities());for(const [k,r] of Object.entries(FACILITIES))$('facility-'+k).onclick=()=>{if(!saveBlocked&&confirm('Mua '+r.name+' cho ruộng '+(field+1)+' với '+money(r.cost)+'?')&&buyFacility(state,field,k)){update();$('message').textContent='Đã lắp '+r.name+'; áp dụng từ chu kỳ trồng tiếp theo.';}};}
+function initFacilities(){document.querySelector('.facilities').addEventListener('toggle',()=>syncFacilities());for(const [k,r] of Object.entries(FACILITIES))$('facility-'+k).onclick=async()=>{const f=field;if(!saveBlocked&&await GameDialog.ask(()=>({title:'Mua '+r.name,type:'transaction',cost:r.cost,
+ details:[['Ruộng',f+1]],issue:field!==f||hasFacility(state,f,k)?'Công trình hoặc ruộng đã thay đổi.':'',accept:'Xác nhận mua'}))&&buyFacility(state,f,k)){update();$('message').textContent='Đã lắp '+r.name+'; áp dụng từ chu kỳ trồng tiếp theo.';}};}
 let restorationOwner, restorationLevel;
 function syncRestorationMilestone(){
  const level=1+Math.floor(state.xp/100);
@@ -3597,7 +3632,14 @@ const TOOL_UPGRADES={2:{level:5,cost:300000},3:{level:9,cost:750000}};
 function upgradeTool(s){const next=(s.toolLevel||1)+1,r=TOOL_UPGRADES[next];if(!r||1+Math.floor(s.xp/100)<r.level||s.coins<r.cost)return false;s.coins-=r.cost;s.toolLevel=next;return true;}
 function syncCollection(){BotanicalEncyclopedia.sync();}
 function syncToolUpgrade(){const l=state.toolLevel||1,r=TOOL_UPGRADES[l+1];$('toolInfo').textContent='Bình tưới cấp '+l+' · giảm '+(25+5*(l-1))+'% thời gian sinh trưởng khi tưới tay.';$('upgradeTool').textContent=r?'Nâng cấp · '+money(r.cost)+' · Cấp '+r.level:'Đã đạt tối đa';$('upgradeTool').disabled=!r||saveBlocked||state.coins<r.cost||1+Math.floor(state.xp/100)<r.level;}
-function initExtras(){BotanicalEncyclopedia.init();$('collection').addEventListener('toggle',syncCollection);$('missions').addEventListener('toggle',()=>syncMissions());$('upgradeTool').onclick=event=>{if(!saveBlocked&&event.detail<2&&upgradeTool(state)){update();$('message').textContent='Đã nâng cấp bình tưới.';}};}
+function initExtras(){BotanicalEncyclopedia.init();$('collection').addEventListener('toggle',syncCollection);$('missions').addEventListener('toggle',()=>syncMissions());$('upgradeTool').onclick=event=>{
+ if(event.detail>1)return;
+ const level=(state.toolLevel||1)+1,r=TOOL_UPGRADES[level];if(!r)return;
+ GameDialog.perform(()=>({title:'Nâng cấp bình tưới',type:'transaction',cost:r.cost,
+  details:[['Cấp sau nâng',level]],issue:(state.toolLevel||1)+1!==level?'Cấp bình tưới đã thay đổi.':''}),()=>{
+  if(!upgradeTool(state))return false;update();return true;
+ },'Đã nâng cấp bình tưới.');
+};}
 </script><script>// Optional additions; existing save key and crop prices remain unchanged.
 const BUILD_UP={greenhouse:{name:'Nhà kính cấp 2',cost:700000,level:7},irrigation:{name:'Tưới tự động cấp 2',cost:550000,level:6}};
 const DECOR={flowers:{name:'Bồn hoa',cost:45000,level:2},bench:{name:'Ghế gỗ',cost:90000,level:3},lantern:{name:'Đèn vườn',cost:140000,level:4}};
@@ -3663,9 +3705,14 @@ function syncGarden(){
  $('badgeNext').hidden=!next;
  if(next)setText('badgeNext',(next.ready?'Có thể nhận · ':'Mục tiêu tiếp theo · ')+next.badge.label);
 }
-function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs))$(group+'-'+k).onclick=()=>{if(!saveBlocked&&gardenBuy(state,group,field,k)){update();$('message').textContent='Đã mua '+r.name+' cho ruộng '+(field+1);}};for(const b of BADGES){const el=document.createElement('button');el.id='badge-'+b.id;
+function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs))$(group+'-'+k).onclick=()=>{
+ const f=field;
+ GameDialog.perform({title:'Mua '+r.name,type:'transaction',cost:r.cost,details:[['Ruộng',f+1]]},()=>{
+  if(!gardenBuy(state,group,f,k))return false;update();return true;
+ },'Đã mua '+r.name+'.');
+};for(const b of BADGES){const el=document.createElement('button');el.id='badge-'+b.id;
  if(b.goal){const progress=document.createElement('progress');progress.setAttribute('aria-label',b.label);el.append(document.createElement('span'),document.createElement('small'),progress);}
- el.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();livingFeedback($('drawerTitle'),'reward');$('message').textContent='Đã nhận thành tựu '+b.label;}};$('badgeList').append(el);}for(const g of ['Cũ',...Object.keys(valleyCounts)])$('badgeGroup').append(new Option(g,g));
+ el.onclick=()=>GameDialog.reward(b.label,()=>{if(!claimBadge(state,b.id))return false;update();return true;});$('badgeList').append(el);}for(const g of ['Cũ',...Object.keys(valleyCounts)])$('badgeGroup').append(new Option(g,g));
  $('badgeGroup').onchange=$('badgeStatus').onchange=syncGarden;
  $('gardenPanel').addEventListener('toggle',syncGarden);$('achievements')?.addEventListener('toggle',syncGarden);}
 // Decorations occupy margins, not crop hit areas. No continuous animation.
@@ -3724,7 +3771,18 @@ function prioritizeProduction(host){
  const ordered=[...rows.filter(ready),...rows.filter(row=>!ready(row))];
  ordered.forEach((row,index)=>{if(host.children[index]!==row)host.insertBefore(row,host.children[index]);});
 }
-function initProduction(){const make=(parent,id,title,action)=>{const row=document.createElement('div');row.className='production-row';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.id=id+'Info';const b=document.createElement('button');b.id=id;b.onclick=event=>{if(saveBlocked||event.detail>1)return;if(action()){update();$('productionStatus').textContent='Thao tác thành công.';}else syncProduction();};row.append(h,d,b);$(parent).append(row);};for(const [k,f] of Object.entries(FACTORIES))make('machineList','machine-'+k,f.name,()=>state.production?.jobs[k]?collectProduct(state,k):buyMachine(state,k));for(const [k,r] of Object.entries(PRODUCTS)){make('recipeList','recipe-'+k,r.icon+' '+r.name,()=>startProduct(state,k,Date.now(),Number($('productionQty').value)));make('productList','product-'+k,r.icon+' '+r.name,()=>sellProduct(state,k));}for(const [k,r] of Object.entries(ORDERS))make('orderList','order-'+k,r.name,()=>fulfillOrder(state,k));const filter=$('recipeFilter');for(const [k,name] of [['all','Tất cả xưởng'],...Object.entries(FACTORIES).map(([k,f])=>[k,f.name])]){const o=document.createElement('option');o.value=k;o.textContent=name;filter.append(o);}for(const id of ['recipeFilter','productionQty','productOwned'])$(id).addEventListener('change',syncProduction);$('productionPanel').addEventListener('toggle',()=>{syncProduction();startTimer();});}
+function initProduction(){const make=(parent,id,title,action)=>{const row=document.createElement('div');row.className='production-row';const h=document.createElement('strong');h.textContent=title;const d=document.createElement('small');d.id=id+'Info';const b=document.createElement('button');b.id=id;b.onclick=event=>{
+ if(saveBlocked||event.detail>1)return;
+ const collect=b.textContent==='Nhận sản phẩm';
+ GameDialog.perform(()=>{
+  const collecting=b.textContent==='Nhận sản phẩm';
+  return {title,type:collect?'reward':'transaction',message:d.textContent,accept:b.textContent,
+   issue:collect!==collecting||b.disabled?'Điều kiện hoặc công đoạn đã thay đổi. Hãy chọn lại.':''};
+ },()=>{
+  if(!action()){syncProduction();return false;}
+  update();$('productionStatus').textContent='Thao tác thành công.';return true;
+ },'Thao tác thành công.');
+};row.append(h,d,b);$(parent).append(row);};for(const [k,f] of Object.entries(FACTORIES))make('machineList','machine-'+k,f.name,()=>state.production?.jobs[k]?collectProduct(state,k):buyMachine(state,k));for(const [k,r] of Object.entries(PRODUCTS)){make('recipeList','recipe-'+k,r.icon+' '+r.name,()=>startProduct(state,k,Date.now(),Number($('productionQty').value)));make('productList','product-'+k,r.icon+' '+r.name,()=>sellProduct(state,k));}for(const [k,r] of Object.entries(ORDERS))make('orderList','order-'+k,r.name,()=>fulfillOrder(state,k));const filter=$('recipeFilter');for(const [k,name] of [['all','Tất cả xưởng'],...Object.entries(FACTORIES).map(([k,f])=>[k,f.name])]){const o=document.createElement('option');o.value=k;o.textContent=name;filter.append(o);}for(const id of ['recipeFilter','productionQty','productOwned'])$(id).addEventListener('change',syncProduction);$('productionPanel').addEventListener('toggle',()=>{syncProduction();startTimer();});}
 function syncProduction(){if(!$('productionPanel').open)return;const p=state.production||{machines:{},jobs:{},goods:{},orders:{}},now=Date.now(),level=1+Math.floor(state.xp/100);const show=(id,info,label,disabled)=>{const b=$(id),d=$(id+'Info');if(d.textContent!==info)d.textContent=info;if(b.textContent!==label)b.textContent=label;b.disabled=!!disabled||saveBlocked;};for(const [k,f] of Object.entries(FACTORIES)){const lv=p.machines[k]||0,j=p.jobs[k],cost=machinePrice(f,lv);$('machine-'+k).parentElement.hidden=!lv&&level<f.level;if(j){const left=Math.max(0,Math.ceil((j.end-now)/1000));show('machine-'+k,'Cấp '+lv+' · '+PRODUCTS[j.product].name+' ×'+(j.qty||1),left?'Đang chế biến · '+left+'s':'Nhận sản phẩm',left>0);}else show('machine-'+k,'Cấp '+lv+' · '+(lv===3?'Nhanh hơn 30% · 10 sp/mẻ':(lv===2?'5 sp/mẻ · ':'')+'Yêu cầu cấp '+machineLevel(f,lv)),lv===3?'Đã tối đa':(lv?'Nâng cấp · ':'Xây · ')+money(cost),lv===3||state.coins<cost||level<machineLevel(f,lv));}for(const [k,r] of Object.entries(PRODUCTS)){const lv=p.machines[r.machine]||0,q=Number($('productionQty').value)||1,inputs=batchInputs(r,q),filter=$('recipeFilter').value;const row=$('recipe-'+k).parentElement,goodsRow=$('product-'+k).parentElement;const available=lv||level>=FACTORIES[r.machine].level;row.hidden=!available||(filter!=='all'&&filter!==r.machine);goodsRow.hidden=!p.goods[k]&&(!available||$('productOwned').checked);if(!row.hidden)show('recipe-'+k,inputText(state,inputs)+' · '+Math.round(r.seconds*machineSpeed(lv)*q)+'s · '+q+' sản phẩm · chênh lệch '+money((r.price-recipeValue(r))*q),'Chế biến ×'+q,!lv||q>machineLimit(lv)||!!p.jobs[r.machine]||!enough(state,inputs));if(!goodsRow.hidden)show('product-'+k,'Trong kho: '+(p.goods[k]||0)+' · '+money(r.price)+'/sp','Bán tất cả · '+money((p.goods[k]||0)*r.price),!p.goods[k]);}const stat=prodStats(state),summary='Từ 0.15: '+stat.made+' sản phẩm · '+stat.batches+' mẻ · '+stat.orders+' đơn · đã bán '+stat.sold+' sp · doanh thu '+money(stat.revenue);if($('productionStats').textContent!==summary)$('productionStats').textContent=summary;for(const [k,r] of Object.entries(ORDERS)){const left=Math.max(0,Math.ceil(((p.orders[k]||0)-now)/1000));$('order-'+k).parentElement.hidden=!Object.keys(r.inputs).every(id=>{
  const machine=PRODUCTS[id]?.machine;
  return !machine||p.goods[id]||p.machines[machine]||level>=FACTORIES[machine].level;
@@ -3862,7 +3920,7 @@ function initSeasons(){
  $('seasonPanel').addEventListener('toggle',()=>syncWorld());
  environmentCompactQuery?.addEventListener?.('change',()=>syncWorld());
  environmentMotionQuery?.addEventListener?.('change',()=>syncWorld());
- $('seasonClaim').onclick=()=>{if(!saveBlocked&&claimSeason(state)){update();$('message').textContent='Đã nhận thưởng mùa!';}};
+ $('seasonClaim').onclick=()=>GameDialog.reward('Thưởng nhiệm vụ mùa',()=>{if(!claimSeason(state))return false;update();return true;});
  syncWorld();
 }
 
@@ -3905,14 +3963,14 @@ function syncSeasonPlus(now=Date.now(),farms){if($('seasonPanel').open){const e=
  setText('farmActivity','Đã gieo '+(totals.plant||0)+' · Đã hái '+(totals.harvest||0)+' · Doanh thu nông sản '+money(totals.revenue||0)+' · Sưu tầm '+(state.collection?.length||0)+'/'+Object.keys(CROPS).length);
  setText('farmExpenses','Đã ghi từ 1.18: mua hạt '+money(totals.seedCost||0)+' · trả khi gieo '+money(totals.sowCost||0)+' · cải tạo '+money(totals.restorationCost||0));
  const list=$('fieldOverviewList');while(list.children.length<m.length){const b=document.createElement('button'),f=list.children.length;b.onclick=()=>{$('featureDrawer')?.close();ExperienceUI.switchArea('farm');changeField(f);$('farm').focus({preventScroll:true});};list.append(b);}while(list.children.length>m.length)list.lastElementChild.remove();m.forEach((v,i)=>{const b=list.children[i],label='Ruộng '+(i+1)+' · '+v.ready+' chín · '+v.growing+' đang lớn · '+v.empty+' trống · '+v.dry+' cần tưới · '+v.live+'/'+farmSlots(state)+' sống · '+v.dead+' đất chết ('+v.eligible+' đủ cấp) · '+money(v.value)+' có thể thu';if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(i===field));});}}
-function initSeasonPlus(){$('seasonPanel').addEventListener('toggle',()=>syncSeasonPlus());$('fieldOverview').addEventListener('toggle',()=>syncSeasonPlus());$('plusClaim').onclick=()=>{if(!saveBlocked&&claimPlus(state)){update();$('message').textContent='Đã nhận thưởng thử thách mùa!';}};}
+function initSeasonPlus(){$('seasonPanel').addEventListener('toggle',()=>syncSeasonPlus());$('fieldOverview').addEventListener('toggle',()=>syncSeasonPlus());$('plusClaim').onclick=()=>GameDialog.reward('Thưởng thử thách mùa',()=>{if(!claimPlus(state))return false;update();return true;});}
 </script><script>// 0.8.16–20: forecast, seasonal collection, no independent timer.
 function weatherOutlook(now=Date.now(),count=3){return Array.from({length:count},(_,i)=>{const at=nextWeatherAt(now)+i*WEATHER_SLOT;return {at,weather:worldAt(at).weather};});}
 const SEASON_MEDAL_CASH=120000, SEASON_MEDAL_POINTS=20;
 function seasonMedalsValid(s){return s.seasonMedals===undefined||Array.isArray(s.seasonMedals)&&s.seasonMedals.length<=4&&new Set(s.seasonMedals).size===s.seasonMedals.length&&s.seasonMedals.every(n=>Number.isInteger(n)&&n>=0&&n<4);}
 function claimSeasonMedal(s,now=Date.now()){const w=worldAt(now),a=s.seasonEvent,b=s.seasonPlus;if(!a||!b||a.cycle!==w.cycle||b.cycle!==w.cycle||!a.claimed||!b.claimed||(s.seasonMedals||[]).includes(w.season)||!Number.isSafeInteger(s.coins+SEASON_MEDAL_CASH))return false;s.seasonMedals=[...(s.seasonMedals||[]),w.season];s.coins+=SEASON_MEDAL_CASH;return true;}
 function syncSeasonFinish(now=Date.now()){if(!$('seasonPanel').open)return;const w=worldAt(now),medals=state.seasonMedals||[];setText('weatherOutlook',weatherOutlook(now).map(x=>worldWeatherLabel(worldAt(x.at))+' sau '+Math.ceil((x.at-now)/60000)+' phút').join(' · '));setText('seasonMedals',SEASONS.map((s,i)=>(medals.includes(i)?'✓ ':'○ ')+s.name).join(' · ')+' · '+(medals.length*SEASON_MEDAL_POINTS)+' điểm huy hiệu');$('medalClaim').disabled=saveBlocked||medals.includes(w.season)||state.seasonEvent?.cycle!==w.cycle||state.seasonPlus?.cycle!==w.cycle||!state.seasonEvent?.claimed||!state.seasonPlus?.claimed;}
-function initSeasonFinish(){$('seasonPanel').addEventListener('toggle',()=>syncSeasonFinish());$('medalClaim').onclick=()=>{if(!saveBlocked&&claimSeasonMedal(state)){update();$('message').textContent='Đã nhận huy hiệu mùa!';}};}
+function initSeasonFinish(){$('seasonPanel').addEventListener('toggle',()=>syncSeasonFinish());$('medalClaim').onclick=()=>GameDialog.reward('Huy hiệu bốn mùa',()=>{if(!claimSeasonMedal(state))return false;update();return true;});}
 </script><script>// Validate before replacing and preserve the previous raw save for recovery.
 const RESTORE_CONFLICT='Bản lưu đã thay đổi. Tải lại Game hoặc chọn lại bản sao để xác nhận.';
 function storeRestored(storage,key,next,expected=storage.getItem(key)){
@@ -3936,7 +3994,9 @@ function initRestore(){
    if(file.size>1024*1024)throw Error('File vượt quá 1 MB');
    const next=migrateLand(decodeSave(await file.text()));
    if(state!==owner||localStorage.getItem(key)!==expected)throw Error(RESTORE_CONFLICT);
-   if(!confirm('Thay tiến độ hiện tại bằng bản sao: '+money(next.coins)+' · '+next.xp+' XP?'))return;
+   if(!await GameDialog.ask({title:'Khôi phục bản sao',type:'warning',
+    message:'Tiến độ hiện tại sẽ được giữ trong bản sao trước khi thay thế.',
+    details:[['Tiền trong bản sao',money(next.coins)],['XP',next.xp]],accept:'Xác nhận khôi phục'},{allowProtected:true}))return;
    lastSaved=storeRestored(localStorage,key,next,expected);
    state=next;field=0;saveBlocked=false;storageOK=true;loadWarning='';
    resetTapHistory();renderer.selected=undefined;update(false);
@@ -3999,7 +4059,24 @@ function syncLocalSeedShop(region,buy){
   (unlocked(state,key)?'':' · Cấp '+crop.level+' và khám phá địa phương');
 }
 
-function initMap(){initAtlasControls();$('localSeedChoice').onchange=()=>syncLocalSeedShop(activeRegion,$('heritageBuy'));$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=event=>{if(!saveBlocked&&event.detail<2&&buyLocalSeed(state,activeRegion,$('localSeedChoice').value,1))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
+function initMap(){initAtlasControls();$('localSeedChoice').onchange=()=>syncLocalSeedShop(activeRegion,$('heritageBuy'));$('highlandEvent').onclick=()=>GameDialog.perform(()=>({title:'Hội chợ cao nguyên',type:'transaction',crop:'purpleCorn',
+ credit:highlandReward(),details:[['Cần giao','2 ngô tím'],['Trong Kho',state.inventory.purpleCorn]],
+ issue:state.highlandEvent||state.inventory.purpleCorn<2?'Đơn đã giao hoặc thiếu ngô tím.':''}),()=>{
+ if(!highlandEvent(state))return false;update();return true;
+},'Đã giao ngô tím.');$('exploreRegion').onclick=()=>{
+ const region=activeRegion,r=REGIONS.find(r=>r.id===region);if(!r||!EXPLORE_REWARDS[region])return;
+ GameDialog.reward('Khám phá '+r.name,()=>{if(activeRegion!==region||!explore(state,region))return false;update();return true;},
+ [['Phần thưởng',money(EXPLORE_REWARDS[region])]]);
+};$('heritageBuy').onclick=event=>{
+ if(event.detail>1)return;
+ const region=activeRegion,crop=$('localSeedChoice').value;
+ if(!CROPS[crop])return;
+ GameDialog.perform(()=>({title:'Mua hạt '+CROPS[crop].name,type:'transaction',crop,cost:CROPS[crop].cost,
+  details:[['Số lượng',1],['Trong Kho',stock(state,crop)]],
+  issue:activeRegion!==region||!unlocked(state,crop)?'Địa phương hoặc quyền mua đã thay đổi.':''}),()=>{
+  if(!buyLocalSeed(state,region,crop,1))return false;update();return true;
+ },'Đã mua hạt địa phương.');
+};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
 
 const highlandReward=()=>2*cropPriceOffer('purpleCorn',100,{festival:HARVEST_ECONOMY.festival[1]}).unit;
 function highlandEvent(s){if(!s.exploration?.highland||s.highlandEvent===true||s.inventory.purpleCorn<2||!Number.isSafeInteger(s.coins+highlandReward()))return false;s.inventory.purpleCorn-=2;s.coins+=highlandReward();s.highlandEvent=true;return true;}
@@ -4262,7 +4339,20 @@ function syncVillage(now=Date.now()){if(!$('villagePanel').open)return;const ope
    row=document.createElement('div');row.className='shop-row';row.dataset.order=q.id;
    const info=document.createElement('div'),title=document.createElement('strong'),desc=document.createElement('small'),button=document.createElement('button');
    title.textContent=q.npc||'Đơn chợ · cấp '+q.level;
-   button.onclick=()=>{if(!saveBlocked&&villageDeliver(state,type,q.id)){update();$('villageStatus').textContent='Đã giao nông sản: +'+money(q.reward);}};
+   button.onclick=()=>{
+    const read=()=>{
+     const now=Date.now(),view=villageView(state,now),day=worldAt(now).day;
+     const offer=(type==='quest'?VILLAGE_QUESTS:marketOffers(day)).find(item=>item.id===q.id);
+     return {title:'Giao nông sản',type:'transaction',credit:offer?.reward,token:day,
+      details:Object.entries(offer?.items||{}).map(([k,n])=>[CROPS[k].name,n+' · Kho '+state.inventory[k]]),
+      issue:view.day!==day||!canDeliver(state,offer)||(type==='quest'?view.quests:view.orders).includes(q.id)?'Đơn hết hạn, đã giao hoặc thiếu nông sản.':''};
+    };
+    GameDialog.perform(read,result=>{
+     const now=Date.now();
+     if(worldAt(now).day!==result.token||!villageDeliver(state,type,q.id,now))return false;
+     update();$('villageStatus').textContent='Đã giao nông sản: +'+money(result.credit);return true;
+    },'Đã giao nông sản.');
+   };
    info.append(title,desc);row.append(info,button);
   }
   rows.delete(q.id);
@@ -4279,7 +4369,11 @@ function syncVillage(now=Date.now()){if(!$('villagePanel').open)return;const ope
 };draw($('villageQuests'),VILLAGE_QUESTS,'quest',v.quests);draw($('marketList'),marketOffers(v.day),'order',v.orders);$('marketClock').textContent=rollback?'Đồng hồ bị lùi; giao dịch tạm khóa.':'Ngày game '+v.day+' · 2 đơn mỗi ngày';const b=$('localGoods').firstElementChild;b.textContent=v.supply?'Đã mua hôm nay':'Mua 5 phân bón · 35.000 đ';b.disabled=saveBlocked||rollback||v.supply||state.coins<35000;$('villageStats').textContent='Đã giao '+v.trades+' đơn · Doanh thu '+money(v.earned);syncTradePlus(now);}
 function initVillage(){const art=$('villageArt');if(art&&typeof livingRegionArt==='function')art.innerHTML=livingRegionArt('village',1);for(const [i,npc] of VILLAGERS.entries()){const b=document.createElement('button');const art=document.createElement('span');art.className='npc-portrait';art.innerHTML=CharacterArt.npc(i);const label=document.createElement('span');label.textContent=npc.name+' · '+npc.role;b.append(art,label);b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const other of $('npcList').querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));const quests=VILLAGE_QUESTS.filter(q=>q.npc===npc.name);
  $('npcDialogue').textContent=npc.name+' · '+npc.role+' — '+npc.text+
- (quests.length?' · '+quests.map(q=>'Nhiệm vụ cấp '+q.level+' · '+money(q.reward)).join(' | '):'');};$('npcList').append(b);}const b=document.createElement('button');b.onclick=()=>{if(!saveBlocked&&villageSupply(state)){update();$('villageStatus').textContent='Đã mua 5 phân bón.';}};$('localGoods').append(b);$('villagePanel').addEventListener('toggle',()=>{villageSignature='';syncVillage();});$('tradePlusPanel').addEventListener('toggle',()=>{tradePlusSignature='';syncTradePlus();});}
+ (quests.length?' · '+quests.map(q=>'Nhiệm vụ cấp '+q.level+' · '+money(q.reward)).join(' | '):'');};$('npcList').append(b);}const b=document.createElement('button');b.onclick=()=>GameDialog.perform(()=>({title:'Mua phân bón tại làng',type:'transaction',cost:35000,
+ details:[['Số lượng',5]],token:worldAt(Date.now()).day,issue:villageView(state).supply?'Hôm nay đã mua.':''}),approved=>{
+ if(worldAt(Date.now()).day!==approved.token||!villageSupply(state))return false;
+ update();$('villageStatus').textContent='Đã mua 5 phân bón.';return true;
+},'Đã mua 5 phân bón.');$('localGoods').append(b);$('villagePanel').addEventListener('toggle',()=>{villageSignature='';syncVillage();});$('tradePlusPanel').addEventListener('toggle',()=>{tradePlusSignature='';syncTradePlus();});}
 
 // 0.11.11–20: festival, merchant and reputation; uses the shared calendar.
 const FAIR_ORDERS=[{id:'fairHarvest',level:8,items:{sweetPotato:2,garlic:2},reward:1010000,xp:30},{id:'fairGreens',level:9,items:{spinach:2,okra:2},reward:1140000,xp:35}];
@@ -4299,7 +4393,11 @@ function tradePlusValid(s){const p=s.tradePlus;if(p===undefined)return true;cons
 function fairDeliver(s,id,now=Date.now(),quotedDay=worldAt(now).day){if(!villageOpen(s)||quotedDay!==worldAt(now).day)return false;const p=tradePlusView(s,now),q=fairOffers(now).find(q=>q.id===id);if(tradePlusBlocked(s,p,now)||!canDeliver(s,q)||p.done.includes(id)||!Number.isSafeInteger(p.trades+1)||!Number.isSafeInteger(p.earned+q.reward))return false;for(const [k,n] of Object.entries(q.items))s.inventory[k]-=n;s.coins+=q.reward;s.xp+=q.xp;s.tradePlus={...p,lastDay:worldAt(now).day,done:[...p.done,id],trades:p.trades+1,earned:p.earned+q.reward};return true;}
 function claimTradeReward(s,id,now=Date.now()){if(!villageOpen(s))return false;const p=tradePlusView(s,now),r=TRADE_REWARDS.find(r=>r.id===id);if(tradePlusBlocked(s,p,now)||!r||p.claimed.includes(id)||reputation(s)<r.count||!Number.isSafeInteger(s.coins+r.coins))return false;s.coins+=r.coins;s.tradePlus={...p,lastDay:worldAt(now).day,claimed:[...p.claimed,id]};return true;}
 let tradePlusSignature='';
-function syncTradePlus(now=Date.now()){if(!$('villagePanel').open||!$('tradePlusPanel').open||!villageOpen(state))return;const p=tradePlusView(state,now),offers=fairOffers(now),rep=reputation(state),blocked=saveBlocked||tradePlusBlocked(state,p,now),signature=JSON.stringify([worldAt(now).day,p,rep,blocked,state.xp,state.coins,offers.map(q=>[q.id,...Object.keys(q.items).map(k=>state.inventory[k])])]);const day=worldAt(now).day;const fair=festivalWindowAt(now);const rank='Danh tiếng: '+rep+' · '+(rep>=30?'Bậc thầy':rep>=15?'Đối tác':rep>=5?'Bạn của làng':'Người mới')+' · Doanh thu hội chợ '+money(p.earned)+(blocked?' · Tạm khóa giao dịch':'')+' · '+(offers.length?'Phiên hiện tại đóng sau '+timeUntil(fair.end,now)+' · '+offers.filter(q=>p.done.includes(q.id)).length+'/'+offers.length+' đơn đã giao':'Hội chợ mở sau '+timeUntil(fair.start,now));if($('tradeRank').textContent!==rank)$('tradeRank').textContent=rank;if(signature===tradePlusSignature)return;tradePlusSignature=signature;const frag=document.createDocumentFragment();function row(title,desc,label,disabled,action){const el=document.createElement('div'),info=document.createElement('div'),t=document.createElement('strong'),d=document.createElement('small'),b=document.createElement('button');el.className='shop-row';t.textContent=title;d.textContent=desc;info.append(t,d);b.textContent=label;b.disabled=disabled;b.onclick=()=>{if(saveBlocked)return;if(action()){update();setText('tradePlusStatus','Đã hoàn thành giao dịch / nhận thưởng.');}else{syncTradePlus();setText('tradePlusStatus','Phiên chợ hoặc điều kiện giao dịch đã thay đổi.');}};el.append(info,b);frag.append(el);}for(const q of offers){const done=p.done.includes(q.id);row(q.id.startsWith('merchant')?'Thương nhân đặc biệt':'Đơn hội chợ',Object.entries(q.items).map(([k,n])=>CROPS[k].name+' '+state.inventory[k]+'/'+n).join(' · ')+' · Cấp '+q.level,done?'Đã giao':'Giao · '+money(q.reward)+' + '+q.xp+' XP · '+q.pricePercent+'% giá gốc',blocked||done||!canDeliver(state,q),()=>fairDeliver(state,q.id,Date.now(),day));}for(const r of TRADE_REWARDS){const done=p.claimed.includes(r.id);row('Mốc danh tiếng '+r.count,rep+'/'+r.count+' giao dịch hoàn thành',done?'Đã nhận':'Nhận '+money(r.coins),blocked||done||rep<r.count,()=>claimTradeReward(state,r.id));}$('tradePlusList').replaceChildren(frag);}
+function syncTradePlus(now=Date.now()){if(!$('villagePanel').open||!$('tradePlusPanel').open||!villageOpen(state))return;const p=tradePlusView(state,now),offers=fairOffers(now),rep=reputation(state),blocked=saveBlocked||tradePlusBlocked(state,p,now),signature=JSON.stringify([worldAt(now).day,p,rep,blocked,state.xp,state.coins,offers.map(q=>[q.id,...Object.keys(q.items).map(k=>state.inventory[k])])]);const day=worldAt(now).day;const fair=festivalWindowAt(now);const rank='Danh tiếng: '+rep+' · '+(rep>=30?'Bậc thầy':rep>=15?'Đối tác':rep>=5?'Bạn của làng':'Người mới')+' · Doanh thu hội chợ '+money(p.earned)+(blocked?' · Tạm khóa giao dịch':'')+' · '+(offers.length?'Phiên hiện tại đóng sau '+timeUntil(fair.end,now)+' · '+offers.filter(q=>p.done.includes(q.id)).length+'/'+offers.length+' đơn đã giao':'Hội chợ mở sau '+timeUntil(fair.start,now));if($('tradeRank').textContent!==rank)$('tradeRank').textContent=rank;if(signature===tradePlusSignature)return;tradePlusSignature=signature;const frag=document.createDocumentFragment();function row(title,desc,label,disabled,action){const el=document.createElement('div'),info=document.createElement('div'),t=document.createElement('strong'),d=document.createElement('small'),b=document.createElement('button');el.className='shop-row';t.textContent=title;d.textContent=desc;info.append(t,d);b.textContent=label;b.disabled=disabled;b.onclick=()=>GameDialog.perform(()=>({title,message:desc,accept:label,type:title.startsWith('Mốc')?'reward':'transaction',
+ issue:worldAt(Date.now()).day!==day?'Phiên này đã kết thúc. Hãy mở phiên hiện tại.':'',token:day}),()=>{
+  if(!action()){syncTradePlus();return false;}
+  update();setText('tradePlusStatus','Đã hoàn thành giao dịch / nhận thưởng.');return true;
+ },'Đã hoàn thành giao dịch.');el.append(info,b);frag.append(el);}for(const q of offers){const done=p.done.includes(q.id);row(q.id.startsWith('merchant')?'Thương nhân đặc biệt':'Đơn hội chợ',Object.entries(q.items).map(([k,n])=>CROPS[k].name+' '+state.inventory[k]+'/'+n).join(' · ')+' · Cấp '+q.level,done?'Đã giao':'Giao · '+money(q.reward)+' + '+q.xp+' XP · '+q.pricePercent+'% giá gốc',blocked||done||!canDeliver(state,q),()=>fairDeliver(state,q.id,Date.now(),day));}for(const r of TRADE_REWARDS){const done=p.claimed.includes(r.id);row('Mốc danh tiếng '+r.count,rep+'/'+r.count+' giao dịch hoàn thành',done?'Đã nhận':'Nhận '+money(r.coins),blocked||done||rep<r.count,()=>claimTradeReward(state,r.id));}$('tradePlusList').replaceChildren(frag);}
 </script><script>// Portable offline HomeCore v2: no DOM, storage, timers or farm renderer.
 const HomeCore=(()=>{
  const items=Object.freeze({bed:{name:'Giường gỗ',cost:90000,room:'inside',level:1},table:{name:'Bàn gỗ',cost:65000,room:'inside',level:1},chair:{name:'Ghế tựa',cost:35000,room:'inside',level:1},plant:{name:'Chậu cây',cost:45000,room:'inside',level:1},lamp:{name:'Đèn ấm',cost:70000,room:'inside',level:2},fence:{name:'Hàng rào',cost:30000,room:'yard',level:2},path:{name:'Lối đá',cost:25000,room:'yard',level:2},flowers:{name:'Bồn hoa',cost:55000,room:'yard',level:2},bench:{name:'Ghế sân',cost:85000,room:'yard',level:3},lantern:{name:'Đèn sân',cost:95000,room:'yard',level:3},sofa:{name:"Sofa",cost:140000,room:"inside",level:3},bookcase:{name:"Kệ sách",cost:115000,room:"inside",level:3},nightstand:{name:"Tủ đầu giường",cost:60000,room:"bedroom",level:3},doubleBed:{name:"Giường đôi",cost:180000,room:"bedroom",level:3},stove:{name:"Bếp nấu",cost:160000,room:"kitchen",level:3},counter:{name:"Tủ bếp",cost:110000,room:"kitchen",level:3},fountain:{name:"Đài phun nước",cost:260000,room:"yard",level:4},pergola:{name:"Giàn hoa",cost:220000,room:"terrace",level:4},lounge:{name:"Ghế thư giãn",cost:160000,room:"terrace",level:4},piano:{name:"Đàn piano",cost:650000,room:"hall",level:5},roseVase:{name:'Bình hoa hồng tự trồng',cost:0,room:'inside',level:1,crafted:true},sunflowerVase:{name:'Bình hướng dương',cost:0,room:'inside',level:1,crafted:true},lotusPot:{name:'Chậu sen',cost:0,room:'yard',level:2,crafted:true},succulentPot:{name:'Chậu sen đá',cost:0,room:'inside',level:1,crafted:true},statue:{name:"Tượng trang trí",cost:380000,room:"hall",level:5}});
@@ -4441,15 +4539,15 @@ let homeOwner,homePreviewTier=null,homePreviewItem=null,homeBusy=false;
 const homeCatalogRows=new Map();
 const homeText=(id,value)=>{const node=$(id);if(node.textContent!==value)node.textContent=value;};
 
-function homeTransaction(action,message,eventName){
+async function homeTransaction(action,message,eventName){
  if(saveBlocked||homeBusy)return;
  homeBusy=true;
  try{
-  const result=action();
+  const result=await action();
   if(result===null)return;
   if(result){
    recordFarmProgress(state,eventName);
-   update();homeText('homeStatus',message);
+   update();homeText('homeStatus',message);GameDialog.toast(message);
   }else homeText('homeStatus','Điều kiện đã thay đổi. Hãy kiểm tra và thử lại.');
  }finally{homeBusy=false;}
 }
@@ -4524,10 +4622,14 @@ function applyHomeSlot(i,event){
  syncHome();
  homeText('homeStatus',ok?message:homeMode==='place'&&k?'Ô đã có đồ. Chọn ô trống, hoặc đổi thao tác để thu hồi.':'Chọn vật phẩm và ô phù hợp.');
 }
-function confirmHomePlan(){
+async function confirmHomePlan(){
  const plan=homePlan;
  if(!plan||saveBlocked)return;
- const current=HomeCore.get(state),moving=plan.from!==null;
+ const moving=plan.from!==null;
+ if(!await GameDialog.ask({title:moving?'Chuyển nội thất':'Đặt nội thất',
+  details:[['Vật phẩm',HomeCore.items[plan.item].name],['Vị trí',HomeCore.rooms[homeRoom].name+' · Ô '+(plan.to+1)]],
+  accept:moving?'Xác nhận chuyển':'Xác nhận đặt'})||homePlan!==plan)return;
+ const current=HomeCore.get(state);
  const ok=moving?current[homeRoom][plan.from]===plan.item&&HomeCore.move(state,homeRoom,plan.from,plan.to):
   HomeCore.place(state,homeRoom,plan.to,plan.item);
  homePlan=null;homeFrom=null;
@@ -4594,8 +4696,9 @@ function homeCatalogRow(k,d){
  buy.onclick=event=>{
   if(event.detail>1||buy.disabled)return;
   const owner=state;
-  homeTransaction(()=>{
-   if(!confirm('Mua '+d.name+' với '+money(d.cost)+'?'))return null;
+  homeTransaction(async ()=>{
+   if(!await GameDialog.ask(()=>({title:'Mua '+d.name,type:'transaction',cost:d.cost,
+    details:[['Trong Kho',HomeCore.get(state).stock[k]||0]],accept:'Xác nhận mua'})))return null;
    if(state!==owner||saveBlocked)return false;
    if(!HomeCore.buy(state,k))return false;
    if(HomeCore.itemFits(k,homeRoom)){homeSelected=k;homeMode='place';homeFrom=null;homePlan=null;}
@@ -4657,25 +4760,31 @@ function initHome(){
   if(!$('homePanel').open){homePlan=null;homeFrom=null;homeFinish=null;}
   syncHome();
  });
- $('homeIdentity').onsubmit=event=>{
+ $('homeIdentity').onsubmit=async event=>{
   event.preventDefault();
   if(saveBlocked)return;
-  if(!HomeCore.rename(state,$('homeName').value)){
+  const result=await GameDialog.ask({title:'Đổi tên Nhà',type:'input',value:$('homeName').value,
+   inputLabel:'Tên Nhà mới',maxLength:30,accept:'Lưu tên'});
+  if(!result)return;
+  if(!HomeCore.rename(state,result.input)){
+   GameDialog.tell('Tên Nhà chưa hợp lệ','Dùng từ 1 đến 30 ký tự, bỏ ký tự điều khiển.','warning');
    homeText('homeNameStatus','Nhập tên từ 1 đến 30 ký tự, bỏ ký tự điều khiển.');
    return;
   }
   $('homeName').value=state.home.name;
   save();requestDraw();
   syncHome();
-  homeText('homeNameStatus','Đã lưu tên Nhà.');
+  homeText('homeNameStatus','Đã lưu tên Nhà.');GameDialog.toast('Đã lưu tên Nhà.');
  };
  $('homeReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
  $('homeUpgrade').onclick=event=>{
   if(event.detail>1)return;
   const owner=state,q=HomeCore.upgradeQuote(state);
   if(!q?.eligible||!q.affordable)return;
-  homeTransaction(()=>{
-   if(q.cost&&!confirm('Nâng cấp lên '+q.name+' với '+money(q.cost)+'?'))return null;
+  homeTransaction(async ()=>{
+   if(!await GameDialog.ask(()=>({title:'Mở '+q.name,type:'transaction',cost:q.cost,
+    details:[['Cấp Nhà',q.tier],['Cấp người chơi yêu cầu',q.player]],
+    issue:HomeCore.upgradeQuote(state)?.tier!==q.tier?'Cấp Nhà đã thay đổi.':'',accept:'Xác nhận nâng cấp'})))return null;
    if(state!==owner||saveBlocked||!HomeCore.upgrade(state,q.tier))return false;
    homePreviewTier=q.tier;return true;
   },'Đã mở '+q.name+'.','homeUpgrade');
@@ -4884,15 +4993,15 @@ function finishCharacterChange(text,event,spent=false){
  CharacterArt.farmSprite(CharacterCore.get(state));
  requestDraw();
  syncCharacter();
- characterText('characterStatus',text);
+ characterText('characterStatus',text);GameDialog.toast(text);
 }
 
-function applyCharacterItem(){
+async function applyCharacterItem(){
  if(saveBlocked||characterBusy||!characterPreview)return;
  const k=characterPreview,offer=CharacterCore.quote(state,k);
  if(!offer||offer.active)return;
  if(offer.owned){
-  if(!CharacterCore.equip(state,k))return;
+  if(!await GameDialog.ask({title:k==='none'?'Tháo phụ kiện':'Trang bị '+offer.name,accept:'Xác nhận trang bị'})||!CharacterCore.equip(state,k))return;
   characterPreview=null;
   finishCharacterChange(k==='none'?'Đã tháo phụ kiện.':'Đã trang bị '+offer.name+'.',offer.slot==='accessory'&&k!=='none'?'avatarAccessory':null);
   return;
@@ -4900,7 +5009,8 @@ function applyCharacterItem(){
  if(!offer.unlocked||!offer.affordable)return;
  characterBusy=true;
  try{
-  if(!confirm('Mua '+offer.name+' với '+money(offer.cost)+'?'))return;
+  if(!await GameDialog.ask(()=>({title:'Mua '+offer.name,type:'transaction',cost:offer.cost,
+   issue:CharacterCore.quote(state,k)?.owned?'Vật phẩm đã thuộc sở hữu.':'',accept:'Xác nhận mua'})))return;
   if(CharacterCore.buy(state,k))finishCharacterChange('Đã mua '+offer.name+'. Chọn Trang bị để sử dụng.',null,true);
   else characterText('characterStatus','Giao dịch chưa thực hiện. Hãy kiểm tra số dư và tủ đồ.');
  }finally{characterBusy=false;}
@@ -4945,10 +5055,15 @@ function initCharacter(){
  $('homePanel').addEventListener('toggle',syncCharacter);
  $('characterReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
  $('characterHome').onclick=()=>ExperienceUI.switchArea('home',true);
- $('characterSaveName').onclick=()=>{
+ $('characterSaveName').onclick=async()=>{
   if(saveBlocked)return;
   const old=CharacterCore.get(state),draft={...characterDraft,name:characterDraft.name.trim()};
   const newLook=['skin','hair','style'].some(k=>draft[k]!==old[k]);
+  const rename=draft.name!==old.name;
+  const accepted=await GameDialog.ask({title:rename?'Đổi tên nhân vật':'Lưu ngoại hình',type:rename?'input':'confirmation',
+   inputLabel:'Tên nhân vật',value:draft.name,maxLength:24,accept:'Lưu thay đổi'});
+  if(!accepted)return;
+  if(rename)draft.name=accepted.input.trim();
   if(CharacterCore.edit(state,draft)){
    characterDraft=CharacterCore.appearance(CharacterCore.get(state));
    finishCharacterChange('Đã lưu ngoại hình.',newLook?'avatarAppearance':null);
@@ -4979,17 +5094,49 @@ function syncAgriculture(now=Date.now()){
  const owned=greenhouse3(state,field);$('greenhouse3').disabled=saveBlocked||owned||state.xp<1100||state.coins<1200000||!gardenOwned(state,'buildUp',field,'greenhouse');text('greenhouse3',owned?'✓ Nhà kính cấp 3 · giảm 25% thời gian':'Nhà kính cấp 3 · Cấp 12 + nhà kính 2 · 1.200.000 đ');
  const q=state.agriculture?.quality||{standard:0,basic:0,premium:0,bonus:0};text('soilQuality',`Chất lượng: ${q.basic} cơ bản · ${q.standard} tiêu chuẩn · ${q.premium} cao · Thưởng ${money(q.bonus)}`);syncSoilOptions(i,d,text);
 }
-function initAgriculture(){initSoilOptions();const select=$('soilPlot');for(let i=0;i<FIELD_SLOTS;i++){const option=document.createElement('option');option.value=i;option.textContent='Ô '+(i+1);select.append(option);}select.onchange=()=>syncAgriculture();$('agriculturePanel').addEventListener('toggle',()=>syncAgriculture());$('soilCompost').onclick=()=>{if(!saveBlocked&&soilCompost(state,field*farmSlots(state)+Number(select.value))){update();$('soilStatus').textContent='Đã cải tạo đất +25 độ màu mỡ (tối đa 100).';}};$('soilRefresh').onclick=()=>{if(!saveBlocked&&soilRefreshWater(state,field*farmSlots(state)+Number(select.value))){update();$('soilStatus').textContent='Đã duy trì độ ẩm; không cộng thêm tốc độ sinh trưởng.';}};$('greenhouse3').onclick=()=>{if(!saveBlocked&&buyGreenhouse3(state,field)){update();$('soilStatus').textContent='Đã nâng nhà kính. Áp dụng từ chu kỳ trồng tiếp theo.';}};}
+function initAgriculture(){initSoilOptions();const select=$('soilPlot');for(let i=0;i<FIELD_SLOTS;i++){const option=document.createElement('option');option.value=i;option.textContent='Ô '+(i+1);select.append(option);}select.onchange=()=>syncAgriculture();$('agriculturePanel').addEventListener('toggle',()=>syncAgriculture());$('soilCompost').onclick=async()=>{const i=field*farmSlots(state)+Number(select.value);if(await GameDialog.ask({title:'Bồi dưỡng đất',type:'transaction',cost:20000,details:[['Ô được chọn',i%farmSlots(state)+1]]})&&soilCompost(state,i)){update();$('soilStatus').textContent='Đã cải tạo đất +25 độ màu mỡ (tối đa 100).';}};$('soilRefresh').onclick=async()=>{const i=field*farmSlots(state)+Number(select.value);if(await GameDialog.ask({title:'Duy trì độ ẩm',details:[['Ô được chọn',i%farmSlots(state)+1]]})&&soilRefreshWater(state,i)){update();$('soilStatus').textContent='Đã duy trì độ ẩm; không cộng thêm tốc độ sinh trưởng.';}};$('greenhouse3').onclick=async()=>{const f=field;if(await GameDialog.ask({title:'Nâng nhà kính cấp 3',type:'transaction',cost:1200000,details:[['Ruộng',f+1]]})&&buyGreenhouse3(state,f)){update();$('soilStatus').textContent='Đã nâng nhà kính. Áp dụng từ chu kỳ trồng tiếp theo.';}};}
 
 function syncSoilOptions(i,d,text){const target=$('soilTarget').value,p=soilConfig(state),cost=soilChangeCost(state,i,target),whole=fieldRebuildCost(state,field,target),crop=CROPS[kind];text('soilTrait',SOIL_TRAITS[d.soil]);text('soilRecommendation',`${crop.name}: ${plantingAllowed(state,kind,i)?soilFit(state,kind,i)?'Đúng đất · +15% giá trị khi hái, thêm 1 sản phẩm mỗi 4 lượt':'Có thể trồng · năng suất cơ bản':'Không thể trồng tại sinh cảnh này'} · Ưu tiên ${crop.preferredSoils.map(k=>SOIL_BY_ID[k].name).join(', ')}`);text('soilChangeHint',cost!==null?'Có thể đổi ô này với '+money(cost):whole!==null?'Cải tạo toàn ruộng: '+money(whole):'Đổi ô chỉ áp dụng 4 đất cơ bản; cải tạo ruộng đặc biệt cần đủ 30 ô trống và loại đất khác.');const b=$('changePlotSoil'),w=$('rebuildFieldSoil');text('changePlotSoil',cost===null?'Đổi đất ô đang chọn':`Đổi ô · ${money(cost)}`);text('rebuildFieldSoil',whole===null?'Cải tạo toàn ruộng':`Cải tạo 30 ô · ${money(whole)}`);b.disabled=saveBlocked||cost===null||state.coins<cost;w.disabled=saveBlocked||whole===null||state.coins<whole;const available=state.tiles.slice(field*farmSlots(state),(field+1)*farmSlots(state)).filter((t,j)=>!t&&soilRecord(state,field*farmSlots(state)+j).fertility<100).length;text('batchCompost',`Bồi dưỡng ${available} ô trống · ${money(available*20000)}`);$('batchCompost').disabled=saveBlocked||!available||state.coins<available*20000;text('soilFitStats',`Thưởng đúng đất: ${p.extra} sản phẩm · ${money(p.bonus)} · ${crop.name}: ${p.yield[kind]||0}/4 lượt tới sản phẩm thưởng`);}
 function syncCropCategory(){CropCatalog.seed();const crop=CROPS[kind],n=Array.from({length:farmSlots(state)},(_,j)=>field*farmSlots(state)+j).filter(i=>plotLive(state,i)&&soilFit(state,kind,i)&&plantingAllowed(state,kind,i)).length;const msg=crop.name+' · Đất ưu tiên: '+crop.preferredSoils.map(k=>SOIL_BY_ID[k].name).join(', ')+' · '+n+'/'+farmSlots(state)+' ô phù hợp';if($('seedSoilHint').textContent!==msg)$('seedSoilHint').textContent=msg;}
-function initSoilOptions(){const target=$('soilTarget');for(const d of SOIL_TYPES){const o=document.createElement('option');o.value=d.soil;o.textContent=d.name+(BASIC_SOILS.includes(d.soil)?' · cơ bản':' · đặc biệt');target.append(o);}target.onchange=()=>syncAgriculture();$('cropCategory').onchange=syncCropCategory;$('seeds').addEventListener('click',()=>{syncCropCategory();syncAgriculture();});$('changePlotSoil').onclick=()=>{const i=field*farmSlots(state)+Number($('soilPlot').value);if(!saveBlocked&&changePlotSoil(state,i,target.value)){update();$('soilStatus').textContent='Đã đổi loại đất của ô.';}};$('rebuildFieldSoil').onclick=()=>{const f=field,k=target.value,cost=fieldRebuildCost(state,f,k);if(!saveBlocked&&cost!==null&&state.coins>=cost&&confirm(`Cải tạo toàn ruộng ${f+1} thành ${SOIL_BY_ID[k].name} với ${money(cost)}? Màu mỡ về 80, xóa lịch sử luân canh.`)&&rebuildFieldSoil(state,f,k)){update();$('soilStatus').textContent='Đã cải tạo toàn bộ 30 ô đất.';}};$('batchCompost').onclick=()=>{const ids=Array.from({length:farmSlots(state)},(_,j)=>field*farmSlots(state)+j).filter(i=>!state.tiles[i]&&soilRecord(state,i).fertility<100);if(saveBlocked||!ids.length||state.coins<ids.length*20000)return;for(const i of ids)soilCompost(state,i);update();$('soilStatus').textContent=`Đã bồi dưỡng ${ids.length} ô trống.`;};}
+function initSoilOptions(){const target=$('soilTarget');for(const d of SOIL_TYPES){const o=document.createElement('option');o.value=d.soil;o.textContent=d.name+(BASIC_SOILS.includes(d.soil)?' · cơ bản':' · đặc biệt');target.append(o);}target.onchange=()=>syncAgriculture();$('cropCategory').onchange=syncCropCategory;$('seeds').addEventListener('click',()=>{syncCropCategory();syncAgriculture();});$('changePlotSoil').onclick=()=>{
+ const i=field*farmSlots(state)+Number($('soilPlot').value),k=target.value;
+ GameDialog.perform(()=>{const cost=soilChangeCost(state,i,k);return {title:'Đổi đất ô đang chọn',type:'transaction',cost,
+   details:[['Loại đất',SOIL_BY_ID[k].name]],issue:cost===null?'Không thể đổi loại đất của ô.':''};},
+  ()=>{if(!changePlotSoil(state,i,k))return false;update();return true;},'Đã đổi loại đất của ô.');
+};
+$('rebuildFieldSoil').onclick=()=>{
+ const f=field,k=target.value;
+ GameDialog.perform(()=>{const cost=fieldRebuildCost(state,f,k);return {title:'Cải tạo toàn ruộng '+(f+1),type:'transaction',cost,
+   details:[['Loại đất',SOIL_BY_ID[k].name],['Số ô',farmSlots(state)]],
+   message:'Độ màu mỡ về 80 và lịch sử luân canh được đặt lại.',issue:cost===null?'Ruộng không còn đủ điều kiện.':''};},
+  ()=>{if(!rebuildFieldSoil(state,f,k))return false;update();return true;},'Đã cải tạo toàn ruộng.');
+};
+$('batchCompost').onclick=()=>{
+ const f=field;
+ const selection=()=>Array.from({length:farmSlots(state)},(_,j)=>f*farmSlots(state)+j)
+  .filter(i=>plotLive(state,i)&&!state.tiles[i]&&soilRecord(state,i).fertility<100);
+ GameDialog.perform(()=>{
+  const ids=selection();
+  return farmDialogOffer('Bồi dưỡng đất','compost',undefined,ids,
+   {ids,cost:ids.length*20000,issue:ids.length?'':'Không có ô phù hợp.'});
+ },()=>{
+  const ids=selection();
+  if(!ids.length||state.coins<ids.length*20000)return false;
+  for(const i of ids)soilCompost(state,i);
+  update();return true;
+ },'Đã bồi dưỡng các ô hợp lệ.');
+};
+}
 </script><script>// Botanical adapter: craft using harvested plants; HomeCore owns resulting items.
 const BOTANICAL_RECIPES=Object.freeze({roseVase:{crop:'rose',qty:2,fee:20000},sunflowerVase:{crop:'sunflower',qty:2,fee:25000},lotusPot:{crop:'lotus',qty:1,fee:35000},succulentPot:{crop:'succulent',qty:1,fee:30000}});
 function canBotanicalCraft(s,k){const r=Object.hasOwn(BOTANICAL_RECIPES,k)&&BOTANICAL_RECIPES[k],h=HomeCore.get(s);return !!r&&h.level>=HomeCore.items[k].level&&(h.stock[k]||0)<20&&Number.isSafeInteger(s.inventory[r.crop])&&s.inventory[r.crop]>=r.qty&&s.coins>=r.fee;}
 function craftBotanical(s,k){if(!canBotanicalCraft(s,k)||!HomeCore.grantCrafted(s,k))return false;const r=BOTANICAL_RECIPES[k];s.inventory[r.crop]-=r.qty;s.coins-=r.fee;return true;}
 let botanicalFilter='all',botanicalSignature='';
-function syncBotanical(){const panel=$('botanicalPanel');if(!panel.open)return;const h=HomeCore.get(state),keys=Object.keys(CROPS).filter(k=>CROPS[k].category!=='food'),sig=JSON.stringify([state.xp,state.coins,state.exploration,state.discovered,state.collection,keys.map(k=>state.inventory[k]),h.level,h.stock,botanicalFilter,saveBlocked]);if(sig===botanicalSignature)return;botanicalSignature=sig;const filtered=keys.filter(k=>botanicalFilter==='all'||CROPS[k].category===botanicalFilter);$('botanicalStats').textContent=keys.length+' giống hoa & cây cảnh · '+keys.filter(k=>unlocked(state,k)).length+' đã mở khóa';const grid=$('botanicalList');grid.replaceChildren();for(const k of filtered){const c=CROPS[k],row=document.createElement('div');row.className='botanical-card';const img=artIcon(k);const info=document.createElement('div');info.textContent=c.name+' · '+CROP_CATEGORIES[c.category]+' · Kho '+state.inventory[k]+' · '+(unlocked(state,k)?'Đã mở':'Chưa mở');const soil=document.createElement('small');soil.textContent=c.preferredSoils.map(id=>SOIL_BY_ID[id].name).join(', ');row.append(img,info,soil);grid.append(row);}const list=$('botanicalCraft');list.replaceChildren();for(const [k,r] of Object.entries(BOTANICAL_RECIPES)){const d=HomeCore.items[k],b=document.createElement('button');b.type='button';b.id='craft-'+k;b.textContent=d.name+' · '+r.qty+' '+CROPS[r.crop].name+' + '+money(r.fee)+' · Nhà '+d.level;b.disabled=saveBlocked||!canBotanicalCraft(state,k);b.onclick=()=>{if(!saveBlocked&&craftBotanical(state,k)){update();$('botanicalStatus').textContent='Đã chế tác; chọn đặt trong Home.';}};list.append(b);}}
+function syncBotanical(){const panel=$('botanicalPanel');if(!panel.open)return;const h=HomeCore.get(state),keys=Object.keys(CROPS).filter(k=>CROPS[k].category!=='food'),sig=JSON.stringify([state.xp,state.coins,state.exploration,state.discovered,state.collection,keys.map(k=>state.inventory[k]),h.level,h.stock,botanicalFilter,saveBlocked]);if(sig===botanicalSignature)return;botanicalSignature=sig;const filtered=keys.filter(k=>botanicalFilter==='all'||CROPS[k].category===botanicalFilter);$('botanicalStats').textContent=keys.length+' giống hoa & cây cảnh · '+keys.filter(k=>unlocked(state,k)).length+' đã mở khóa';const grid=$('botanicalList');grid.replaceChildren();for(const k of filtered){const c=CROPS[k],row=document.createElement('div');row.className='botanical-card';const img=artIcon(k);const info=document.createElement('div');info.textContent=c.name+' · '+CROP_CATEGORIES[c.category]+' · Kho '+state.inventory[k]+' · '+(unlocked(state,k)?'Đã mở':'Chưa mở');const soil=document.createElement('small');soil.textContent=c.preferredSoils.map(id=>SOIL_BY_ID[id].name).join(', ');row.append(img,info,soil);grid.append(row);}const list=$('botanicalCraft');list.replaceChildren();for(const [k,r] of Object.entries(BOTANICAL_RECIPES)){const d=HomeCore.items[k],b=document.createElement('button');b.type='button';b.id='craft-'+k;b.textContent=d.name+' · '+r.qty+' '+CROPS[r.crop].name+' + '+money(r.fee)+' · Nhà '+d.level;b.disabled=saveBlocked||!canBotanicalCraft(state,k);b.onclick=()=>GameDialog.perform(()=>({title:'Chế tác '+d.name,type:'transaction',cost:r.fee,crop:r.crop,
+ details:[['Nguyên liệu',CROPS[r.crop].name+' ×'+r.qty],['Trong Kho',state.inventory[r.crop]]],
+ issue:state.inventory[r.crop]<r.qty?'Thiếu nguyên liệu.':''}),()=>{
+ if(!craftBotanical(state,k))return false;update();$('botanicalStatus').textContent='Đã chế tác; chọn đặt trong Nhà.';return true;
+},'Đã chế tác nội thất.');list.append(b);}}
 function initBotanical(){$('botanicalPanel').addEventListener('toggle',syncBotanical);$('botanicalFilter').onchange=e=>{botanicalFilter=e.target.value;syncBotanical()};}
 </script><script>// Adapter for the technology panel; uses the existing shared tick and save.
 let techSelected='carrot',techAction='plant',techScope='field',techFit=true;
@@ -5002,17 +5149,21 @@ function syncTechnology(now=Date.now()){
  const crop=CROPS[techSelected];set('techPreview',`${f<0?'Toàn nông trại':'Ruộng '+(field+1)} · ${plan.ids.length} ô hợp lệ có thể xử lý · tiền ${money(plan.cost)} · hạt trong kho ${plan.seeds} · phân bón ${plan.fertilizer}${techAction==='plant'?' · '+crop.name+' · đất ưu tiên '+crop.preferredSoils.map(x=>SOIL_BY_ID[x].name).join(', '):''}`);
  $('techRun').disabled=saveBlocked||!plan.ids.length;set('techRun',`Thực hiện ${plan.ids.length} ô`);const c=state.technology?.counts||{};set('techStats',`Đã gieo ${c.plant||0} · tưới ${c.water||0} · bón ${c.fertilize||0} · hái ${c.harvest||0} · bồi dưỡng ${c.compost||0} ô`);if(typeof syncIndustrialTechnology==='function')syncIndustrialTechnology(tier);
 }
-function initTechnology(){const select=$('techCrop');for(const [k,c] of Object.entries(CROPS)){const o=document.createElement('option');o.value=k;o.textContent=c.name;select.append(o);}select.onchange=()=>{techSelected=select.value;syncTechnology();};$('techAction').onchange=()=>{techAction=$('techAction').value;syncTechnology();};$('techScope').onchange=()=>{techScope=$('techScope').value;syncTechnology();};$('techFit').onchange=()=>{techFit=$('techFit').checked;syncTechnology();};$('techPanel').addEventListener('toggle',()=>syncTechnology());$('techUpgrade').onclick=event=>{if(saveBlocked||event.detail>1)return;const d=TECH_TIERS[techTier(state)];if(d&&confirm(`Nâng công nghệ với ${money(d.cost)}?`)&&upgradeTech(state)){update();$('techStatus').textContent='Đã nâng cấp công nghệ.';}};$('techRun').onclick=event=>{
+function initTechnology(){const select=$('techCrop');for(const [k,c] of Object.entries(CROPS)){const o=document.createElement('option');o.value=k;o.textContent=c.name;select.append(o);}select.onchange=()=>{techSelected=select.value;syncTechnology();};$('techAction').onchange=()=>{techAction=$('techAction').value;syncTechnology();};$('techScope').onchange=()=>{techScope=$('techScope').value;syncTechnology();};$('techFit').onchange=()=>{techFit=$('techFit').checked;syncTechnology();};$('techPanel').addEventListener('toggle',()=>syncTechnology());$('techUpgrade').onclick=async event=>{if(saveBlocked||event.detail>1)return;const d=TECH_TIERS[techTier(state)];if(d&&await GameDialog.ask(()=>({title:'Nâng công nghệ',type:'transaction',cost:d.cost,issue:TECH_TIERS[techTier(state)]!==d?'Cấp công nghệ đã thay đổi.':'',accept:'Xác nhận nâng cấp'}))&&upgradeTech(state)){update();$('techStatus').textContent='Đã nâng cấp công nghệ.';}};$('techRun').onclick=async event=>{
  if(saveBlocked||event.detail>1)return;
  const owner=state,action=techAction,crop=techSelected,fit=techFit,scope=techScope;
  const f=scope==='all'?-1:field;
  const plan=techPlan(owner,action,crop,f,fit);
  if(!plan.ids.length)return;
- if((plan.cost||plan.seeds||plan.fertilizer)&&!confirm(`Xử lý ${plan.ids.length} ô, dùng ${money(plan.cost)}, ${plan.seeds} hạt và ${plan.fertilizer} phân bón?`))return;
+ if(!await GameDialog.ask(()=>{
+  const q=techPlan(state,action,crop,f,fit),needed=action==='plant'?q.ids.length-q.seeds:0;
+  return farmDialogOffer('Xử lý bằng công nghệ',action,action==='plant'?crop:undefined,q.ids,
+   {...q,needed,issue:!q.ids.length?'Không còn ô hợp lệ.':''});
+ }))return;
  const now=Date.now();
  const current=techPlan(state,action,crop,f,fit,now);
  if(saveBlocked||state!==owner||action!==techAction||crop!==techSelected||fit!==techFit||scope!==techScope||(f>=0&&f!==field)||
-    plan.cost!==current.cost||plan.seeds!==current.seeds||plan.fertilizer!==current.fertilizer||plan.ids.join()!==current.ids.join()){
+    !current.ids.length){
   syncTechnology(now);$('techStatus').textContent='Kế hoạch đã thay đổi. Hãy kiểm tra lại trước khi thực hiện.';return;
  }
  const n=techExecute(state,action,crop,f,fit,now);
@@ -5076,7 +5227,27 @@ function syncRegional(now=Date.now()){
  if(fair){b.dataset.quoteDay=String(worldAt(now).day);b.title='Hội chợ '+gameDateLabel(fair.start)+' → '+gameDateLabel(fair.end)+' · '+o.qty+' '+item+' · '+money(o.reward);}
  b.textContent=o.name+' · '+(o.done?'Đã hoàn thành':!o.available?(t==='festival'?'Chưa đến ngày hội':t==='seed'?'Chưa mở giống':'Cần nhiệm vụ + 3 giao dịch'):(t==='seed'?`${o.qty} hạt ${item} · ${money(o.reward)}`:t==='badge'?money(o.reward):`${o.qty} ${item} · Có ${state.inventory[o.key]||0} · ${money(o.reward)}`));});
 }
-function initRegional(){for(const [type,id] of [['quest','regionalQuest'],['trade','regionalTrade'],['festival','regionalFestival'],['seed','regionalSeed'],['badge','regionalBadge']])$(id).onclick=()=>{if(saveBlocked)return;const now=Date.now();if((type!=='festival'||Number($(id).dataset.quoteDay)===worldAt(now).day)&&regionalAct(state,activeRegion,type,now)){$('regionalStatus').textContent='Đã hoàn thành giao dịch địa phương.';update();}else{$('regionalStatus').textContent='Chưa đủ điều kiện hoặc nguyên liệu.';syncRegional();}};$('mapPanel').addEventListener('toggle',()=>{regionalKey='';syncRegional();});}
+function initRegional(){
+ for(const [type,id] of [['quest','regionalQuest'],['trade','regionalTrade'],['festival','regionalFestival'],['seed','regionalSeed'],['badge','regionalBadge']]){
+  $(id).onclick=()=>{
+   const region=activeRegion;
+   const read=()=>{
+    const now=Date.now(),offer=regionalOffer(state,region,type,now);
+    return {title:offer?.name||'Giao dịch địa phương',type:type==='badge'?'reward':'transaction',crop:offer?.key,
+     cost:type==='seed'?offer?.reward:undefined,credit:type!=='seed'?offer?.reward:undefined,
+     details:offer?.key?[[type==='seed'?'Số hạt mua':'Số nông sản giao',offer.qty]]:[],
+     issue:region!==activeRegion||!regionalAllowed(state,region,type,now)?'Phiên đã đổi hoặc chưa đủ điều kiện.':'',
+     token:worldAt(now).day};
+   };
+   GameDialog.perform(read,approved=>{
+    const now=Date.now();
+    if(worldAt(now).day!==approved.token||!regionalAct(state,region,type,now))return false;
+    update();$('regionalStatus').textContent='Đã hoàn thành giao dịch địa phương.';return true;
+   },'Đã hoàn thành giao dịch địa phương.');
+  };
+ }
+ $('mapPanel').addEventListener('toggle',()=>{regionalKey='';syncRegional();});
+}
 </script><script>const INFRA_NAMES={seed:'Kho hạt dự trữ',crop:'Kho nông sản dự trữ',tank:'Bể nước'};
 let infraKey='';
 function syncInfrastructure(now=Date.now()){
@@ -5088,7 +5259,42 @@ function syncInfrastructure(now=Date.now()){
  for(const [k,d] of Object.entries(INFRA_FIELD)){const b=$('infraField-'+k),owned=infraFieldOwned(state,field,k);b.textContent=(k==='greenhouse'?'Nhà kính IV · giảm 30%':'Tưới tự động III · giảm 35%')+' · '+(owned?'Đã xây':money(d.cost)+' · Cấp '+d.level);b.disabled=saveBlocked||owned||!infraFieldReady(state,field,k)||state.coins<d.cost;}
  if(typeof syncIndustrialInfrastructure==='function')syncIndustrialInfrastructure(a);
 }
-function initInfrastructure(){const sel=$('infraCrop');for(const [k,v] of Object.entries(CROPS)){const o=document.createElement('option');o.value=k;o.textContent=v.name;sel.append(o);}for(const id of ['infraKind','infraCrop','infraQty'])$(id).addEventListener('change',()=>syncInfrastructure());const run=(fn,msg)=>{if(!saveBlocked&&fn()){update();$('infraStatus').textContent=msg;}};for(const k of Object.keys(INFRA_NAMES))$('infra-'+k).onclick=()=>{if(confirm('Xây / nâng '+INFRA_NAMES[k]+'?'))run(()=>infraUpgrade(state,k),'Đã nâng cấp.');};for(const [id,deposit] of [['infraDeposit',true],['infraWithdraw',false]])$(id).onclick=()=>run(()=>infraMove(state,$('infraKind').value,sel.value,Number($('infraQty').value),deposit),'Đã chuyển vật phẩm.');$('infraRefill').onclick=()=>{if(confirm('Nạp bể với '+money(infraRefillCost(state))+'?'))run(()=>infraRefill(state),'Đã nạp nước.');};$('infraIrrigate').onclick=()=>run(()=>infraWater(state,field),'Đã tưới các ô phù hợp.');for(const k of Object.keys(INFRA_FIELD))$('infraField-'+k).onclick=()=>{if(confirm('Nâng cấp công trình ruộng '+(field+1)+'?'))run(()=>infraFieldBuy(state,field,k),'Đã nâng cấp; áp dụng từ chu kỳ mới.');};$('infraPanel').addEventListener('toggle',()=>syncInfrastructure());}
+function initInfrastructure(){
+ const sel=$('infraCrop');
+ for(const [k,v] of Object.entries(CROPS))sel.append(new Option(v.name,k));
+ for(const id of ['infraKind','infraCrop','infraQty'])$(id).addEventListener('change',()=>syncInfrastructure());
+ const run=(read,commit,msg)=>GameDialog.perform(read,()=>{
+  if(!commit())return false;
+  update();$('infraStatus').textContent=msg;return true;
+ },msg);
+ for(const k of Object.keys(INFRA_NAMES))$('infra-'+k).onclick=()=>{
+  const tier=infraGet(state).tiers[k];
+  run(()=>({title:'Nâng cấp '+INFRA_NAMES[k],type:'transaction',cost:INFRA_TIERS[k][tier]?.cost,
+   issue:infraGet(state).tiers[k]!==tier?'Cấp công trình đã thay đổi.':''}),()=>infraUpgrade(state,k),'Đã nâng cấp.');
+ };
+ for(const [id,deposit] of [['infraDeposit',true],['infraWithdraw',false]])$(id).onclick=()=>{
+  const kind=$('infraKind').value,crop=sel.value,n=Number($('infraQty').value);
+  run({title:deposit?'Gửi vào Kho dự trữ':'Rút từ Kho dự trữ',crop,details:[['Số lượng',n]]},
+   ()=>infraMove(state,kind,crop,n,deposit),'Đã chuyển vật phẩm.');
+ };
+ $('infraRefill').onclick=()=>run(()=>({title:'Nạp đầy bể nước',type:'transaction',cost:infraRefillCost(state),
+  details:[['Nước hiện có',infraGet(state).water]],issue:infraRefillCost(state)<=0?'Bể đã đầy hoặc chưa mở.':''}),
+  ()=>infraRefill(state),'Đã nạp nước.');
+ $('infraIrrigate').onclick=()=>{
+  const f=field;
+  run(()=>{
+   const ids=infraWaterPlan(state,f);
+   return farmDialogOffer('Tưới từ bể nước','water',undefined,ids,{ids,issue:ids.length?'':'Không có ô phù hợp.'});
+  },()=>infraWater(state,f),'Đã tưới các ô phù hợp.');
+ };
+ for(const [k,d] of Object.entries(INFRA_FIELD))$('infraField-'+k).onclick=()=>{
+  const f=field;
+  run(()=>({title:'Nâng cấp công trình ruộng',type:'transaction',cost:d.cost,details:[['Ruộng',f+1]],
+   issue:!infraFieldReady(state,f,k)||infraFieldOwned(state,f,k)?'Công trình đã đổi hoặc chưa đủ điều kiện.':''}),
+   ()=>infraFieldBuy(state,f,k),'Đã nâng cấp. Áp dụng từ chu kỳ mới.');
+ };
+ $('infraPanel').addEventListener('toggle',()=>syncInfrastructure());
+}
 </script><script>// Decorative world layer. No gameplay state changes or new interval.
 let livingHomeVisible=true,livingVisible=true,livingRegionVisible=true,livingAtlasVisible=true,livingAvatarVisible=true,livingFrame=0,livingLast=0,livingRegionKey='';
 const livingEffects=new Map();
@@ -5548,7 +5754,7 @@ const CropEconomyUI = (() => {
  function quote(items,now=Date.now()){
   return saveBlocked?null:cropSaleQuote(state,items,now);
  }
- function transact(items,confirmBatch,preview){
+ async function transact(items,preview){
   if(selling)return;
   const quotedAt=Date.now(),day=worldAt(quotedAt).day,total=quote(items,quotedAt),currentState=state;
   if(preview&&(preview.day!==day||preview.total!==total)){
@@ -5557,9 +5763,15 @@ const CropEconomyUI = (() => {
   if(total===null)return;
   selling=true;
   try{
-  if(confirmBatch&&!confirm('Bán '+items.size+' loại nông sản lấy '+money(total)+'?'))return;
+  const approved=await GameDialog.ask(()=>{
+   const now=Date.now(),pay=quote(items,now);
+   return {title:'Bán nông sản',type:'transaction',credit:pay??undefined,accept:'Xác nhận bán',
+    details:[...items].map(([id,n])=>[CROPS[id].name,n+' × '+money(marketCropOffer(id,now).unit)]),
+    issue:pay===null?'Tồn kho hoặc số dư không còn phù hợp.':'',token:worldAt(now).day};
+  });
+  if(!approved)return;
   const now=Date.now();
-  if(state!==currentState||worldAt(now).day!==day||quote(items,now)!==total){
+  if(state!==currentState||worldAt(now).day!==approved.token||quote(items,now)!==approved.credit){
    $('warehouseNotice').textContent='Báo giá hoặc tồn kho đã thay đổi. Kiểm tra lại giao dịch.';
    sync();
    return;
@@ -5568,7 +5780,8 @@ const CropEconomyUI = (() => {
   for(const item of items.keys())selected.delete(item);
   if(items.has(key))$('saleQty').value='';
   Newcomer.event('sell',false);update();
-  $('message').textContent=$('warehouseNotice').textContent='Đã bán nông sản · +'+money(total);
+  $('message').textContent=$('warehouseNotice').textContent='Đã bán nông sản · +'+money(approved.credit);
+  GameDialog.toast($('warehouseNotice').textContent);
   FarmFeedback.sale();
   }finally{selling=false;}
  }
@@ -5622,11 +5835,11 @@ const CropEconomyUI = (() => {
    $('saleQty').value=qty?Math.max(1,Math.floor(qty/100)*percentage+Math.floor((qty%100)*percentage/100)):0;
    sync();
   };
-  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),false,onePreview);};
+  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),onePreview);};
   $('saleAdd').onclick=()=>{if(quote(new Map([[key,current()]]))!==null){selected.set(key,current());sync();}};
   $('saleClear').onclick=()=>{selected.clear();sync();};
-  $('sellSelected').onclick=()=>transact(new Map(selected),true,basketPreview);
-  $('sell').onclick=()=>transact(new Map(Object.keys(CROPS).map(id=>[id,state.inventory[id]]).filter(([,qty])=>qty>0)),true);
+  $('sellSelected').onclick=()=>transact(new Map(selected),basketPreview);
+  $('sell').onclick=()=>transact(new Map(Object.keys(CROPS).map(id=>[id,state.inventory[id]]).filter(([,qty])=>qty>0)));
  }
  return {init,sync,show};
 })();
@@ -6257,7 +6470,7 @@ const ExperienceUI = (() => {
   $('seedToggle').onclick=()=>{GardenDecoration.exit();setSeeds($('seedRail').hidden,true);};
   $('seedClose').onclick=$('seedShade').onclick=()=>setSeeds(false,true);
   document.addEventListener('keydown',event=>{
-   if(drawer.open)return;
+   if(drawer.open||$('gameDialog').open)return;
    if(event.key==='Escape'){
     if(area==='home'){event.preventDefault();switchArea('farm',true);return;}
     if(area==='farm'){
@@ -6468,11 +6681,18 @@ const PlotDetails=(()=>{
  function open(){opened=true;sync();}
  function close(){opened=false;sync();}
  function init(){
-  $('restorePlot').onclick=()=>{
+  $('restorePlot').onclick=async()=>{
    if(saveBlocked||!Number.isInteger(renderer.selected))return;
    const i=field*farmSlots(state)+renderer.selected;
-   const quote=restorationQuote(state,i);
-   if(!quote?.eligible||!quote.affordable||!restorePlot(state,i))return;
+   const fieldAtOpen=field;
+   const approved=await GameDialog.ask(()=>{
+    const quote=restorationQuote(state,i);
+    return {title:'Cải tạo ô đất',type:'transaction',cost:quote?.cost,
+     details:[['Vị trí','Ruộng '+(fieldAtOpen+1)+' · Ô '+(i%farmSlots(state)+1)]],
+     issue:field!==fieldAtOpen||!quote?.eligible?'Ô đất đã thay đổi hoặc chưa đủ cấp.':'',accept:'Xác nhận cải tạo'};
+   });
+   if(!approved||!restorePlot(state,i))return;
+   const quote={cost:approved.cost};
    FarmFeedback.message('Đã cải tạo ô đất · −'+money(quote.cost),'ok');
    update();
   };
@@ -6681,11 +6901,12 @@ const BotanicalEncyclopedia=(()=>{
    buttons.get(previous.key)?.focus({preventScroll:true});
   };
   $('collectionClaim').onclick=()=>{
-   if(!selected||saveBlocked||!claimCollection(state,selected.key))return;
-   update();
-   assign('collectionNotice','Đã nhận thưởng bộ sưu tập.');
-   livingFeedback($('drawerTitle'),'reward');
-   assign('message','Đã nhận thưởng bộ sưu tập.');
+   if(!selected)return;
+   const key=selected.key,reward=collectionReward(key);
+   GameDialog.reward(CROPS[key].name,()=>{
+    if(!claimCollection(state,key))return false;
+    update();assign('collectionNotice','Đã nhận thưởng bộ sưu tập.');return true;
+   },[['Tiền thưởng',money(reward.coins)],['Điểm',reward.points]]);
   };
  }
  function refreshList(reset=true){
@@ -7096,7 +7317,7 @@ const Endless = (() => {
    button.dataset.quest=q.id;
    button.textContent=v.done?'Đã nhận':'Nhận thưởng';
    button.disabled=saveBlocked||v.done||v.locked||v.count<v.target;
-   button.onclick=e=>{if(e.detail<=1&&!saveBlocked&&claimQuest(state,q.id,v.stage)){update();livingFeedback($('drawerTitle'),'reward');}};
+   button.onclick=e=>{if(e.detail<=1)GameDialog.reward(q.label,()=>{if(!claimQuest(state,q.id,v.stage))return false;update();return true;},[['Phần thưởng',money(v.reward)]]);};
    if(focused===q.id&&!button.disabled)nextFocus=button;
    fragment.append(row);
   });
@@ -7140,7 +7361,7 @@ const Endless = (() => {
     '/'+numbers.format(b.target)+' · '+b.points+' điểm · '+status({count:n,target:b.target,done});
    button.textContent=done?'Đã nhận':'Nhận điểm';
    button.disabled=done||n<b.target||saveBlocked;
-   button.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();livingFeedback($('drawerTitle'),'reward');}};
+   button.onclick=()=>GameDialog.reward(b.label,()=>{if(!claimBadge(state,b.id))return false;update();return true;},[['Điểm',b.points]]);
    fragment.append(row);
   });
   $('endlessBadgeList').replaceChildren(fragment);
@@ -7366,11 +7587,15 @@ const GardenDecoration=(()=>{
   const object=active()&&!editing&&selected?.pose&&layout(state).visuals.get(selected.id);
   return object?{object,outlineOnly:true}:null;
  }
- function change(){
+ async function change(){
   if(saveBlocked||busy||!selected||!point)return;
   busy=true;
   try{
-   if(!commit(state,selected.id,point,expected)){refresh();return;}
+   const id=selected.id,target={...point},prior=expected,name=FarmArt.assetFor(selected.assetId).name;
+   if(!await GameDialog.ask(()=>({title:prior?'Di chuyển trang trí':'Đặt trang trí',
+    details:[['Vật phẩm',name],['Ruộng',target.field+1]],
+    issue:selected?.id!==id?'Vật phẩm đã thay đổi.':check(state,selected,target).reason}))||
+    !commit(state,id,target,prior)){refresh();return;}
    const assetId=selected.assetId;
    const assigned=layout(state).byId.get(selected.id);
    if(!expected&&['fence','stepping-stones'].includes(assetId)){
@@ -7421,13 +7646,13 @@ const GardenDecoration=(()=>{
     const desc=document.createElement('small'),button=document.createElement('button');
     row.className='shop-row decor-row';row.dataset.asset=asset.id;button.type='button';name.textContent=asset.name;
     body.append(name,desc);row.append(thumbnail(asset),body,button);list.append(row);
-    button.onclick=e=>{
+    button.onclick=async e=>{
      if(e.detail>1||saveBlocked||busy)return;
      if(kind==='warehouse'){choose(asset.id);return;}
      busy=true;
      try{
       const owner=state;
-      if(confirm('Mua '+asset.name+' với '+money(prices[asset.id])+'?')&&state===owner&&!saveBlocked&&buy(state,asset.id)){
+      if(await GameDialog.ask({title:'Mua '+asset.name,type:'transaction',cost:prices[asset.id],accept:'Xác nhận mua'})&&state===owner&&!saveBlocked&&buy(state,asset.id)){
        update();text($('shopStatus'),'Đã mua '+asset.name+'. Vật phẩm đã vào Kho.');
       }
      }finally{busy=false;renderPanel(kind);}
@@ -7487,9 +7712,12 @@ const GardenDecoration=(()=>{
    point={...point,flip:!point.flip};refresh();requestDraw();
   };
   $('decorSize').onchange=()=>{if(point){point={...point,scale:Number($('decorSize').value)};refresh();requestDraw();}};
-  $('decorRetrieve').onclick=e=>{
-   if(e.detail>1||saveBlocked||!selected?.pose||!commit(state,selected.id,null,expected))return;
-   clear();update();
+  $('decorRetrieve').onclick=async e=>{
+   if(e.detail>1||saveBlocked||!selected?.pose)return;
+   const id=selected.id,prior=expected;
+   if(!await GameDialog.ask({title:'Cất vật phẩm trang trí',message:FarmArt.assetFor(selected.assetId).name})||
+    !commit(state,id,null,prior))return;
+   clear();update();GameDialog.toast('Đã cất vật phẩm trang trí.');
   };
   $('decorCommit').onclick=e=>{if(e.detail<=1)change();};
   $('decorCancel').onclick=()=>{
@@ -7501,6 +7729,127 @@ const GardenDecoration=(()=>{
  return {active,enter,exit,clear,tap,key,marker,init,sync,layers,layout,valid,buy,commit,check,offerings,prices,show,
   escape(){if(selected)clear();else exit();}};
 })();
+</script><script>// Show one decision at a time and require another approval if its quote changes.
+const GameDialog=(()=>{
+ let pending=null,toastTimer;
+ const types={confirmation:'✓',information:'ℹ',warning:'⚠',error:'!',input:'✎',reward:'🏆',transaction:'🪙'};
+ const dialog=()=>$('gameDialog');
+ function toast(message){
+  const node=$('gameDialogToast');
+  const host=$('featureDrawer').open?$('featureDrawer'):document.body;
+  if(node.parentElement!==host)host.append(node);
+  node.textContent=message;node.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{node.hidden=true;},3400);
+ }
+ function finish(value){
+  const current=pending;
+  if(!current)return;
+  pending=null;
+  if(dialog().open)dialog().close();
+  if(current.focus?.isConnected&&current.focus.getClientRects().length&&!current.focus.disabled)
+   current.focus.focus({preventScroll:true});
+  current.resolve(value);
+ }
+ function read(current){
+  const spec=typeof current.source==='function'?current.source():current.source;
+  const {cost,credit}=spec,details=[...(spec.details||[])];
+  if(Number.isSafeInteger(cost)){
+   details.push(['Tổng chi',money(cost)],['Số dư trước',money(state.coins)],['Số dư dự kiến',money(state.coins-cost)]);
+  }else if(Number.isSafeInteger(credit)){
+   details.push(['Tổng nhận',money(credit)],['Số dư trước',money(state.coins)],['Số dư dự kiến',money(state.coins+credit)]);
+  }
+  const issue=spec.issue||(Number.isSafeInteger(cost)&&state.coins<cost?'Không đủ tiền.':'');
+  return {...spec,details,issue};
+ }
+ function render(spec,changed=false){
+  const type=spec.issue?'warning':spec.type||'confirmation';
+  dialog().dataset.type=type;
+  $('gameDialogIcon').replaceChildren(spec.crop&&Object.hasOwn(CROPS,spec.crop)?artIcon(spec.crop):spec.icon||types[type]);
+  $('gameDialogTitle').textContent=spec.title;
+  $('gameDialogText').textContent=spec.message||'';
+  $('gameDialogDetails').replaceChildren(...spec.details.flatMap(([label,value])=>{
+   const term=document.createElement('dt'),definition=document.createElement('dd');
+   term.textContent=label;definition.textContent=value;
+   return [term,definition];
+  }));
+  $('gameDialogNotice').textContent=spec.issue||(changed?'Thông tin đã thay đổi. Hãy xem lại và xác nhận lần nữa.':'');
+  $('gameDialogAccept').textContent=spec.issue?'Kiểm tra lại':spec.accept||'Xác nhận';
+  $('gameDialogCancel').hidden=!!spec.onlyClose;
+  const input=$('gameDialogInput');
+  input.parentElement.hidden=spec.type!=='input';
+  input.required=spec.type==='input';
+  if(!changed){
+   input.value=spec.value??'';input.maxLength=spec.maxLength??120;
+   $('gameDialogInputLabel').textContent=spec.inputLabel||'Nội dung';
+  }
+ }
+ function ask(source,{allowProtected=false}={}){
+  if(pending||dialog().open||saveBlocked&&!allowProtected)return Promise.resolve(null);
+  const current={source,allowProtected,owner:state,focus:document.activeElement};
+  const spec=read(current);
+  current.signature=JSON.stringify(spec);
+  return new Promise(resolve=>{
+   pending={...current,resolve};render(spec);dialog().showModal();
+   (spec.type==='input'?$('gameDialogInput'):spec.onlyClose?$('gameDialogAccept'):$('gameDialogCancel')).focus({preventScroll:true});
+  });
+ }
+ function tell(title,message,type='information'){
+  return ask({title,message,type,onlyClose:true,accept:'Đóng'},{allowProtected:true});
+ }
+ async function perform(source,action,success){
+  const offer=await ask(source);
+  if(!offer)return false;
+  if(!action(offer)){
+   tell('Chưa thể thực hiện','Điều kiện hoặc tài nguyên đã thay đổi. Hãy kiểm tra lại.','warning');
+   return false;
+  }
+  if(success)toast(success);
+  return true;
+ }
+ function reward(title,action,details=[]){
+  return perform({title,type:'reward',details,accept:'Nhận thưởng'},action,'Đã nhận thưởng.');
+ }
+ function init(){
+  const node=dialog();
+  node.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+  node.addEventListener('close',()=>{if(!node.open)finish(null);});
+  $('gameDialogCancel').onclick=()=>finish(null);
+  $('gameDialogForm').onsubmit=e=>{
+   e.preventDefault();
+   const current=pending;
+   if(!current)return;
+   const spec=read(current),signature=JSON.stringify(spec);
+   if(spec.onlyClose){finish(spec);return;}
+   if(state!==current.owner||saveBlocked&&!current.allowProtected){finish(null);return;}
+   if(!current.allowProtected){
+    try{
+     if(localStorage.getItem(key)!==lastSaved){protectExternalSave();finish(null);return;}
+    }catch{
+     finish(null);tell('Chưa xác minh được bản lưu','Hãy kiểm tra quyền lưu trên thiết bị rồi thử lại.','error');return;
+    }
+   }
+   if(signature!==current.signature||spec.issue){
+    current.signature=signature;render(spec,true);return;
+   }
+   finish({...spec,input:$('gameDialogInput').value});
+  };
+ }
+ return {ask,tell,perform,reward,toast,init};
+})();
+
+function farmDialogOffer(name,action,crop,selection,quote){
+ const skipped=[...new Set((quote.skipped||[]).map(item=>item.reason))].join(' · ');
+ const valid=quote.issue?0:quote.ids.length;
+ const details=[['Ô đã chọn',selection.length],['Ô hợp lệ',valid],['Ô không xử lý',selection.length-valid]];
+ if(action==='plant'){
+  details.push(['Giống',CROPS[crop].name],['Hạt trong Kho',stock(state,crop)],['Hạt cần mua',quote.needed]);
+  if(quote.needed)details.push(['Giá mỗi hạt',money(CROPS[crop].cost)]);
+ }
+ if(action==='fertilize')details.push(['Phân bón dùng',quote.fertilizer],['Phân trong Kho',stock(state,'fertilizer')]);
+ return {title:name,type:quote.cost?'transaction':'confirmation',crop,details,cost:quote.cost||undefined,
+  issue:quote.issue,message:skipped,accept:'Xác nhận '+name.toLocaleLowerCase('vi'),token:quote.ids.map(i=>i+':'+(state.tiles[i]?.kind||'')).join(',')};
+}
 </script><script>const key='farm-v062';let state=fresh(true),storageOK=true,saveBlocked=false,loadWarning='';
 function validState(v){const num=n=>Number.isSafeInteger(n)&&n>=0;return !!v&&num(v.coins)&&num(v.xp)&&landLayoutValid(v)&&v.tiles.every(t=>t===null||(t&&Object.prototype.hasOwnProperty.call(CROPS,t.kind)&&Number.isFinite(t.start)&&t.start>=0&&typeof t.watered==='boolean'&&(t.harvestSeed===undefined||(num(t.harvestSeed)&&t.harvestSeed<=0xffffffff))&&(t.remaining===undefined||(Number.isInteger(t.remaining)&&t.remaining>=1&&t.remaining<=(CROPS[t.kind].regrow||1)))))&&v.inventory&&typeof v.inventory==='object'&&!Array.isArray(v.inventory)&&Object.keys(CROPS).every(k=>num(v.inventory[k])||(CROPS[k].level&&v.inventory[k]===undefined));}
 function checkSave(parsed){if(!validState(parsed)||!missionValid(parsed)||!farmProgressValid(parsed)||!Endless.valid(parsed)||!GardenDecoration.valid(parsed)||(parsed.guide!==undefined&&!Newcomer.valid(parsed))||!shopValid(parsed)||!facilityValid(parsed)||(parsed.infrastructure!==undefined&&!infrastructureValid(parsed)))throw Error('invalid save');if((parsed.character!==undefined&&!CharacterCore.valid(parsed))||(parsed.home!==undefined&&!HomeCore.valid(parsed))||(parsed.regional!==undefined&&!regionalValid(parsed))||!technologyValid(parsed)||!agricultureValid(parsed)||!soilPlanValid(parsed)||!ultraSaveValid(parsed)||!discoveryValid(parsed)||!explorationValid(parsed)||!collectionValid(parsed)||!toolsValid(parsed)||!gardenValid(parsed)||!productionValid(parsed)||!seasonValid(parsed)||!seasonPlusValid(parsed)||!seasonMedalsValid(parsed)||(parsed.village!==undefined&&!villageValid(parsed))||(parsed.tradePlus!==undefined&&!tradePlusValid(parsed)))throw Error('invalid extras');}
@@ -7626,7 +7975,7 @@ window.addEventListener('storage',event=>{
   if(event.key===key&&event.newValue!==lastSaved||event.key===null&&lastSaved!==null)protectExternalSave();
  }
 });
-function tap(local,explicit){
+async function tap(local,explicit){
  if(!Number.isInteger(local)||local<0||local>=farmSlots(state))return;
  const selected=renderer.selected!==local;
  renderer.selected=local;
@@ -7641,9 +7990,21 @@ function tap(local,explicit){
  if(time-(recentTaps.get(target)??-Infinity)<350)return;
  recentTaps.set(target,time);lastTapTime=time;
  if(!plotLive(state,i)){PlotDetails.open();requestDraw();return;}
- const tile=state.tiles[i],now=Date.now();
- const action=explicit||(tool==='smart'?(!tile?'plant':progress(tile,now)>=1?'harvest':'water'):tool);
- const crop=tile?.kind||kind,owned=state.inventory[crop];
+ const original=state.tiles[i],chosen=kind,fieldAtOpen=field;
+ const action=explicit||(tool==='smart'?(!original?'plant':progress(original)>=1?'harvest':'water'):tool);
+ const crop=action==='plant'?chosen:original?.kind||chosen;
+ const names={plant:'Gieo trồng',water:'Tưới nước',harvest:'Thu hoạch',fertilize:'Bón phân'};
+ if(!names[action])return;
+ const read=()=>{
+  const quote=farmBatchQuote(state,action,chosen,[i],1);
+  if(field!==fieldAtOpen||state.tiles[i]!==original||chosen!==kind)quote.issue='Ô đất hoặc giống đã thay đổi. Hãy chọn lại thao tác.';
+  const offer=farmDialogOffer(names[action],action,crop,[i],quote);
+  offer.details.unshift(['Vị trí','Ruộng '+(fieldAtOpen+1)+' · Ô '+(local+1)]);
+  return offer;
+ };
+ const approved=await GameDialog.ask(read);
+ if(!approved)return;
+ const tile=state.tiles[i],now=Date.now(),owned=state.inventory[crop];
  const xp=state.xp,coins=state.coins,watered=tile?.watered,fertilized=tile?.fertilized;
  const message=action==='fertilize'?fertilize(state,i,now):act(state,i,action,kind,now);
  const changed=coins!==state.coins||xp!==state.xp||tile!==state.tiles[i]||
@@ -7652,13 +8013,13 @@ function tap(local,explicit){
   const delta=state.inventory[crop]-owned;
   FarmFeedback.message(action==='harvest'?'Đã thu '+delta+' '+CROPS[crop].name+' · Kho '+state.inventory[crop]+' · +'+(state.xp-xp)+' XP'+
    (state.coins>coins?' · Thưởng '+money(state.coins-coins):''):message,'ok');
-  FarmFeedback.play(action,[i],crop);Newcomer.farm(action,[i]);update();
+  FarmFeedback.play(action,[i],crop);Newcomer.farm(action,[i]);update();GameDialog.toast($('message').textContent);
  }else{
   FarmFeedback.message(message,/Không đủ|Thiếu|Hết phân/.test(message)?'resource':'blocked');
   ExperienceUI.plot();if(selected)CropCatalog.seed();requestDraw();
  }
 }
-  $('accessible').addEventListener('click',e=>{let b=e.target.closest('button[data-tile]');if(b)tap(Number(b.dataset.tile))});$('backup').onclick=()=>{if(saveBlocked){$('backupStatus').textContent='Không thể xuất tiến độ đã xác minh. Dữ liệu gốc vẫn được giữ nguyên.';return;}const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='happy-chill-garden-save.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('backupStatus').textContent='Đã yêu cầu tải bản sao JSON. Có thể nhập lại bằng nút Khôi phục bên dưới.';};$('reset').onclick=()=>{if(confirm('Xóa tiến độ hiện tại?')){state=fresh(true);state.guide={step:"welcome"};field=0;tool='smart';saveBlocked=false;loadWarning='';resetTapHistory();renderer.selected=undefined;PlotDetails.close();$('message').textContent='Đã bắt đầu nông trại mới.';update()}};function syncTiles(){if(!$('accessible').parentElement.open)return;let now=Date.now(),buttons=$('accessible').querySelectorAll('button');buttons.forEach((b,i)=>{let t=state.tiles[field*farmSlots(state)+i];let q=t?progress(t,now):0;let label=!plotLive(state,field*farmSlots(state)+i)?'Đất chết':t?(q>=1?CROPS[t.kind].icon+' ✓':(t.watered?'💧':'🌱')+' '+Math.ceil((1-q)*CROPS[t.kind].seconds)+'s'):'＋';if(b.textContent!==label)b.textContent=label;let aria='Ô '+(i+1)+(t?' '+CROPS[t.kind].name+(q>=1?' đã chín':' đang lớn'):plotLive(state,field*farmSlots(state)+i)?' đất trống':' đất chết');if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria);b.classList.toggle('ripe',!!t&&q>=1);});} for(let i=0;i<farmSlots(state);i++){let b=document.createElement('button');b.dataset.tile=i;$('accessible').appendChild(b)} let timer=0,timerDelay=0,lastMissionDay=-1;function stopTimer(){clearInterval(timer);timer=0;timerDelay=0}function tick(){
+  $('accessible').addEventListener('click',e=>{let b=e.target.closest('button[data-tile]');if(b)tap(Number(b.dataset.tile))});$('backup').onclick=()=>{if(saveBlocked){$('backupStatus').textContent='Không thể xuất tiến độ đã xác minh. Dữ liệu gốc vẫn được giữ nguyên.';return;}const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='happy-chill-garden-save.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('backupStatus').textContent='Đã yêu cầu tải bản sao JSON. Có thể nhập lại bằng nút Khôi phục bên dưới.';};$('reset').onclick=async()=>{const expected=localStorage.getItem(key);if(await GameDialog.ask({title:'Chơi lại',type:'warning',message:'Xóa tiến độ hiện tại?',accept:'Xóa tiến độ'},{allowProtected:true})&&localStorage.getItem(key)===expected){state=fresh(true);state.guide={step:"welcome"};field=0;tool='smart';saveBlocked=false;loadWarning='';resetTapHistory();renderer.selected=undefined;PlotDetails.close();$('message').textContent='Đã bắt đầu nông trại mới.';update()}};function syncTiles(){if(!$('accessible').parentElement.open)return;let now=Date.now(),buttons=$('accessible').querySelectorAll('button');buttons.forEach((b,i)=>{let t=state.tiles[field*farmSlots(state)+i];let q=t?progress(t,now):0;let label=!plotLive(state,field*farmSlots(state)+i)?'Đất chết':t?(q>=1?CROPS[t.kind].icon+' ✓':(t.watered?'💧':'🌱')+' '+Math.ceil((1-q)*CROPS[t.kind].seconds)+'s'):'＋';if(b.textContent!==label)b.textContent=label;let aria='Ô '+(i+1)+(t?' '+CROPS[t.kind].name+(q>=1?' đã chín':' đang lớn'):plotLive(state,field*farmSlots(state)+i)?' đất trống':' đất chết');if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria);b.classList.toggle('ripe',!!t&&q>=1);});} for(let i=0;i<farmSlots(state);i++){let b=document.createElement('button');b.dataset.tile=i;$('accessible').appendChild(b)} let timer=0,timerDelay=0,lastMissionDay=-1;function stopTimer(){clearInterval(timer);timer=0;timerDelay=0}function tick(){
  if(document.hidden)return;
  const now=Date.now();
  if(hadGrowing){
@@ -7683,7 +8044,7 @@ function tap(local,explicit){
  if(tool==='batch')BatchFarm.sync(now);
  startTimer();
 }
-function startTimer(growing=hadGrowing){if(document.hidden)return;const delay=growing||($('productionPanel').open&&productionPending(state))?1000:5000;if(timer&&timerDelay===delay)return;stopTimer();timerDelay=delay;timer=setInterval(tick,delay)}document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!storageOK&&!saveBlocked)save();stopTimer();if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0}}else{tick();requestDraw();syncTiles()}});$('accessible').parentElement.addEventListener('toggle',syncTiles);CropCatalog.init();WarehouseSale.init();initShop();initLand();initBatch();initFacilities();initExtras();initGarden();Endless.init();initProduction();initSeasons();initSeasonPlus();initSeasonFinish();initRestore();initMap();initVillage();initHome();initCharacter();initAgriculture();initBotanical();initTechnology();initRegional();initInfrastructure();initLivingWorld();FarmArt.initPreview();GardenDecoration.init();PlotDetails.init();Newcomer.init();ExperienceUI.init();controls();update(false);if(loadWarning){$('saveStatus').textContent=loadWarning;$('message').textContent=loadWarning;}$('boot').hidden=true;window.addEventListener('pagehide',()=>{if(!saveBlocked&&!storageOK)save()});
+function startTimer(growing=hadGrowing){if(document.hidden)return;const delay=growing||($('productionPanel').open&&productionPending(state))?1000:5000;if(timer&&timerDelay===delay)return;stopTimer();timerDelay=delay;timer=setInterval(tick,delay)}document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!storageOK&&!saveBlocked)save();stopTimer();if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0}}else{tick();requestDraw();syncTiles()}});$('accessible').parentElement.addEventListener('toggle',syncTiles);GameDialog.init();CropCatalog.init();WarehouseSale.init();initShop();initLand();initBatch();initFacilities();initExtras();initGarden();Endless.init();initProduction();initSeasons();initSeasonPlus();initSeasonFinish();initRestore();initMap();initVillage();initHome();initCharacter();initAgriculture();initBotanical();initTechnology();initRegional();initInfrastructure();initLivingWorld();FarmArt.initPreview();GardenDecoration.init();PlotDetails.init();Newcomer.init();ExperienceUI.init();controls();update(false);if(loadWarning){$('saveStatus').textContent=loadWarning;$('message').textContent=loadWarning;}$('boot').hidden=true;window.addEventListener('pagehide',()=>{if(!saveBlocked&&!storageOK)save()});
 
 function syncSupplies(){
  if(!unlocked(state,kind)){kind='carrot';controls();}

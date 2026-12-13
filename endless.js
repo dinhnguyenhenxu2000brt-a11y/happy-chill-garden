@@ -295,7 +295,7 @@ const Endless = (() => {
    button.dataset.quest=q.id;
    button.textContent=v.done?'Đã nhận':'Nhận thưởng';
    button.disabled=saveBlocked||v.done||v.locked||v.count<v.target;
-   button.onclick=e=>{if(e.detail<=1&&!saveBlocked&&claimQuest(state,q.id,v.stage)){update();livingFeedback($('drawerTitle'),'reward');}};
+   button.onclick=e=>{if(e.detail<=1)GameDialog.reward(q.label,()=>{if(!claimQuest(state,q.id,v.stage))return false;update();return true;},[['Phần thưởng',money(v.reward)]]);};
    if(focused===q.id&&!button.disabled)nextFocus=button;
    fragment.append(row);
   });
@@ -339,7 +339,7 @@ const Endless = (() => {
     '/'+numbers.format(b.target)+' · '+b.points+' điểm · '+status({count:n,target:b.target,done});
    button.textContent=done?'Đã nhận':'Nhận điểm';
    button.disabled=done||n<b.target||saveBlocked;
-   button.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();livingFeedback($('drawerTitle'),'reward');}};
+   button.onclick=()=>GameDialog.reward(b.label,()=>{if(!claimBadge(state,b.id))return false;update();return true;},[['Điểm',b.points]]);
    fragment.append(row);
   });
   $('endlessBadgeList').replaceChildren(fragment);

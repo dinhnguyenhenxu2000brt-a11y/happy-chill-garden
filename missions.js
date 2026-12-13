@@ -40,12 +40,10 @@ function syncMissions(now=Date.now()){
   const bar=document.createElement('progress');bar.max=m.xp;bar.setAttribute('aria-label',m.label);
   const status=document.createElement('small');label.append(title,bar,status);
   const button=document.createElement('button');button.type='button';
-  button.onclick=()=>{
-   if(saveBlocked||!missionAvailable(state,m))return;
-   if(claimMission(state,m.id)){
-    update();livingFeedback($('drawerTitle'),'reward');$('message').textContent='Nhận thưởng +'+money(m.reward);
-   }
-  };
+  button.onclick=()=>GameDialog.reward(m.label,()=>{
+   if(!missionAvailable(state,m)||!claimMission(state,m.id))return false;
+   update();$('message').textContent='Nhận thưởng +'+money(m.reward);return true;
+  },[['Phần thưởng',money(m.reward)]]);
   row.append(label,button);list.append(row);
  }
  MISSIONS.forEach((m,i)=>{
@@ -173,7 +171,7 @@ function syncFarmMissions(now=Date.now()){
   label.textContent=farmMissionGroups[m.group]+' · '+m.label;
   bar.max=m.target;bar.setAttribute('aria-label',label.textContent);
   const status=document.createElement('small'),claim=document.createElement('button');
-  claim.type='button';claim.onclick=()=>{if(!saveBlocked&&claimFarmMission(state,m.id)){update();livingFeedback($('drawerTitle'),'reward');}};
+  claim.type='button';claim.onclick=()=>GameDialog.reward(m.label||'Thưởng nhiệm vụ',()=>{if(!claimFarmMission(state,m.id))return false;update();return true;});
   info.append(label,bar,status);row.append(info,claim);host.append(row);
  }
  const views=FARM_MISSIONS.map(m=>farmMissionView(state,m,now));

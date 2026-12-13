@@ -210,7 +210,7 @@ const ExperienceUI = (() => {
   $('seedToggle').onclick=()=>{GardenDecoration.exit();setSeeds($('seedRail').hidden,true);};
   $('seedClose').onclick=$('seedShade').onclick=()=>setSeeds(false,true);
   document.addEventListener('keydown',event=>{
-   if(drawer.open)return;
+   if(drawer.open||$('gameDialog').open)return;
    if(event.key==='Escape'){
     if(area==='home'){event.preventDefault();switchArea('farm',true);return;}
     if(area==='farm'){

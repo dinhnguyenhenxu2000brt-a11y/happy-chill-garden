@@ -55,4 +55,24 @@ function syncRegional(now=Date.now()){
  if(fair){b.dataset.quoteDay=String(worldAt(now).day);b.title='Hội chợ '+gameDateLabel(fair.start)+' → '+gameDateLabel(fair.end)+' · '+o.qty+' '+item+' · '+money(o.reward);}
  b.textContent=o.name+' · '+(o.done?'Đã hoàn thành':!o.available?(t==='festival'?'Chưa đến ngày hội':t==='seed'?'Chưa mở giống':'Cần nhiệm vụ + 3 giao dịch'):(t==='seed'?`${o.qty} hạt ${item} · ${money(o.reward)}`:t==='badge'?money(o.reward):`${o.qty} ${item} · Có ${state.inventory[o.key]||0} · ${money(o.reward)}`));});
 }
-function initRegional(){for(const [type,id] of [['quest','regionalQuest'],['trade','regionalTrade'],['festival','regionalFestival'],['seed','regionalSeed'],['badge','regionalBadge']])$(id).onclick=()=>{if(saveBlocked)return;const now=Date.now();if((type!=='festival'||Number($(id).dataset.quoteDay)===worldAt(now).day)&&regionalAct(state,activeRegion,type,now)){$('regionalStatus').textContent='Đã hoàn thành giao dịch địa phương.';update();}else{$('regionalStatus').textContent='Chưa đủ điều kiện hoặc nguyên liệu.';syncRegional();}};$('mapPanel').addEventListener('toggle',()=>{regionalKey='';syncRegional();});}
+function initRegional(){
+ for(const [type,id] of [['quest','regionalQuest'],['trade','regionalTrade'],['festival','regionalFestival'],['seed','regionalSeed'],['badge','regionalBadge']]){
+  $(id).onclick=()=>{
+   const region=activeRegion;
+   const read=()=>{
+    const now=Date.now(),offer=regionalOffer(state,region,type,now);
+    return {title:offer?.name||'Giao dịch địa phương',type:type==='badge'?'reward':'transaction',crop:offer?.key,
+     cost:type==='seed'?offer?.reward:undefined,credit:type!=='seed'?offer?.reward:undefined,
+     details:offer?.key?[[type==='seed'?'Số hạt mua':'Số nông sản giao',offer.qty]]:[],
+     issue:region!==activeRegion||!regionalAllowed(state,region,type,now)?'Phiên đã đổi hoặc chưa đủ điều kiện.':'',
+     token:worldAt(now).day};
+   };
+   GameDialog.perform(read,approved=>{
+    const now=Date.now();
+    if(worldAt(now).day!==approved.token||!regionalAct(state,region,type,now))return false;
+    update();$('regionalStatus').textContent='Đã hoàn thành giao dịch địa phương.';return true;
+   },'Đã hoàn thành giao dịch địa phương.');
+  };
+ }
+ $('mapPanel').addEventListener('toggle',()=>{regionalKey='';syncRegional();});
+}

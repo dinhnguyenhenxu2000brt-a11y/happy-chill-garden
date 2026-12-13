@@ -49,7 +49,24 @@ function syncLocalSeedShop(region,buy){
   (unlocked(state,key)?'':' · Cấp '+crop.level+' và khám phá địa phương');
 }
 
-function initMap(){initAtlasControls();$('localSeedChoice').onchange=()=>syncLocalSeedShop(activeRegion,$('heritageBuy'));$('highlandEvent').onclick=()=>{if(!saveBlocked&&highlandEvent(state))update();};$('exploreRegion').onclick=()=>{if(!saveBlocked&&explore(state,activeRegion))update();};$('heritageBuy').onclick=event=>{if(!saveBlocked&&event.detail<2&&buyLocalSeed(state,activeRegion,$('localSeedChoice').value,1))update();};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
+function initMap(){initAtlasControls();$('localSeedChoice').onchange=()=>syncLocalSeedShop(activeRegion,$('heritageBuy'));$('highlandEvent').onclick=()=>GameDialog.perform(()=>({title:'Hội chợ cao nguyên',type:'transaction',crop:'purpleCorn',
+ credit:highlandReward(),details:[['Cần giao','2 ngô tím'],['Trong Kho',state.inventory.purpleCorn]],
+ issue:state.highlandEvent||state.inventory.purpleCorn<2?'Đơn đã giao hoặc thiếu ngô tím.':''}),()=>{
+ if(!highlandEvent(state))return false;update();return true;
+},'Đã giao ngô tím.');$('exploreRegion').onclick=()=>{
+ const region=activeRegion,r=REGIONS.find(r=>r.id===region);if(!r||!EXPLORE_REWARDS[region])return;
+ GameDialog.reward('Khám phá '+r.name,()=>{if(activeRegion!==region||!explore(state,region))return false;update();return true;},
+ [['Phần thưởng',money(EXPLORE_REWARDS[region])]]);
+};$('heritageBuy').onclick=event=>{
+ if(event.detail>1)return;
+ const region=activeRegion,crop=$('localSeedChoice').value;
+ if(!CROPS[crop])return;
+ GameDialog.perform(()=>({title:'Mua hạt '+CROPS[crop].name,type:'transaction',crop,cost:CROPS[crop].cost,
+  details:[['Số lượng',1],['Trong Kho',stock(state,crop)]],
+  issue:activeRegion!==region||!unlocked(state,crop)?'Địa phương hoặc quyền mua đã thay đổi.':''}),()=>{
+  if(!buyLocalSeed(state,region,crop,1))return false;update();return true;
+ },'Đã mua hạt địa phương.');
+};$('mapPanel').addEventListener('toggle',syncMap);$('returnFarm').onclick=()=>{visitRegion('farm');ExperienceUI.switchArea('farm',true);};}
 
 const highlandReward=()=>2*cropPriceOffer('purpleCorn',100,{festival:HARVEST_ECONOMY.festival[1]}).unit;
 function highlandEvent(s){if(!s.exploration?.highland||s.highlandEvent===true||s.inventory.purpleCorn<2||!Number.isSafeInteger(s.coins+highlandReward()))return false;s.inventory.purpleCorn-=2;s.coins+=highlandReward();s.highlandEvent=true;return true;}

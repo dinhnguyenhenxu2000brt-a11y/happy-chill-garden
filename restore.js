@@ -21,7 +21,9 @@ function initRestore(){
    if(file.size>1024*1024)throw Error('File vượt quá 1 MB');
    const next=migrateLand(decodeSave(await file.text()));
    if(state!==owner||localStorage.getItem(key)!==expected)throw Error(RESTORE_CONFLICT);
-   if(!confirm('Thay tiến độ hiện tại bằng bản sao: '+money(next.coins)+' · '+next.xp+' XP?'))return;
+   if(!await GameDialog.ask({title:'Khôi phục bản sao',type:'warning',
+    message:'Tiến độ hiện tại sẽ được giữ trong bản sao trước khi thay thế.',
+    details:[['Tiền trong bản sao',money(next.coins)],['XP',next.xp]],accept:'Xác nhận khôi phục'},{allowProtected:true}))return;
    lastSaved=storeRestored(localStorage,key,next,expected);
    state=next;field=0;saveBlocked=false;storageOK=true;loadWarning='';
    resetTapHistory();renderer.selected=undefined;update(false);

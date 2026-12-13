@@ -63,9 +63,14 @@ function syncGarden(){
  $('badgeNext').hidden=!next;
  if(next)setText('badgeNext',(next.ready?'Có thể nhận · ':'Mục tiêu tiếp theo · ')+next.badge.label);
 }
-function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs))$(group+'-'+k).onclick=()=>{if(!saveBlocked&&gardenBuy(state,group,field,k)){update();$('message').textContent='Đã mua '+r.name+' cho ruộng '+(field+1);}};for(const b of BADGES){const el=document.createElement('button');el.id='badge-'+b.id;
+function initGarden(){for(const [group,defs] of [['buildUp',BUILD_UP],['decor',DECOR]])for(const [k,r] of Object.entries(defs))$(group+'-'+k).onclick=()=>{
+ const f=field;
+ GameDialog.perform({title:'Mua '+r.name,type:'transaction',cost:r.cost,details:[['Ruộng',f+1]]},()=>{
+  if(!gardenBuy(state,group,f,k))return false;update();return true;
+ },'Đã mua '+r.name+'.');
+};for(const b of BADGES){const el=document.createElement('button');el.id='badge-'+b.id;
  if(b.goal){const progress=document.createElement('progress');progress.setAttribute('aria-label',b.label);el.append(document.createElement('span'),document.createElement('small'),progress);}
- el.onclick=()=>{if(!saveBlocked&&claimBadge(state,b.id)){update();livingFeedback($('drawerTitle'),'reward');$('message').textContent='Đã nhận thành tựu '+b.label;}};$('badgeList').append(el);}for(const g of ['Cũ',...Object.keys(valleyCounts)])$('badgeGroup').append(new Option(g,g));
+ el.onclick=()=>GameDialog.reward(b.label,()=>{if(!claimBadge(state,b.id))return false;update();return true;});$('badgeList').append(el);}for(const g of ['Cũ',...Object.keys(valleyCounts)])$('badgeGroup').append(new Option(g,g));
  $('badgeGroup').onchange=$('badgeStatus').onchange=syncGarden;
  $('gardenPanel').addEventListener('toggle',syncGarden);$('achievements')?.addEventListener('toggle',syncGarden);}
 // Decorations occupy margins, not crop hit areas. No continuous animation.

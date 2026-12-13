@@ -6,15 +6,15 @@ let homeOwner,homePreviewTier=null,homePreviewItem=null,homeBusy=false;
 const homeCatalogRows=new Map();
 const homeText=(id,value)=>{const node=$(id);if(node.textContent!==value)node.textContent=value;};
 
-function homeTransaction(action,message,eventName){
+async function homeTransaction(action,message,eventName){
  if(saveBlocked||homeBusy)return;
  homeBusy=true;
  try{
-  const result=action();
+  const result=await action();
   if(result===null)return;
   if(result){
    recordFarmProgress(state,eventName);
-   update();homeText('homeStatus',message);
+   update();homeText('homeStatus',message);GameDialog.toast(message);
   }else homeText('homeStatus','Điều kiện đã thay đổi. Hãy kiểm tra và thử lại.');
  }finally{homeBusy=false;}
 }
@@ -89,10 +89,14 @@ function applyHomeSlot(i,event){
  syncHome();
  homeText('homeStatus',ok?message:homeMode==='place'&&k?'Ô đã có đồ. Chọn ô trống, hoặc đổi thao tác để thu hồi.':'Chọn vật phẩm và ô phù hợp.');
 }
-function confirmHomePlan(){
+async function confirmHomePlan(){
  const plan=homePlan;
  if(!plan||saveBlocked)return;
- const current=HomeCore.get(state),moving=plan.from!==null;
+ const moving=plan.from!==null;
+ if(!await GameDialog.ask({title:moving?'Chuyển nội thất':'Đặt nội thất',
+  details:[['Vật phẩm',HomeCore.items[plan.item].name],['Vị trí',HomeCore.rooms[homeRoom].name+' · Ô '+(plan.to+1)]],
+  accept:moving?'Xác nhận chuyển':'Xác nhận đặt'})||homePlan!==plan)return;
+ const current=HomeCore.get(state);
  const ok=moving?current[homeRoom][plan.from]===plan.item&&HomeCore.move(state,homeRoom,plan.from,plan.to):
   HomeCore.place(state,homeRoom,plan.to,plan.item);
  homePlan=null;homeFrom=null;
@@ -159,8 +163,9 @@ function homeCatalogRow(k,d){
  buy.onclick=event=>{
   if(event.detail>1||buy.disabled)return;
   const owner=state;
-  homeTransaction(()=>{
-   if(!confirm('Mua '+d.name+' với '+money(d.cost)+'?'))return null;
+  homeTransaction(async ()=>{
+   if(!await GameDialog.ask(()=>({title:'Mua '+d.name,type:'transaction',cost:d.cost,
+    details:[['Trong Kho',HomeCore.get(state).stock[k]||0]],accept:'Xác nhận mua'})))return null;
    if(state!==owner||saveBlocked)return false;
    if(!HomeCore.buy(state,k))return false;
    if(HomeCore.itemFits(k,homeRoom)){homeSelected=k;homeMode='place';homeFrom=null;homePlan=null;}
@@ -222,25 +227,31 @@ function initHome(){
   if(!$('homePanel').open){homePlan=null;homeFrom=null;homeFinish=null;}
   syncHome();
  });
- $('homeIdentity').onsubmit=event=>{
+ $('homeIdentity').onsubmit=async event=>{
   event.preventDefault();
   if(saveBlocked)return;
-  if(!HomeCore.rename(state,$('homeName').value)){
+  const result=await GameDialog.ask({title:'Đổi tên Nhà',type:'input',value:$('homeName').value,
+   inputLabel:'Tên Nhà mới',maxLength:30,accept:'Lưu tên'});
+  if(!result)return;
+  if(!HomeCore.rename(state,result.input)){
+   GameDialog.tell('Tên Nhà chưa hợp lệ','Dùng từ 1 đến 30 ký tự, bỏ ký tự điều khiển.','warning');
    homeText('homeNameStatus','Nhập tên từ 1 đến 30 ký tự, bỏ ký tự điều khiển.');
    return;
   }
   $('homeName').value=state.home.name;
   save();requestDraw();
   syncHome();
-  homeText('homeNameStatus','Đã lưu tên Nhà.');
+  homeText('homeNameStatus','Đã lưu tên Nhà.');GameDialog.toast('Đã lưu tên Nhà.');
  };
  $('homeReturn').onclick=()=>ExperienceUI.switchArea('farm',true);
  $('homeUpgrade').onclick=event=>{
   if(event.detail>1)return;
   const owner=state,q=HomeCore.upgradeQuote(state);
   if(!q?.eligible||!q.affordable)return;
-  homeTransaction(()=>{
-   if(q.cost&&!confirm('Nâng cấp lên '+q.name+' với '+money(q.cost)+'?'))return null;
+  homeTransaction(async ()=>{
+   if(!await GameDialog.ask(()=>({title:'Mở '+q.name,type:'transaction',cost:q.cost,
+    details:[['Cấp Nhà',q.tier],['Cấp người chơi yêu cầu',q.player]],
+    issue:HomeCore.upgradeQuote(state)?.tier!==q.tier?'Cấp Nhà đã thay đổi.':'',accept:'Xác nhận nâng cấp'})))return null;
    if(state!==owner||saveBlocked||!HomeCore.upgrade(state,q.tier))return false;
    homePreviewTier=q.tier;return true;
   },'Đã mở '+q.name+'.','homeUpgrade');

@@ -131,7 +131,7 @@ function initSeasons(){
  $('seasonPanel').addEventListener('toggle',()=>syncWorld());
  environmentCompactQuery?.addEventListener?.('change',()=>syncWorld());
  environmentMotionQuery?.addEventListener?.('change',()=>syncWorld());
- $('seasonClaim').onclick=()=>{if(!saveBlocked&&claimSeason(state)){update();$('message').textContent='Đã nhận thưởng mùa!';}};
+ $('seasonClaim').onclick=()=>GameDialog.reward('Thưởng nhiệm vụ mùa',()=>{if(!claimSeason(state))return false;update();return true;});
  syncWorld();
 }
 

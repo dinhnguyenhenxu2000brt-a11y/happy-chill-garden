@@ -93,6 +93,12 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Lộ trình ưu tiên cho giai đoạn 2.x gồm Balanced Harvest Economy (2.0.1–2.0.20), Storage & Home (2.1.1–2.1.20), Home Identity & Visual Polish (2.2.1–2.2.20) và Endless Quests & Achievements (2.3.1–2.3.20), Living Garden & Universal Experience (2.4.1–2.4.20) và Layered Visual Architecture (2.5.1–2.5.20), Landscape Expansion (2.6.1–2.6.20), Visual Asset Library (2.7.1–2.7.20), Garden Decoration (2.8.1–2.8.20), Living World Evolution (2.9.1–2.9.20) và Garden Experience (2.10.1–2.10.20). Mỗi Big Update có 20 Small Update.
 - Trước mỗi đợt, xác minh `main` mới nhất và dùng làm chuẩn cho các mốc đã triển khai. Kết hợp yêu cầu mới nhất của người dùng cho phần việc hiện tại. Chỉ thay quy định cũ khi trùng phạm vi và mâu thuẫn, đồng thời giữ lịch sử và các quy định không xung đột. Mỗi giai đoạn bắt đầu theo yêu cầu riêng của người dùng. Không làm lại phần đã hoàn thành hoặc tự chuyển sang mốc 2.x tiếp theo.
 
+### UNIVERSAL IN-GAME DIALOG STANDARD
+
+- Dùng `GameDialog` cho mọi hộp thoại của Happy Chill Garden. Các tác vụ nội bộ dùng Dialog của Game và để trình duyệt tự quản lý yêu cầu quyền truy cập bắt buộc. Cấm gọi `window.alert()`, `window.confirm()`, `window.prompt()` và các dạng gọi trực tiếp tương ứng từ mã Game.
+- Xác nhận canh tác, mua bán, nâng cấp, dùng vật phẩm và thay đổi dữ liệu qua Dialog dùng chung. Gộp mỗi thao tác hàng loạt vào một bảng. Đối chiếu giá, số dư, vật phẩm và điều kiện lúc xác nhận. Hiển thị báo giá mới và yêu cầu xác nhận lại khi điều kiện đổi.
+- Dùng hộp thoại nhập liệu, thông tin, cảnh báo, lỗi và phần thưởng theo đúng ngữ cảnh. Dùng Toast hoặc phản hồi hình ảnh sau khi tác vụ thành công. Giữ nút dễ chạm, hỗ trợ Escape, phục hồi focus và để đồng hồ Game tiếp tục chạy.
+
 ### Lộ trình đồ họa từ 2.15
 
 Mỗi Big Update gồm 20 Small Update. Có thể điều chỉnh lộ trình theo kết quả và yêu cầu của người dùng. Chỉ bắt đầu từng phiên bản khi có yêu cầu riêng.

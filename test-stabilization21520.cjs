@@ -35,20 +35,15 @@ const {chromium}=require('playwright');
    name:'isolated-save.json',mimeType:'application/json',
    buffer:Buffer.from(await run(`(()=>{const s=fresh(true);s.guide={step:'done'};return JSON.stringify(s)})()`))
   });
-  const restoreConflict=await run(`new Promise(resolve=>{
-   const original=window.confirm;
-   const newer=JSON.stringify({...JSON.parse(localStorage.getItem(key)),coins:7654321});
-   window.confirm=()=>{localStorage.setItem(key,newer);return true;};
-   const button=$('restoreButton');
-   const observer=new MutationObserver(()=>{
-    if($('restoreFile').files.length)return;
-    observer.disconnect();window.confirm=original;
-    resolve([localStorage.getItem(key)===newer,$('backupStatus').textContent]);
-   });
-   observer.observe($('backupStatus'),{childList:true});
-   button.click();
-  })`);
-  check('Restore preserves a newer save that arrived during confirmation',restoreConflict[0],true);
+  await page.locator('#restoreButton').click();
+  await page.waitForFunction("$('gameDialog').open");
+  const newer=await run(`(()=>{
+   const raw=JSON.stringify({...JSON.parse(localStorage.getItem(key)),coins:7654321});
+   localStorage.setItem(key,raw);return raw;
+  })()`);
+  await page.locator('#gameDialogAccept').click();
+  await page.waitForFunction("$('backupStatus').textContent.includes('đã thay đổi')");
+  check('Restore preserves a newer save that arrived during confirmation',await run('localStorage.getItem(key)')===newer,true);
   await page.reload();await frame();
 
   await run("selectPlantingSeed('purpleCabbage');CropCatalog.beginSeedPick();ExperienceUI.showFeature('settingsPanel')");
@@ -56,8 +51,8 @@ const {chromium}=require('playwright');
    name:'isolated-save.json',mimeType:'application/json',
    buffer:Buffer.from(await run(`(()=>{const s=fresh(true);s.guide={step:'done'};return JSON.stringify(s)})()`))
   });
-  page.once('dialog',dialog=>dialog.accept());
   await page.locator('#restoreButton').click();
+  await page.locator('#gameDialogAccept').click();
   await page.waitForFunction('state.xp===0');
   check('Restoring a lower-level farm selects an unlocked seed',await run('unlocked(state,kind)'),true);
   await run("$('featureDrawer').close();ExperienceUI.showFeature('@seeds');CropCatalog.seed()");

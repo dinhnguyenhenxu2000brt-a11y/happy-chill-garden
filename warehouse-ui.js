@@ -9,7 +9,7 @@ const WarehouseSale=(()=>{
  function quote(items,now=Date.now()){
   return saveBlocked?null:cropSaleQuote(state,items,now);
  }
- function transact(items,confirmBatch,preview){
+ async function transact(items,preview){
   if(selling)return;
   const quotedAt=Date.now(),day=worldAt(quotedAt).day,total=quote(items,quotedAt),currentState=state;
   if(preview&&(preview.day!==day||preview.total!==total)){
@@ -18,9 +18,15 @@ const WarehouseSale=(()=>{
   if(total===null)return;
   selling=true;
   try{
-  if(confirmBatch&&!confirm('Bán '+items.size+' loại nông sản lấy '+money(total)+'?'))return;
+  const approved=await GameDialog.ask(()=>{
+   const now=Date.now(),pay=quote(items,now);
+   return {title:'Bán nông sản',type:'transaction',credit:pay??undefined,accept:'Xác nhận bán',
+    details:[...items].map(([id,n])=>[CROPS[id].name,n+' × '+money(marketCropOffer(id,now).unit)]),
+    issue:pay===null?'Tồn kho hoặc số dư không còn phù hợp.':'',token:worldAt(now).day};
+  });
+  if(!approved)return;
   const now=Date.now();
-  if(state!==currentState||worldAt(now).day!==day||quote(items,now)!==total){
+  if(state!==currentState||worldAt(now).day!==approved.token||quote(items,now)!==approved.credit){
    $('warehouseNotice').textContent='Báo giá hoặc tồn kho đã thay đổi. Kiểm tra lại giao dịch.';
    sync();
    return;
@@ -29,7 +35,8 @@ const WarehouseSale=(()=>{
   for(const item of items.keys())selected.delete(item);
   if(items.has(key))$('saleQty').value='';
   Newcomer.event('sell',false);update();
-  $('message').textContent=$('warehouseNotice').textContent='Đã bán nông sản · +'+money(total);
+  $('message').textContent=$('warehouseNotice').textContent='Đã bán nông sản · +'+money(approved.credit);
+  GameDialog.toast($('warehouseNotice').textContent);
   FarmFeedback.sale();
   }finally{selling=false;}
  }
@@ -83,11 +90,11 @@ const WarehouseSale=(()=>{
    $('saleQty').value=qty?Math.max(1,Math.floor(qty/100)*percentage+Math.floor((qty%100)*percentage/100)):0;
    sync();
   };
-  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),false,onePreview);};
+  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),onePreview);};
   $('saleAdd').onclick=()=>{if(quote(new Map([[key,current()]]))!==null){selected.set(key,current());sync();}};
   $('saleClear').onclick=()=>{selected.clear();sync();};
-  $('sellSelected').onclick=()=>transact(new Map(selected),true,basketPreview);
-  $('sell').onclick=()=>transact(new Map(Object.keys(CROPS).map(id=>[id,state.inventory[id]]).filter(([,qty])=>qty>0)),true);
+  $('sellSelected').onclick=()=>transact(new Map(selected),basketPreview);
+  $('sell').onclick=()=>transact(new Map(Object.keys(CROPS).map(id=>[id,state.inventory[id]]).filter(([,qty])=>qty>0)));
  }
  return {init,sync,show};
 })();
