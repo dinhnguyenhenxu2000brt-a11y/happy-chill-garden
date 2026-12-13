@@ -225,6 +225,7 @@ const FarmBuildings=(()=>{
   }
  }
  function open(key){
+  if(typeof ArchitectureArt!=='undefined'&&(key==='warehouse'||FeatureUnlock.available(key,state)))ArchitectureArt.enter(key);
   if(key==='warehouse')ExperienceUI.showFeature(key,$('farm'));
   else if(FeatureUnlock.available(key,state))ExperienceUI.switchArea(key,true);
   else{

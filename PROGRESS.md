@@ -1,3 +1,13 @@
+# Happy Chill Garden 2.20.20 — Architecture Layer System
+
+- Bản phát triển trên 92ed5ea. Mốc ghi nhận trước là 1/3. Chưa có nguồn 2.19 trong nhánh này nên chỉ xác nhận được 2/3 kể cả đợt này. Chờ tích hợp đúng nguồn và kiểm thử lại trước khi hợp nhất hoặc phát hành.
+- [Game độc lập](happy-chill-garden-v22020.html) · [Xem kiến trúc](preview-architecture-v22020.html).
+- 2.20.1–5 · Dùng lại FarmArt, điểm chân, độ sâu, vùng chạm và Composite Sprite. Một ô 256 × 256 dùng chung, bốn lớp pixel thân, mái, cửa, cửa sổ. Mặt nạ bổ sung chi tiết từ vector, ảnh cũ dự phòng.
+- 2.20.6–10 · Hai công trình đa lớp ở ruộng. Năm biến thể Nhà theo cấp 10/20/30/40/50, hiên và lan can. Kho có cửa trượt, biển và kiện gỗ. Phòng giữ điểm đặt theo ô, thêm rèm, vệt sáng trên sàn, chi tiết giường, bàn, ghế và bóng tiếp xúc.
+- 2.20.11–15 · Hai công trình có chuyển động độc lập trong Living World. Bản lề Nhà, cửa trượt Kho, cánh chớp, đèn, mái theo mùa, mưa và tuyết mùa đông khi mưa. Không mô phỏng không gian khuất sau cửa, chỉ vẽ nền sáng/tối.
+- 2.20.16–20 · Hai mẫu SVG dùng lại ở thung lũng (nhà dân, quầy giao dịch), không tính mỗi lần vẽ là một công trình mới. Không thêm hồ sơ chỉ có metadata. Không có ảnh HD độc lập mới. Cần ảnh gốc riêng cho Kho và phần khuất sau cửa nếu muốn mở sâu hơn, chưa có kiểm kê toàn Atlas.
+- Kiểm thử bằng node test-architecture22020.cjs trên Chrome mô phỏng, không dùng save thật. Bốn lớp có 20114/11535/1553/798 pixel khác trong suốt, không có kênh lệch quá 1 khi ghép. Đạt 5 cấp, 4 mùa, ngày đêm, cửa, chuyển động, chiều sâu, chạm ở 100/125/250%, vào Nhà và Kho, di chuyển và xoay nội thất, bản lưu Nhà v1, hủy/xác nhận gieo và tải lại. Trang xem thử 1280×800, Game 1366×768, cả hai 390×844, 844×390 và 768×1024. 23,6 ms cho 30 lượt gọi vẽ cặp Nhà/Kho ở lần chạy cuối, không đo FPS. Chưa thử thiết bị thật hoặc xác nhận tương thích bản 2.19.
+
 # Happy Chill Garden 2.18.20 — Botanical Layer System
 
 - Đợt 1/3 kể từ 2.17.20. [Game HTML 2.18.20](happy-chill-garden-v21820.html) · [Thực vật đa lớp](preview-botanical-v21820.html).

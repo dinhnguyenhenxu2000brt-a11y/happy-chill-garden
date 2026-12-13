@@ -1,3 +1,9 @@
+# Happy Chill Garden 2.20.20 — Architecture Layer System
+
+- Tách bốn lớp từ ô Atlas chung, tái hợp trước khi thu phóng. Thêm chuyển động cửa, cánh chớp, ánh đèn và phản ứng mái theo thời tiết.
+- Bổ sung dấu hiệu nhận diện Kho, chi tiết hiên Nhà, nội thất và hai mẫu công trình Thung Lũng Xanh. Giữ gameplay, giá, khóa lưu và điều kiện mở cấp.
+- Thêm trang so sánh kiến trúc, hai HTML độc lập và kiểm thử hồi quy. Bản phát triển chưa hợp nhất, thiếu mốc mã nguồn 2.19.
+
 # Happy Chill Garden 2.18.20 — Botanical Layer System
 
 - 2.18.1–20. Tích hợp 7 giống thực vật có hình đa lớp, 5 hình sinh trưởng và chuyển động theo gió. Dùng cùng nguồn ảnh tĩnh cho giao diện, dùng lớp hoa/quả riêng cho hiệu ứng thu hoạch của 3 giống.

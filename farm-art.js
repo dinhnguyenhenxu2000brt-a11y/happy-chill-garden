@@ -125,6 +125,7 @@ const FarmArt = (() => {
     const shadow=['building','tree'].includes(category)?groundShadow:null;
     registry.set(id,Object.freeze({
       region,nativeSize:region?256:null,pivot:anchor,shadow,parts:null,
+      architecture:['home','warehouse'].includes(id)&&typeof ArchitectureArt!=='undefined'?ArchitectureArt.profile:null,
       composition:region?'atlas-cell':ref.kind,
       separation:separationMasks[id]??(id==='warehouse'?separationMasks.home:null),
       id,get name(){return typeof name==='function'?name():name;},category,ref:Object.freeze(ref),size,anchor,foot:anchor,
@@ -338,6 +339,9 @@ const FarmArt = (() => {
           paint.drawImage(image,sx+5,sy+5,246,246,0,0,256,256);
         }
         textures.set(asset.id,tile);
+      }
+      if(typeof ArchitectureArt!=='undefined'){
+        try{ArchitectureArt.prepare(image);}catch(error){console.warn('Atlas fallback',error);}
       }
       ready = true;
       resolve(true);
@@ -702,6 +706,10 @@ const FarmArt = (() => {
       r.poly([[-31,-26],[-20,-31],[-5,-24],[-16,-18]],'#b69062','#856246');
       r.line([[-27,-21],[-27,-10],[-13,-15],[-13,-19]],'#8e7557',1.8);
     }
+    if(tier>=3){
+      r.line([[-41,-21],[-21,-11],[-10,-16]],'#fff0bf',2);
+      for(let i=0;i<5;i++)r.line([[-41+i*5,-21+i*2.5],[-41+i*5,-14+i*2.5]],'#dfa574',1.7);
+    }
     if(tier>=4){
       r.poly([[-33,-27],[-12,-37],[11,-27],[-10,-16]],tier===5?'#668e8e':'#a88672','#5e675b');
       r.line([[-30,-24],[-30,-8]],'#ead1a6',2.7);
@@ -797,7 +805,7 @@ const FarmArt = (() => {
       c.restore();return;
     }
     if(type==='building'){
-      shadowAt(r,object,asset.shadow);
+      shadowAt(r,object,asset.shadow,lighting(w));
       c.filter=lighting(w).ambient;
       const tint=asset.levels?.[(tier||1)-1]?.tint||asset.tint;
       c.save();
@@ -806,7 +814,7 @@ const FarmArt = (() => {
         stamp(c,'home',x-37,y-10,size*.64);
         if(tier===5)stamp(c,'home',x-20,y-43,size*.62);
       }
-      stamp(c,assetId,x,y,size,flip,anchor);
+      if(!asset.architecture||!ArchitectureArt.draw(r,object,w,now,motion))stamp(c,assetId,x,y,size,flip,anchor);
       c.restore();
       if(assetId==='home'){
         homeFacade(r,x,y,size,tier||1,w,motion,now);

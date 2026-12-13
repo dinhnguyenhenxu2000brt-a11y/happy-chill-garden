@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Chill Garden · 2.20.20 · Kiến trúc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3e6;color:#264f40;font:16px/1.5 system-ui}main{max-width:850px;margin:auto;padding:clamp(12px,3vw,30px)}
+header,nav,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;font-weight:700}h1{font: bold clamp(24px,5vw,38px) Georgia;margin:16px 0}
+small{letter-spacing:.09em;text-transform:uppercase}button,select{font:inherit;color:inherit;background:#fffdf4;border:1px solid #becfb9;border-radius:24px;min-height:44px;padding:6px 14px;cursor:pointer}
+[aria-pressed=true]{background:#285846;color:white}canvas{width:100%;display:block;border-radius:24px;margin:14px 0;box-shadow:0 8px 24px #30452116}
+p{margin:12px 0}footer{margin-top:22px;border-top:1px solid #bbcdb9;padding-top:12px}b{color:#976130}
+[hidden]{display:none!important}#room svg{width:100%;max-height:55vh}#room{margin:1em auto;border-radius:24px;background:#d9e6cb;overflow:hidden}#room:not(.night) :is(.home-window-light,.home-lamp-glow){opacity:0}.night{filter:brightness(.88)}.night .home-lamp-glow{opacity:.6}nav{margin:8px 0}header:after{content:"";width:100%;height:4px;background:linear-gradient(90deg,#83E6FF,#C1A4FF,#FFB6EC)}</style></head><body><main id="farmArea"><header>🌱 Happy Chill Garden <small>2.20.20 · Kiến trúc</small></header>
+<h1>Góc nhà trong thung lũng</h1>
+<nav><select id="site" aria-label="Công trình"><option value="home">Nhà</option><option value="warehouse">Kho</option><option value="room">Nội thất</option><option value="valley">Thung Lũng Xanh</option></select>
+<select id="tier" aria-label="Cấp Nhà"><option>Cấp I</option><option>Cấp II</option><option>Cấp III</option><option>Cấp IV</option><option>Cấp V</option></select>
+<select id="season" aria-label="Mùa"><option>Xuân</option><option>Hạ</option><option>Thu</option><option>Đông</option></select>
+<button id="night">Ban ngày</button><button id="rain">Trời quang</button></nav>
+<canvas id="view" width="1200" height="740" aria-label="Phối cảnh công trình"></canvas><div id="room" hidden></div>
+<nav id="tools"><button id="old">Gốc</button><button id="parts">Tái hợp</button><button id="split">Tách lớp</button><button id="door">Mở cửa</button><button id="play">Tạm dừng</button><button id="zoom">100%</button></nav>
+<p id="detail" aria-live="polite"></p><footer>Happy Chill Garden · Veyracosm Social Media</footer>
+</main><script src="model.js"></script><script src="season-art.js"></script><script src="architecture.js"></script><script src="home-model.js"></script><script src="home-art.js"></script><script src="farm-art.js"></script><script src="render.js"></script><script src="living-world.js"></script><script src="architecture-preview.js"></script></body></html>
