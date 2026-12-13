@@ -56,9 +56,10 @@ function buildShopRows(){
  $('shopList').append(rows);
 }
 function initShop(){
- $('shop').addEventListener('toggle',syncShop);
- for(const id of ['shopQty','shopQuery'])$(id).addEventListener('input',syncShop);
- $('shopFilters').addEventListener('change',syncShop);
+ const refresh=()=>syncShop();
+ $('shop').addEventListener('toggle',refresh);
+ for(const id of ['shopQty','shopQuery'])$(id).addEventListener('input',refresh);
+ $('shopFilters').addEventListener('change',refresh);
  $('shopQuick').onclick=event=>{
   const size=event.target.dataset.qty;
   if(size){$('shopQty').value=size;syncShop();}

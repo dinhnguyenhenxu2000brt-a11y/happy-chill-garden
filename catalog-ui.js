@@ -55,7 +55,7 @@ const CropCatalog = (() => {
  const byKey=new Map(rows.map(row=>[row.key,row]));
  const profits=Object.fromEntries(rows.map(({key})=>[key,cropEconomics(key).profit]));
  const economy={};
- let seedPreview=null;
+ let seedPreview=null,seedOwner;
  const pageSize=24;
  const ui={seed:{limit:pageSize,nodes:new Map(),keys:''},stock:{limit:pageSize,nodes:new Map(),keys:'',tab:'owned'}};
 
@@ -167,6 +167,7 @@ const CropCatalog = (() => {
 
  function render(side,keepScroll=false,now=Date.now()){
   const isSeed=side==='seed';
+  if(isSeed&&seedOwner!==state){seedOwner=state;seedPreview=kind;}
   if(isSeed?$('seedRail').hidden:!$('warehouse').open)return;
   const view=ui[side],selected=renderer.selected;
   const index=field*farmSlots(state)+(Number.isInteger(selected)?selected:0);

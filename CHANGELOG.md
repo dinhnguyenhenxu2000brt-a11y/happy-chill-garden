@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.15.20 — Garden Stabilization
+
+- 2.15.1–2.15.5 — Đồng bộ phần xem trước giống với bản lưu mới và kiểm thử gieo, tưới, thu hoạch, cải tạo đất và công nghệ trên bốn ruộng.
+- 2.15.6–2.15.10 — Sửa bộ lọc Cửa hàng và xác minh tồn kho, giá hiện hành, XP, nhiệm vụ ba tầng và thành tựu. Ghi nhận chênh lệch giữa mức giá trong đề bài và công thức đang dùng.
+- 2.15.11–2.15.15 — Phân biệt zoom bằng con lăn với thao tác chọn địa danh. Kiểm thử vùng chạm, Nhà, trang trí và Avatar trên các kích thước đại diện.
+- 2.15.16–2.15.20 — Bảo vệ bản lưu mới hơn trong quá trình khôi phục, tái sử dụng dữ liệu chuẩn bị của 30 ô trong khung hình hoạt ảnh và ghi nhận hiện trạng đồ họa cho 2.16.
+
 # Happy Chill Garden 2.14.20 — Seasonal Festival Evolution
 
 - 2.14.1–2.14.5 — Đồng bộ lịch bốn mùa, sắc cảnh quan, cánh hoa xuân, mặt nước mùa hạ, lá thu và bảng màu đông.

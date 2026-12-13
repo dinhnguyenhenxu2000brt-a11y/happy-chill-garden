@@ -56,7 +56,9 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Cuối mỗi đợt cập nhật Game, báo cáo bàn giao phải có link mở Game để người dùng test đúng phiên bản vừa cập nhật. Ghi rõ phiên bản và trạng thái của link. Nếu đã triển khai, dùng URL Game đã xác minh. Nếu chưa triển khai, dùng link bản xem thử hoặc tệp HTML độc lập của phiên bản đó.
 
 - Từ 2.9, xác nhận chọn trồng phải cập nhật ngay giống đang dùng cho gieo từng ô và gieo hàng loạt. Xem trước giống không đổi lựa chọn đã xác nhận. Không tự quay lại giống vừa gieo. Gieo thủ công không bị giới hạn 3 ô, cấp độ hoặc cấp công nghệ. Người chơi có thể chọn tất cả ô hợp lệ của ruộng đang canh tác nếu đủ tài nguyên. Giữ điều kiện ô đất, giống và giới hạn riêng của máy. Giữ Balanced Harvest Economy.
-- Định hướng hình ảnh toàn Game là **Living 2D Isometric Hand-Painted**, với chuyển động nhẹ ở cảnh quan, nhân vật, bản đồ, công trình, vật phẩm và các bảng chức năng. Giữ phong cách vẽ tay mềm mại, giảm chuyển động khi người chơi yêu cầu và dừng hiệu ứng khi khuất. Thay đổi lớn về phong cách cần bản xem trước và phê duyệt. Không chuyển sang 3D hoặc thay Renderer, Camera hay Game Engine.
+- Tiêu chuẩn hình ảnh lâu dài của Game là **LIVING 2.5D ISOMETRIC HAND-PAINTED HD**. Dùng tài nguyên 2D vẽ tay có độ phân giải gốc phù hợp, phối cảnh Isometric và lớp sáng, bóng, chiều sâu để tạo cảm giác không gian. Chỉ dùng hình ảnh và phép dựng 2D, tận dụng Atlas, Renderer, Camera và Game Engine hiện có.
+- Nâng cấp theo từng nhóm tài nguyên. Phân tách các vật thể hoặc bộ phận cần chuyển động độc lập, giữ tài nguyên tĩnh gộp khi vẫn đáp ứng thiết kế. Đồng bộ điểm neo, điểm chân, vùng tương tác và thứ tự chiều sâu. Ưu tiên chất lượng tài nguyên gốc khi cần bản HD.
+- Giữ tính ổn định gameplay và bản lưu trong quá trình chuyển tiếp. Giữ tùy chọn giảm chuyển động và dừng hiệu ứng khi khuất. Trình bản xem trước để người dùng phê duyệt trước mọi thay đổi lớn về phong cách.
 
 ## Nhận diện thương hiệu Veyracosm
 
@@ -90,6 +92,25 @@ Bản tổng hợp mới từ các quy tắc người dùng đã nêu, không ph
 - Ngoại lệ quota áp dụng riêng cho 2.0. Bản 2.0 đã thêm đúng 28 giống, gồm 12 nông sản thường, 8 hoa thường, 5 Rare, 2 Ultra Rare và 1 Heritage. Sau 2.0, tạm dừng quota và không tự thêm giống cho đến khi người dùng yêu cầu mở lại.
 - Lộ trình ưu tiên cho giai đoạn 2.x gồm Balanced Harvest Economy (2.0.1–2.0.20), Storage & Home (2.1.1–2.1.20), Home Identity & Visual Polish (2.2.1–2.2.20) và Endless Quests & Achievements (2.3.1–2.3.20), Living Garden & Universal Experience (2.4.1–2.4.20) và Layered Visual Architecture (2.5.1–2.5.20), Landscape Expansion (2.6.1–2.6.20), Visual Asset Library (2.7.1–2.7.20), Garden Decoration (2.8.1–2.8.20), Living World Evolution (2.9.1–2.9.20) và Garden Experience (2.10.1–2.10.20). Mỗi Big Update có 20 Small Update.
 - Trước mỗi đợt, xác minh `main` mới nhất và dùng làm chuẩn cho các mốc đã triển khai. Kết hợp yêu cầu mới nhất của người dùng cho phần việc hiện tại. Chỉ thay quy định cũ khi trùng phạm vi và mâu thuẫn, đồng thời giữ lịch sử và các quy định không xung đột. Mỗi giai đoạn bắt đầu theo yêu cầu riêng của người dùng. Không làm lại phần đã hoàn thành hoặc tự chuyển sang mốc 2.x tiếp theo.
+
+### Lộ trình đồ họa từ 2.15
+
+Mỗi Big Update gồm 20 Small Update. Có thể điều chỉnh lộ trình theo kết quả và yêu cầu của người dùng. Chỉ bắt đầu từng phiên bản khi có yêu cầu riêng.
+
+- 2.15 — Garden Stabilization.
+- 2.16 — 2.5D Graphic Foundation.
+- 2.17 — Advanced Sprite Separation.
+- 2.18 — Botanical Layer System.
+- 2.19 — Character Layer System.
+- 2.20 — Architecture Layer System.
+- 2.21 — Environmental Layer System.
+- 2.22 — Dynamic Lighting & Shadows.
+- 2.23 — Isometric Depth Evolution.
+- 2.24 — Advanced 2D Animation.
+- 2.25 — HD Visual Asset Evolution.
+- 2.26 — Living 2.5D Integration.
+- 2.27 — Graphic Performance.
+- 2.28 — Garden Masterpiece.
 
 ## QUY TRÌNH 6 BƯỚC CHO TÁC VỤ LẬP TRÌNH
 

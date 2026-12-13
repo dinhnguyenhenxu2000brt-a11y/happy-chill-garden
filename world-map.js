@@ -219,7 +219,9 @@ function initAtlasControls(){
   if(suppress&&e.detail){e.preventDefault();e.stopPropagation();}
  },true);
  root.addEventListener('wheel',e=>{
+  if(!e.deltaY)return;
   e.preventDefault();
+  if(points.size)moved=suppress=true;
   const unit=e.deltaMode===1?16:e.deltaMode===2?root.clientHeight:1;
   magnify(zoom*Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*unit*.002))),...pos(e));
  },{passive:false});

@@ -1,3 +1,21 @@
+# Happy Chill Garden 2.15.20 — Garden Stabilization
+
+- Bàn giao 2.15.20, đợt 1/3 kể từ 2.14.20. [Mở bản xem trước 2.15.20](happy-chill-garden-v21520.html).
+- Sửa 5 lỗi đã tái hiện. P0: khôi phục có thể ghi đè bản lưu mới từ tab khác. P1: bộ lọc Cửa hàng truyền nhầm đối tượng sự kiện vào lịch mùa, và bản lưu khác có thể giữ phần xem trước hạt giống cũ. P2: lăn để zoom khi đang giữ con trỏ có thể mở địa danh, và khung hình hoạt ảnh tính lại dữ liệu của 30 ô.
+- Chrome kiểm thử 9 kích thước mô phỏng trên bản HTML 2.15.20. Đã kiểm tra đổi giống, gieo 30 ô, tưới và thu hoạch, bốn ruộng, cải tạo, công nghệ cấp IV, giá và phần thưởng, Nhà, Avatar, trang trí, Camera ở 100%, lễ hội và bảo vệ bản lưu cũ hoặc lỗi. Dùng bản lưu kiểm thử riêng. Chưa thử trên thiết bị thật hoặc đo FPS.
+- 2.15.8 giữ công thức hiện tại theo yêu cầu bảo toàn nền kinh tế. Kho bán thường theo 100% giá gốc trong mã, khác mốc 20% ghi trong đề bài. Khung đấu giá 101–200% hiện là giá tham chiếu. Kiểm thử xác nhận chỉ chọn một hệ số và giữ sản lượng 1–5 của nông sản.
+
+### Hiện trạng đồ họa để chuẩn bị 2.16
+
+| Thành phần | Hiện trạng |
+| --- | --- |
+| Atlas và Sprite | FarmArt cắt từng ô Atlas theo ID. Nhà, Kho, cây và đồ trang trí có thể vẽ riêng khi ở trong danh sách lớp đối tượng. Một ô Atlas của công trình vẫn chứa nhiều chi tiết được vẽ gộp. |
+| Canvas nền | Địa hình, luống, đường, bờ nước, cầu và một số vật thể tĩnh được vẽ chung vào bộ đệm. Muốn một vật thể trong lớp này có hoạt ảnh riêng thì cần chuyển nó ra lớp động. |
+| Cây và nhân vật | BotanicalArt lưu sprite theo giống và giai đoạn, rung cả sprite quanh gốc. Avatar SVG có tóc và mắt chuyển động riêng. Nhân vật trên ruộng dùng ảnh tổng hợp, chuyển động ở cấp toàn nhân vật. |
+| Tọa độ và chiều sâu | IsoRenderer chuyển đổi tọa độ giữa Canvas và màn hình. FarmArt giữ điểm neo, điểm chân, độ sâu và vùng tương tác. Ô ruộng dùng hình chiếu, nội thất dùng vị trí ô trong HomeCore. |
+
+- Việc đầu tiên ở 2.16 là kiểm tra metadata điểm neo, điểm chân, biên bóng và vùng chạm trên một nhóm vật thể nhỏ. Chọn phần cần tách theo nhu cầu chuyển động và xác minh lại ở các mức zoom, kích thước và thứ tự che khuất.
+
 # Happy Chill Garden 2.14.20 — Seasonal Festival Evolution
 
 - Bàn giao 2.14.1–2.14.20, đợt 3/3. [Mở Game](https://dinhnguyenhenxu2000brt-a11y.github.io/happy-chill-garden/) · [HTML độc lập 2.14.20](happy-chill-garden-v21420.html).

@@ -13,19 +13,23 @@ let lastSaved=null;
 try{const raw=localStorage.getItem(key);lastSaved=raw;const source=raw??localStorage.getItem('farm-v01');if(source!==null)state=migrateLand(decodeSave(source));else state.guide={step:"welcome"};}catch(e){storageOK=false;saveBlocked=true;loadWarning='Không đọc được tiến độ cũ. Đang chơi tạm; dữ liệu cũ không bị ghi đè. Chọn Chơi lại để tạo tiến độ mới.';}
 let hadGrowing=false,lastVisibleGrowth=false;let tool='smart',kind='carrot';const $=id=>document.getElementById(id),renderer=new IsoRenderer($('farm'),FIELD_SLOTS/SIZE);
 let drawFrame=0;
-let buildingLayoutDirty=false;
+let buildingLayoutDirty=false,drawState,drawOwner,drawField;
 function requestDraw(sceneOnly=false){
  if(!sceneOnly)buildingLayoutDirty=true;
  if(drawFrame||document.hidden||$('farmArea').hidden)return;
  drawFrame=requestAnimationFrame(()=>{
   drawFrame=0;
   if(document.hidden||$('farmArea').hidden)return;
-  const slots=farmSlots(state),start=field*slots,tiles=state.tiles.slice(start,start+slots);
-  renderer.draw({...state,tiles,visualLayers:GardenDecoration.layers(state,field,state.home?.level||1),
-   decorPlan:GardenDecoration.marker(),decorMode:GardenDecoration.active(),
-   deadPlots:tiles.map((_,i)=>restorationQuote(state,start+i)),
-   restoredPlots:tiles.map((_,i)=>state.reclaimed?.includes(plotId(start+i))),
-   soilColors:tiles.map((_,i)=>soilAt(state,start+i).soil)});
+  if(!drawState||buildingLayoutDirty||drawOwner!==state||drawField!==field){
+   const slots=farmSlots(state),start=field*slots,tiles=state.tiles.slice(start,start+slots);
+   drawState={...state,tiles,visualLayers:GardenDecoration.layers(state,field,state.home?.level||1),
+    decorPlan:GardenDecoration.marker(),decorMode:GardenDecoration.active(),
+    deadPlots:tiles.map((_,i)=>restorationQuote(state,start+i)),
+    restoredPlots:tiles.map((_,i)=>state.reclaimed?.includes(plotId(start+i))),
+    soilColors:tiles.map((_,i)=>soilAt(state,start+i).soil)};
+   drawOwner=state;drawField=field;
+  }
+  renderer.draw(drawState);
   if(buildingLayoutDirty){buildingLayoutDirty=false;FarmBuildings.sync();}
  });
 }
