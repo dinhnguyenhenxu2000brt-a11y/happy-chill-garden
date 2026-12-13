@@ -1,3 +1,13 @@
+# Happy Chill Garden 2.18.20 — Botanical Layer System
+
+- Đợt 1/3 kể từ 2.17.20. [Game HTML 2.18.20](happy-chill-garden-v21820.html) · [Thực vật đa lớp](preview-botanical-v21820.html).
+- 2.18.1–5. BotanicalArt dùng phép ghép cha–con của FarmArt, neo chân ở (48,73), bóng tại điểm đất và thứ tự sau/thân/trước. Mỗi giống dùng một Canvas đệm chung 768 × 768, raster 192 px mỗi lớp và giai đoạn. Khớp con không thêm vùng tương tác.
+- 2.18.6–10. Nâng cấp thực tế 7/156 giống (xà lách, cà rốt, táo, hướng dương, bonsai, ngô, nho). Mỗi giống có 4 lớp hình độc lập ở giai đoạn trưởng thành, tổng 28 lớp vẽ bằng mã. Có 7 giống chuyển động đa thành phần. Không thêm ảnh Atlas và không tính biến thể theo giai đoạn là ảnh độc lập. 149 giống tiếp tục dùng đồ họa hiện có.
+- 2.18.11–15. Năm hình sinh trưởng theo tiến độ thật. Chân cố định, thân và lớp con lệch nhịp theo vị trí và thời tiết. Táo và bonsai có sắc theo mùa. Hoa hướng dương, táo và nho dùng lớp thu hoạch tách riêng trong hiệu ứng hiện có sau giao dịch thành công.
+- 2.18.16–18. Dùng chung nguồn tạo Sprite cho ruộng, ảnh tĩnh, túi hạt và hiệu ứng. Trang xem trước có hình cũ, lớp tách riêng, tái hợp, giai đoạn, mùa, thời tiết, neo và zoom. Có thể đối chiếu ảnh tách Atlas 2.17 ở xà lách, cà rốt, hướng dương và ngô.
+- 2.18.19–20. Chrome mô phỏng 4 kích thước. Kiểm tra 7 × 5 hình theo giai đoạn, 28 lớp trưởng thành, thay đổi theo gió/mùa, giảm chuyển động, 30 tâm ô với ruộng trồng kín, bảo toàn bản lưu thử 120 ô, hủy/xác nhận thu hoạch, sản lượng trong khoảng 1–5 và tải lại. Phép đo 30 cây × 40 lượt, có đọc pixel đồng bộ, đạt 950,5 ms ở hình tĩnh và 996,0 ms ở đa lớp. Phép đo không đại diện cho FPS Game.
+- Giới hạn hiển thị. Cành và tán dùng các cụm vẽ bằng mã, đung đưa nhẹ. Biên độ lớn cần vẽ bổ sung vùng bị che khuất và từng loại tán. Chưa có kiểm thử thiết bị thật.
+
 # Happy Chill Garden 2.17.20 — Advanced Sprite Separation
 
 - Đợt 3/3 kể từ 2.14.20. [Game HTML](happy-chill-garden-v21720.html) · [So sánh phân tách](preview-sprites-v21720.html).

@@ -43,11 +43,22 @@ const BotanicalArt=(()=>{
  const stage=q=>q>=1?3:q>=.65?2:q>=.25?1:q>=.045?0:-1;
  const climbing=/cucumber|pea|greenBean|bitterMelon|chayote|luffa|grape|passionfruit|jicama/i;
  const woody=/lychee|longan|heritageMulberry|heritageApricot/i;
+ const layeredKinds=Object.freeze(['lettuce','carrot','apple','sunflower','bonsai','corn','grape']);
+ const componentNames=Object.freeze({
+  lettuce:['Gốc','Lá sau','Lá ngoài','Lá non'],
+  carrot:['Cổ củ','Lá sau','Cuống lá','Lá trước'],
+  apple:['Gốc','Tán sau','Thân và cành','Hoa hoặc quả'],
+  sunflower:['Gốc','Lá sau','Thân và lá trước','Nụ hoặc bông'],
+  bonsai:['Gốc','Tán sau','Thân uốn','Tán trước'],
+  corn:['Gốc','Lá sau','Thân và lá trước','Bông và bắp'],
+  grape:['Giàn và gốc','Tán sau','Dây và lá trước','Hoa hoặc chùm quả']
+ });
  const profileById=Object.fromEntries(Object.keys(CROPS).map(id=>{
   const form=woody.test(id)?'tree':type[id]||CROPS[id].botanicalArt?.form;
   const kind=climbing.test(id)?'climber':form;
   const low=['root','leaf','crown','melon','rosette'].includes(kind);
   return [id,Object.freeze({id,form:kind,category:CROPS[id].category,
+   assetId:'crop:'+id,foot:{x:48,y:73},components:componentNames[id]||null,
    color:palette[id]||flowerColors[id]||cropColors[id]||CROPS[id].botanicalArt?.color||'#91b66c',
    size:low?91:86,anchor:73/96,sway:low?.013:kind==='tree'?.018:.029,
    hasProduce:['root','bulb'].includes(form)})];
@@ -55,7 +66,7 @@ const BotanicalArt=(()=>{
  const profile=k=>profileById[k];
  const spriteStage=(k,s)=>s==='produce'&&!profile(k).hasProduce?3:s;
  const color=(h,d)=>{const n=parseInt(h.slice(1),16);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,v+d)).toString(16).padStart(2,'0')).join('')};
- function paint(c,k,s){const p=profile(k),tone=p.color;let seed=Array.from(k).reduce((n,x)=>(n*31+x.charCodeAt(0))>>>0,17);const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const ellipse=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};const line=(pts,col,w=1)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
+ function paint(c,k,s,component){const p=profile(k),tone=p.color;let seed=Array.from(k).reduce((n,x)=>(n*31+x.charCodeAt(0))>>>0,17);const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const ellipse=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};const line=(pts,col,w=1)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
  const grad=(x,y,xx,yy,col)=>{let g=c.createLinearGradient(x,y,xx,yy);g.addColorStop(0,color(col,35));g.addColorStop(.46,col);g.addColorStop(1,color(col,-37));return g};
  const leaf=(x,y,dx,dy,col='#6fa05d',width=.28)=>{const nx=-dy*width,ny=dx*width;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+dx*.25+nx,y+dy*.25+ny,x+dx*.8+nx,y+dy*.8+ny,x+dx,y+dy);c.bezierCurveTo(x+dx*.65-nx,y+dy*.65-ny,x+dx*.2-nx,y+dy*.2-ny,x,y);c.fillStyle=grad(x+nx,y+ny,x-nx,y-ny,col);c.fill();line([[x,y],[x+dx*.83,y+dy*.83]],color(col,-22),.55);if(Math.hypot(dx,dy)>17)for(let j=1;j<4;j++){
    const a=j/5,root=[x+dx*a,y+dy*a];
@@ -143,6 +154,79 @@ const BotanicalArt=(()=>{
   }else if(!drawFruit(0,-12,tone)){
    fruit(0,-12,13,11,tone,/potato|ginger|turmeric/i.test(k)?'dots':'');
    if(!/potato|ginger|turmeric/i.test(k))leaf(0,-22,6,-17,greens[1],.21);
+  }
+  c.restore();return;
+ }
+ if(p.components&&s>=0&&s<=3&&component!=='legacy'){
+  const h=[12,24,37,49][s],m=h/49;
+  const green=greens[1],dark=greens[0],light=greens[2];
+  const layer=(index,draw)=>{if(component===undefined||index===component)draw();};
+  if(k==='lettuce'){
+   layer(0,()=>ellipse(0,0,6*m+2,2.3,'#879068'));
+   layer(1,()=>{for(let j=-2;j<=2;j++)leaf(0,-2,j*12*m,-h*.56,dark,.52);});
+   layer(2,()=>{for(let j=-2;j<=2;j++)leaf(0,1,j*10*m,-h*.31+Math.abs(j)*4*m,green,.63);});
+   layer(3,()=>{for(let j=-1;j<=1;j++)leaf(0,-3,j*6*m,-h*.44,light,.58);});
+  }else if(k==='carrot'){
+   layer(0,()=>{if(s>=2)ellipse(0,0,4,1.7,tone);});
+   layer(1,()=>{for(const d of [-1,1])for(let j=1;j<=4;j++)
+    leaf(d*j*2*m,-j*h*.125,d*(3+j)*m,-h*.19,dark,.24);});
+   layer(2,()=>{for(const d of [-1,0,1])line([[0,0],[d*8*m,-h*.49],[d*15*m,-h*.71]],green,1.4);});
+   layer(3,()=>{for(let j=1;j<=5;j++)for(const d of [-1,1])
+    leaf(0,-h*j*.15,d*(3+j)*m,-h*.16,light,.22);});
+  }else if(k==='apple'||k==='bonsai'){
+   const miniature=k==='bonsai';
+   const trunk=miniature?[[0,0],[-6*m,-h*.31],[5*m,-h*.59],[1*m,-h*.83]]:[[0,0],[-2*m,-h*.37],[0,-h*.86]];
+   const heads=miniature?[[-19*m,-h*.59],[16*m,-h*.74],[1*m,-h*.87]]:[[-17*m,-h*.75],[16*m,-h*.76],[0,-h*.94]];
+   const cluster=(x,y,count,col)=>{
+    for(let j=0;j<count;j++){
+     const a=j*2.4,u=x+Math.cos(a)*9*m,v=y+Math.sin(a)*5*m;
+     ellipse(u,v,4+6*m,2+4*m,grad(u-5,v-4,u+5,v+4,col));
+     leaf(u-2*m,v,5*m,-3*m,color(col,9));
+    }
+   };
+   layer(0,()=>line([[-5*m,1],[0,-4],[6*m,1]],'#856344',2.5));
+   layer(1,()=>{if(s>0)for(const [x,y] of heads)cluster(x,y-2,5,dark);});
+   layer(2,()=>{
+    line(trunk,'#79573f',2+3*m);
+    line(trunk.map(([x,y])=>[x-1,y]),'#b48759',1);
+    for(const [x,y] of heads)line([[0,-h*.41],[x*.56,y*.86],[x,y]],'#967047',2*m+1);
+    for(const [x,y] of heads)cluster(x,y,s===0?2:7,green);
+   });
+   layer(3,()=>{
+    if(miniature){for(const [x,y] of heads)cluster(x,y-2,4,light);}
+    else if(s>=2)for(const [x,y] of heads){
+     if(s===2)bloom(x+3,y+3,3.7,'#f0c4ce',5);
+     else {line([[x,y],[x+2,y+5]],'#725837',1);fruit(x+2,y+8,4.6,4.4,tone);}
+    }
+   });
+  }else{
+   const vine=k==='grape',grain=k==='corn';
+   const x=vine?12*m:0,y=-h*.87;
+   layer(0,()=>{
+    if(vine&&s>0){
+     line([[-19*m,0],[-19*m,-h],[20*m,-h],[20*m,0]],'#947451',2);
+     line([[-19*m,-h*.61],[20*m,-h*.61]],'#bf9a6d',1.4);
+    }else ellipse(0,0,3,1.5,'#6d8254');
+   });
+   layer(1,()=>{for(let j=1;j<=3;j++)leaf(0,-j*h*.21,-(7+j*4)*m,-h*.19,dark,grain?.16:.49);});
+   layer(2,()=>{
+    line([[0,0],[-3*m,-h*.41],[x,y]],dark,2+m*1.5);
+    line([[1,0],[-2*m,-h*.41],[x+1,y]],light,1);
+    for(let j=1;j<=3;j++)leaf(x*j/3,-j*h*.22,(9+j*3)*m,-h*.15,green,grain?.14:.40);
+   });
+   layer(3,()=>{
+    if(s<2)return;
+    if(grain){
+     for(let j=-2;j<=2;j++)line([[x,y+5],[x+j*3,y-Math.abs(j)-5]],'#c7a45d',1.15);
+     if(s===3){
+      leaf(2,y+23,9,-20,green,.29);fruit(8,y+16,4.5,9,tone,'dots');
+     }
+    }else if(vine){
+     if(s===2)bloom(x,y+9,3,'#f0e3b0',5);
+     else for(let j=0;j<9;j++)fruit(x+(j%3-1)*(4.5-j*.25),y+7+Math.floor(j/3)*4,3.2,3.2,tone);
+    }else if(s===2)fruit(x,y,5,6,dark);
+    else bloom(x,y,11,tone,12,'point');
+   });
   }
   c.restore();return;
  }
@@ -250,6 +334,46 @@ const BotanicalArt=(()=>{
  }
  else {for(let i=-1;i<=1;i++){let x=i*15,y=Math.abs(i)*4;stem(x,y,h);for(let j=0;j<3;j++){leaf(x,y-7-j*8,-11,-10,greens[j]);leaf(x,y-8-j*8,12,-9,greens[(j+1)%3]);}if(s===2)bloom(x+5,y-h*.56,4.2,/eggplant/i.test(k)?'#cbb2db':'#f1dfa9',5);if(ripe){let berry=form==='berry';for(let j=0;j<(berry?5:2);j++){let xx=x+(j%2?5:-4),yy=y-h*.55+j*4;if(!drawFruit(xx,yy,fc))fruit(xx,yy,berry?4:5,berry?4.5:/eggplant|bean|okra|cucumber|zucchini|pea|Melon/i.test(k)?10:6,fc,/strawberry/i.test(k)?'dots':/striped/i.test(k)?'stripe':'');}}}}
  c.restore();}
+ // One sheet per representative species. Stages are populated on demand.
+ const sheets=new Map();
+ function cropParts(kind,stage){
+  if(!profile(kind).components||stage<0||stage>3)return null;
+  if(!sheets.has(kind)){
+   const sheet=document.createElement('canvas');sheet.width=sheet.height=768;
+   sheets.set(kind,{sheet,stages:[]});
+  }
+  const {sheet,stages}=sheets.get(kind);
+  if(!stages[stage]){
+   const ctx=sheet.getContext('2d');
+   const parts=profile(kind).components.map((name,i)=>{
+    ctx.save();ctx.translate(i*192,stage*192);
+    ctx.beginPath();ctx.rect(0,0,192,192);ctx.clip();ctx.scale(2,2);paint(ctx,kind,stage,i);ctx.restore();
+    return {name,paint:r=>r.ctx.drawImage(sheet,i*192,stage*192,192,192,-48,-73,96,96)};
+   });
+   const trunk={...parts[2],angle:s=>s.wind*.012,children:[{...parts[3],pivot:{x:0,y:-[10,21,33,44][stage]},angle:s=>s.wind*.024}]};
+   stages[stage]={parts,tree:[parts[0],{...parts[1],angle:s=>s.wind*-.013},trunk]};
+  }
+  return stages[stage];
+ }
+ const harvestParts=new Set(['apple','grape','sunflower']);
+ function paintHarvest(ctx,kind){
+  if(!harvestParts.has(kind))return false;
+  const {parts}=cropParts(kind,3);
+  ctx.save();ctx.translate(48,73);parts[3].paint({ctx});ctx.restore();
+  return true;
+ }
+ function drawLayers(r,kind,stage,x,y,size,world,wind){
+  const layers=cropParts(kind,stage);
+  if(!layers)return false;
+  const ctx=r.ctx,scale=size/96;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  if(kind==='apple'||kind==='bonsai'){
+   const filter=['brightness(1.08)','none','sepia(.20) saturate(1.12)','saturate(.65) brightness(1.08)'][world.season];
+   if(filter&&filter!=='none')ctx.filter=filter;
+  }
+  FarmArt.paintParts(r,layers.tree,{wind});
+  ctx.restore();return true;
+ }
  function sprite(k,s){const canvas=document.createElement('canvas');canvas.width=192;canvas.height=192;const c=canvas.getContext('2d');c.scale(2,2);paint(c,k,spriteStage(k,s));return canvas;}
- return Object.freeze({profile,paint,sprite,stage,stages,spriteStage});
+ return Object.freeze({profile,paint,sprite,stage,stages,spriteStage,layeredKinds,cropParts,drawLayers,paintHarvest});
 })();

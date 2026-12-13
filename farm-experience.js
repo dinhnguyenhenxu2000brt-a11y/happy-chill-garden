@@ -40,7 +40,7 @@ const FarmFeedback=(()=>{
    const kind=typeof crop==='function'?crop(i):crop;
    const node=document.createElement('span');node.className='farm-fx';node.dataset.action=action;
    node.style.left=x+'px';node.style.top=y+'px';node.setAttribute('aria-hidden','true');
-   if(action==='harvest'&&kind)node.append(artIcon(kind,'produce'));
+   if(action==='harvest'&&kind)node.append(artIcon(kind,'harvest'));
    else for(let j=0;j<3;j++)node.append(document.createElement('i'));
    document.body.append(node);
    const frames=action==='water'?

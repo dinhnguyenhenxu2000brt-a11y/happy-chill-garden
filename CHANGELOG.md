@@ -1,3 +1,8 @@
+# Happy Chill Garden 2.18.20 — Botanical Layer System
+
+- 2.18.1–20. Tích hợp 7 giống thực vật có hình đa lớp, 5 hình sinh trưởng và chuyển động theo gió. Dùng cùng nguồn ảnh tĩnh cho giao diện, dùng lớp hoa/quả riêng cho hiệu ứng thu hoạch của 3 giống.
+- Bàn giao [Game 2.18.20](happy-chill-garden-v21820.html) và [trang xem trước thực vật](preview-botanical-v21820.html).
+
 # Happy Chill Garden 2.17.20 — Advanced Sprite Separation
 
 - Chuyển năm vật thể sang lớp thế giới và đặt gợn nước theo chiều sâu ao, giới hạn hiệu ứng suối theo biên nước.

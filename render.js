@@ -88,8 +88,14 @@ class IsoRenderer{constructor(canvas,rows=5){this.rows=rows;this.canvas=canvas;t
  if(t&&t.watered){this.poly([[a,b-24],[a+49,b],[a,b+24],[a-49,b]],'#2c4c4035')}if(t&&t.fertilized){for(let j=0;j<4;j++)this.ellipse(a-19+j*8,b+10-(j%2)*5,2,1.5,'#ecd9a5');}if(!t)continue;const q=this.cropProgress[index]=progress(t,now);
  const stage=BotanicalArt.stage(q<1&&FarmFeedback.isNew(t)?0:q);
  const art=BotanicalArt.profile(t.kind),size=stage<0?art.size:art.size*(.93+.07*q);
- const sprite=this.cropSprite(t.kind,stage);
  if(stage>=0)this.ellipse(a,b+3,9+14*q,2.5+2*q,'#405c3835');
+ if(art.components&&stage>=0){
+  const phase=now*.0018+(a+b)*.071;
+  const wind=motion&&this.zoom>=.9?(Math.sin(phase)*.73+Math.sin(phase*.63)*.27)*[.58,.86,1.3][w.weather]:0;
+  if((wind||w.season!==1&&(t.kind==='apple'||t.kind==='bonsai'))&&BotanicalArt.drawLayers(this,t.kind,stage,a,b,size,w,wind||0))continue;
+ }
+ const sprite=this.cropSprite(t.kind,stage);
+ if(art.components){c.drawImage(sprite,a-size/2,b-size*art.anchor,size,size);continue;}
  if(motion&&stage>=0){
   const phase=now*.002+index*2.39996;
   const amplitude=art.sway*(w.weather===0?.65:w.weather===1?1:1.55)*(stage===0?.5:1);

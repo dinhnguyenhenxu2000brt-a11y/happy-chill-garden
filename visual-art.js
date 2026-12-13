@@ -1,7 +1,7 @@
 const artCache=new Map();
 const inventoryKeys=Object.keys(CROPS);
 function cropArt(k,stage=3){
- const visualStage=BotanicalArt.spriteStage(k,stage),key=k+':'+visualStage;
+ const visualStage=stage==='harvest'?'harvest':BotanicalArt.spriteStage(k,stage),key=k+':'+visualStage;
  if(artCache.has(key)){
   const url=artCache.get(key);artCache.delete(key);artCache.set(key,url);return url;
  }
@@ -12,6 +12,8 @@ function cropArt(k,stage=3){
   context.fillStyle='#faf0d6';context.fillRect(20,17,56,59);
   context.drawImage(renderer.cropSprite(k,3),16,13,64,64);
   context.drawImage(renderer.cropSprite(k,-1),30,37,36,43);
+ }else if(stage==='harvest'){
+  if(!BotanicalArt.paintHarvest(context,k))return cropArt(k,'produce');
  }else context.drawImage(renderer.cropSprite(k,visualStage),0,0,96,96);
  const url=thumb.toDataURL();
  artCache.set(key,url);
