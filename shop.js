@@ -16,7 +16,7 @@ function syncShop(){
  for(const [key, {row, detail, button, title}] of shopRows){
   row.hidden=!matches(key);
   if(row.hidden)continue;
-  if(CROPS[key]&&!title.firstElementChild)title.prepend(artIcon(key));
+  if(CROPS[key]&&!title.firstElementChild)title.prepend(artIcon(key,'packet'));
   count++;
   const good=GOODS[key],local=localCrop(key), locked=key!=='fertilizer'&&!unlocked(state,key);
   const valid=validShopQuantity(key,qty), total=valid?good.cost*qty:null;

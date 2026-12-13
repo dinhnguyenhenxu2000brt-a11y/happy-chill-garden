@@ -138,7 +138,7 @@ const CropCatalog = (() => {
   node.className=isSeed?'seed-line':'shop-row stock-line';
   const text=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');
   title.textContent=crop.name;text.append(title,detail);
-  if(Object.hasOwn(CROPS,key)&&!['home','wear'].includes(row.type))node.append(artIcon(key));
+  if(Object.hasOwn(CROPS,key)&&!['home','wear'].includes(row.type))node.append(artIcon(key,isSeed||row.type==='seed'?'packet':'produce'));
   else {const icon=document.createElement('span');icon.textContent=crop.icon;node.append(icon);}
   node.append(text);
   let sell;

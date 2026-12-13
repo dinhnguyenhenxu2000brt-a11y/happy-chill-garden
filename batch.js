@@ -95,10 +95,11 @@ const BatchFarm=(()=>{
     FarmFeedback.message(check.issue||'Điều kiện đã thay đổi. Hãy xem lại các ô đã chọn.','blocked');return;
    }
    const harvest=job==='harvest'?new Map(check.ids.map(i=>[state.tiles[i].kind,state.inventory[state.tiles[i].kind]])):null;
+   const harvestKinds=harvest&&new Map(check.ids.map(i=>[i,state.tiles[i].kind]));
    const n=executeFarmBatch(state,job,crop,check.ids,limit,now);
    if(!n)return;
    const qty=harvest?[...harvest].reduce((total,[k,v])=>total+state.inventory[k]-v,0):0;
-   FarmFeedback.play(job,check.ids,harvest?.keys().next().value||crop);
+   FarmFeedback.play(job,check.ids,harvestKinds?i=>harvestKinds.get(i):crop);
    const done=job==='harvest'?'Thu '+qty+' nông sản · +'+n*10+' XP':'Đã '+names[job].toLowerCase()+' '+n+' ô';
    const reasons=new Map();
    for(const {reason} of quote.skipped)reasons.set(reason,(reasons.get(reason)||0)+1);

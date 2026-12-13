@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.11.20 — Botanical Art Evolution
+
+- 2.11.1–2.11.5 — 156 hồ sơ hình ảnh, 17 kiểu hình thái, năm trạng thái hình ảnh và điểm neo chung với ruộng.
+- 2.11.6–2.11.10 — Tách lá và củ thu hoạch, bổ sung dáng lá, nụ, quả, bông và giàn leo bằng bộ vẽ 2D hiện có.
+- 2.11.11–2.11.15 — Cây lớn dần theo tiến độ, đung đưa từ gốc tùy thời tiết, chỉ báo nước và thu hoạch, hiệu ứng nông sản theo giống vừa thu.
+- 2.11.16–2.11.20 — Xem năm trạng thái ở Bộ sưu tập, dùng ảnh chung giữa các bảng liên quan, tối ưu bộ đệm và kiểm thử HTML độc lập trên chín kích thước.
+
 # Happy Chill Garden 2.10.20 — Garden Experience
 
 - 2.10.1–2.10.5 — Giữ ô còn hợp lệ khi đổi thao tác hàng loạt, thêm chọn nhanh theo trạng thái ô và cải thiện thông tin giống, đất và báo giá Kho.

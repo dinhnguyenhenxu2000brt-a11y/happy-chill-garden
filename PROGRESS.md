@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.11.20 — Botanical Art Evolution
+
+- Hoàn thiện 2.11.1–2.11.20, đợt 3/3 của chu kỳ phát hành. [Mở game](https://dinhnguyenhenxu2000brt-a11y.github.io/happy-chill-garden/) · [Bản HTML độc lập 2.11.20](happy-chill-garden-v21120.html).
+- Chuẩn hóa 156 hồ sơ với 17 kiểu hình thái trong bộ vẽ dùng chung. Kiểm tra tự động 780 lượt dựng hình, gồm 156 ảnh trưởng thành khác nhau. Xem trực quan 15 giống đại diện. Bổ sung 0 tệp ảnh mới.
+- Năm trạng thái hình ảnh từ gieo đến trưởng thành dùng tiến trình sẵn có. Tán cây neo ở gốc, lay theo thời tiết khi bật chuyển động. Ruộng có dấu thiếu nước và dấu thu hoạch. Củ nằm dưới đất được minh họa riêng trong Kho và phản hồi khi thu hái.
+- Hạt giống có hình gói riêng. Chi tiết Bộ sưu tập xem được cả năm trạng thái. Thư viện đồ họa và thành tựu theo giống dùng sprite trưởng thành chung với ruộng.
+- Chrome đạt ở 9 kích thước mô phỏng và 4 mức zoom. Gieo và thu hoạch 30 ô, tải bản lưu cũ, lưu lại cây, xem Kho/Cửa hàng/Bộ sưu tập và chế độ giảm chuyển động đều qua kiểm thử. Bộ đệm giới hạn 96 sprite và 192 ảnh thu nhỏ. Chưa thử trên thiết bị thật hoặc đo FPS.
+
 # Happy Chill Garden 2.10.20 — Garden Experience
 
 - Hoàn thành 20 Small Update từ 2.10.1 đến 2.10.20. [Mở bản HTML 2.10.20](happy-chill-garden-v21020.html). Đây là đợt 2/3 kể từ bản phát hành 2.8.20.

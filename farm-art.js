@@ -686,7 +686,7 @@ const FarmArt = (() => {
     const center=canvas.width/2,feet=canvas.height-10;
     const {kind}=asset.ref;
     if(asset.crop){
-      c.drawImage(BotanicalArt.sprite(asset.crop,3),center-50,10,100,100);
+      c.drawImage(renderer.cropSprite(asset.crop,3),center-50,10,100,100);
     }else if(kind==='material'&&textures.has(asset.id)){
       c.drawImage(textures.get(asset.id),center-46,12,92,92);
     }else if(kind==='effect'){
@@ -715,7 +715,7 @@ const FarmArt = (() => {
       const asset=assetFor(item.value);
       if(!panel.open||!asset)return;
       level.parentElement.hidden=!asset.levels;
-      const tier=Number(level.value),size=asset.levels?.[tier-1]?.size??asset.size;
+      const tier=Number(level.value),size=asset.crop?BotanicalArt.profile(asset.crop).size:asset.levels?.[tier-1]?.size??asset.size;
       const variant=assetVariant(asset.id,Number(season.value));
       facts.textContent=asset.name+' · '+categories[asset.category]+' · '+size+' đơn vị'+
         (variant.id!==asset.id?' · '+variant.name:'')+

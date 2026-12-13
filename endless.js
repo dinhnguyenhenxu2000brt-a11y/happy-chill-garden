@@ -333,7 +333,8 @@ const Endless = (() => {
   const fragment=document.createDocumentFragment();
   slice.forEach((b,i)=>{
    const [n,done]=views[i];
-   const [row,,detail,,button]=createRow(b.icon+' '+b.label,n,b.target);
+   const [row,text,detail,,button]=createRow(b.crop?b.label:b.icon+' '+b.label,n,b.target);
+   if(b.crop)text.firstElementChild.prepend(artIcon(b.crop));
    detail.textContent=groups[b.group]+' · '+difficulty[b.difficulty]+' · '+numbers.format(Math.min(n,b.target))+
     '/'+numbers.format(b.target)+' · '+b.points+' điểm · '+status({count:n,target:b.target,done});
    button.textContent=done?'Đã nhận':'Nhận điểm';

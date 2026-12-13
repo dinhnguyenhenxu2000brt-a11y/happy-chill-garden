@@ -32,14 +32,15 @@ const FarmFeedback=(()=>{
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
   const rect=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=FarmBuildings.dock();
   const visible=ids.filter(i=>Math.floor(i/farmSlots(state))===field);
-  for(const i of visible.slice(0,action==='harvest'?1:3)){
+  for(const i of (action==='harvest'?visible:visible.slice(0,3))){
    const hit=renderer.hits.find(h=>h.index===i%farmSlots(state));
    const {x,y}=renderer.worldToClient(hit.a,hit.b,rect);
    if(x<visibleFrame.left||x>visibleFrame.right||y<visibleFrame.top||y>visibleFrame.bottom)continue;
    while(live.size>=3){const [old,animation]=live.entries().next().value;animation.cancel();old.remove();live.delete(old);}
+   const kind=typeof crop==='function'?crop(i):crop;
    const node=document.createElement('span');node.className='farm-fx';node.dataset.action=action;
    node.style.left=x+'px';node.style.top=y+'px';node.setAttribute('aria-hidden','true');
-   if(action==='harvest'&&crop)node.append(artIcon(crop));
+   if(action==='harvest'&&kind)node.append(artIcon(kind,'produce'));
    else for(let j=0;j<3;j++)node.append(document.createElement('i'));
    document.body.append(node);
    const frames=action==='water'?
@@ -55,6 +56,7 @@ const FarmFeedback=(()=>{
    live.set(node,animation);
    const done=()=>{node.remove();live.delete(node);};
    animation.finished.then(done,done);
+   if(action==='harvest')break;
   }
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});

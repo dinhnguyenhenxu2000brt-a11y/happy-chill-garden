@@ -105,7 +105,10 @@ const BotanicalEncyclopedia=(()=>{
   selected=row;
   $('collectionCatalog').hidden=true;$('collectionProfile').hidden=false;
   const {key,crop}=row, estimate=cropEconomics(key), reward=collectionReward(key);
-  $('collectionArt').replaceChildren(artIcon(key));
+  const stagePicker=$('collectionGrowth');
+  const showStage=()=>{$('collectionArt').replaceChildren(artIcon(key,Number(stagePicker.value)));};
+  stagePicker.replaceChildren(...BotanicalArt.stages.map((label,index)=>new Option(label,index-1)));
+  stagePicker.value='3';stagePicker.onchange=showStage;showStage();
   assign('collectionPlant',crop.name);
   const lore=$('collectionLore');lore.hidden=!crop.biography;lore.textContent=crop.biography||'';
   const facts=[
