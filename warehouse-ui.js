@@ -1,23 +1,26 @@
 const WarehouseSale=(()=>{
- let key='', owner, describe=null, selling=false, selected=new Map();
+ let key='',owner,describe=null,selling=false,selected=new Map(),onePreview,basketPreview;
  const current=()=>Number($('saleQty').value);
  function resetIfChanged(){
   if(owner===state)return;
-  owner=state;key='';describe=null;selected=new Map();
+  owner=state;key='';describe=null;selected=new Map();onePreview=null;basketPreview=null;
   $('stockItem').hidden=true;
  }
  function quote(items,now=Date.now()){
   return saveBlocked?null:cropSaleQuote(state,items,now);
  }
- function transact(items,confirmBatch){
+ function transact(items,confirmBatch,preview){
   if(selling)return;
-  const total=quote(items), currentState=state;
+  const quotedAt=Date.now(),day=worldAt(quotedAt).day,total=quote(items,quotedAt),currentState=state;
+  if(preview&&(preview.day!==day||preview.total!==total)){
+   setText('warehouseNotice','Phiên chợ hoặc tồn kho đã thay đổi. Xem báo giá mới trước khi bán.');sync();return;
+  }
   if(total===null)return;
   selling=true;
   try{
   if(confirmBatch&&!confirm('Bán '+items.size+' loại nông sản lấy '+money(total)+'?'))return;
   const now=Date.now();
-  if(state!==currentState||quote(items,now)!==total){
+  if(state!==currentState||worldAt(now).day!==day||quote(items,now)!==total){
    $('warehouseNotice').textContent='Báo giá hoặc tồn kho đã thay đổi. Kiểm tra lại giao dịch.';
    sync();
    return;
@@ -32,23 +35,30 @@ const WarehouseSale=(()=>{
  }
  function sync(){
   resetIfChanged();
+  const now=Date.now(),day=worldAt(now).day;
   if(describe&&!key)setText('stockItemInfo',describe());
   if(key){
    const qty=state.inventory[key];
    $('saleQty').max=qty;
-   const offer=marketCropOffer(key);
-   setText('stockItemInfo','Đang có '+qty+' · '+money(offer.unit)+'/đơn vị · '+marketPriceNames[offer.mode]+' '+offer.percent+'%');
+   const offer=marketCropOffer(key,now);
+   setText('stockItemInfo','Đang có '+qty+' · '+money(offer.unit)+'/đơn vị · '+marketPriceNames[offer.mode]+' '+offer.percent+'% giá gốc · '+(offer.mode==='standard'?'Ngày chợ thường':'Phiên đầu mùa '+SEASONS[worldAt(now).season].name));
    if($('salePriceGuide').open){
-    const festival=cropPriceOffer(key,100,{festival:HARVEST_ECONOMY.festival[1]});
-    setText('salePrices','Giá thường '+money(offer.base)+'/đơn vị. Giá theo mùa áp dụng trong báo giá hiện tại. '+
-     'Mốc lễ hội '+money(festival.unit)+'/đơn vị khi giao đúng đơn lễ hội. Đấu giá có khung '+
-     HARVEST_ECONOMY.auction.join('–')+'% và chưa có phiên giao dịch.');
+    const limits=HARVEST_ECONOMY,unit=(mode,percent)=>money(cropPriceOffer(key,100,{[mode]:percent}).unit);
+    const seasonal=SEASONS.some(season=>season.crops.includes(key));
+    setText('salePrices','Giá gốc '+money(offer.base)+'/đơn vị. Kho bán ngày thường theo giá gốc. '+(seasonal?
+     'Phiên đầu mùa: đúng mùa '+unit('seasonal',limits.seasonal[1])+'/đơn vị, trái mùa '+unit('offSeason',limits.rates.offSeason)+'/đơn vị. ':
+     'Giống này giữ giá thường trong phiên mùa vụ. ')+
+     'Đơn hội chợ làng có thể trả '+unit('festival',limits.festival[1])+'/đơn vị cho đúng nông sản yêu cầu.');
+    setText('auctionReference','Khung tham chiếu đấu giá '+limits.auction.join('–')+'%: '+
+     limits.auction.map(percent=>unit('auction',percent)).join(' đến ')+'/đơn vị. Hiện chưa có phiên đấu giá.');
    }
-   const total=quote(new Map([[key,current()]]));
+   const total=quote(new Map([[key,current()]]),now);
+   onePreview={day,total};
    setText('saleTotal',total===null?(qty?'Nhập số lượng từ 1 đến '+qty:'Kho đã hết loại này.'):'Dự kiến '+money(total));
    $('saleOne').disabled=$('saleAdd').disabled=total===null;
   }
-  const total=quote(selected);
+  const total=quote(selected,now);
+  basketPreview={day,total};
   $('saleBasket').hidden=!selected.size;
   $('saleBasketInfo').textContent=selected.size?[...selected].map(([id,n])=>CROPS[id].name+' ×'+n).join(' · ')+(total===null?' · Kiểm tra tồn kho':' · '+money(total)):'';
   $('sellSelected').disabled=total===null;
@@ -73,10 +83,10 @@ const WarehouseSale=(()=>{
    $('saleQty').value=qty?Math.max(1,Math.floor(qty/100)*percentage+Math.floor((qty%100)*percentage/100)):0;
    sync();
   };
-  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),false);};
+  $('saleOne').onclick=event=>{if(event.detail>1)return;transact(new Map([[key,current()]]),false,onePreview);};
   $('saleAdd').onclick=()=>{if(quote(new Map([[key,current()]]))!==null){selected.set(key,current());sync();}};
   $('saleClear').onclick=()=>{selected.clear();sync();};
-  $('sellSelected').onclick=()=>transact(new Map(selected),true);
+  $('sellSelected').onclick=()=>transact(new Map(selected),true,basketPreview);
   $('sell').onclick=()=>transact(new Map(Object.keys(CROPS).map(id=>[id,state.inventory[id]]).filter(([,qty])=>qty>0)),true);
  }
  return {init,sync,show};

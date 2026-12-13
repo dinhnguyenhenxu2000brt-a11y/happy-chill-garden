@@ -7,26 +7,36 @@ const SeasonalArt=(()=>{
  {sky:['#c4dbe3','#edf3ed'],grass:['#f0f5ef','#c2d7d4'],tree:['#668981','#87a7a0','#b4cbc1','#edf4ed'],detail:'#ffffffcc',water:['#d7edf0','#9abec9'],path:'#e4e3d4',petal:'#fffdf4'}];
  const lights={dawn:['#f5be9d',.15,'#819cae',.12,'Bình minh'],day:['#fff6c7',.045,'#b4c9a1',.02,'Ban ngày'],dusk:['#eeb17b',.20,'#786e9e',.14,'Hoàng hôn'],night:['#243e63',.26,'#647b96',.115,'Ban đêm']};
  const phase=h=>h<5||h>=19?'night':h<7?'dawn':h<17?'day':'dusk';
+ const morningMist=w=>w.weather===1&&(phase(w.hour)==='dawn'||(w.season===3&&w.hour===7));
  const precipitation=w=>w.weather===2?(w.season===3?'snow':'rain'):w.weather===1?'cloud':'clear';
  function ground(r,season){const p=themes[season],c=r.ctx;c.save();
  // Peripheral grass texture only: no detail over interactive planting beds.
  for(let i=0;i<90;i++){const side=i%2,x=side?830+(i*37)%150:20+(i*37)%120,y=160+(i*53)%430;if((x<240&&y>340&&y<480)||(x>740&&y>365&&y<550))continue;
   if(season===3){r.ellipse(x,y,5+i%6,2+i%3,'#ffffffa0');r.ellipse(x+4,y-1,3,1,'#eaf4f6');}
   else if(season===2){r.poly([[x-4,y],[x+1,y-3],[x+5,y],[x,y+3]],i%2?'#d99b55':'#bc8050');r.line([[x-3,y+1],[x+3,y-1]],'#93674480',.7);}
-  else {r.line([[x-3,y],[x,y-4],[x+2,y]],season===0?'#8bae74':'#719a65',1);if(i%3===0)r.ellipse(x,y-4,2,1.5,p.petal);}}
+  else {
+   r.line([[x-3,y],[x,y-4],[x+2,y]],season===0?'#8bae74':'#719a65',1);
+   if(i%3===0)r.ellipse(x,y-4,2,1.5,p.petal);
+   if(season===0&&i%7===0){
+    r.ellipse(x-2,y-5,1.8,1.3,'#ffe1e7');r.ellipse(x+2,y-5,1.8,1.3,'#ffe1e7');
+    r.ellipse(x,y-5,1,1,'#e7bc70');
+   }else if(season===1&&i%4===0)r.line([[x-4,y+2],[x+6,y+3]],'#587d4b3c',1.5);
+  }}
  c.restore();}
  function roof(r){if(r.groundSeason!==3)return;r.poly([[-68,-50],[-31,-100],[36,-70],[32,-64],[-31,-93],[-61,-44]],'#f2f8f5','#d1e4e5');r.poly([[-31,-100],[38,-101],[71,-49],[65,-50],[35,-94],[-23,-94]],'#e0eeee');}
  // Crossfade in four deterministic steps on the existing game tick.
  const FADE_MS=20000;
  function atmosphere(w,now,reduced=false){
   const light=phase(w.hour),precip=precipitation(w);
+  const seasonLength=SEASON_DAYS*WORLD_DAY,seasonAge=now%seasonLength;
+  const seasonMix=reduced||now<seasonLength?4:Math.min(4,Math.floor(seasonAge/FADE_MS*4));
   const lightMix=reduced?4:Math.min(4,Math.floor(now%(WORLD_DAY/24)/FADE_MS*4));
   const weatherMix=reduced?4:Math.min(4,Math.floor(now%WEATHER_SLOT/FADE_MS*4));
   const oldLight=lightMix<4?phase((w.hour+23)%24):light;
   const oldPrecip=weatherMix<4?precipitation(worldAt(Math.max(0,now-now%WEATHER_SLOT-1))):precip;
   return {
    light,oldLight,lightMix:oldLight===light?4:lightMix,
-   precip,oldPrecip,weatherMix:oldPrecip===precip?4:weatherMix
+   seasonMix,precip,oldPrecip,weatherMix:oldPrecip===precip?4:weatherMix
   };
  }
  function wash(c,gradient,width,height,alpha){
@@ -105,6 +115,11 @@ const SeasonalArt=(()=>{
   const compact=environmentCompact();
   const motion=typeof livingCanDraw==='function'&&livingCanDraw();
   const time=motion?now%600000/1000:null;
+  if(a.seasonMix<4){
+   const prior=themes[(w.season+3)%4];
+   wash(c,[prior.grass[0],.15,prior.sky[0],.07],width,height,1-a.seasonMix/4);
+  }
+  if(morningMist(w))wash(c,['#e9f1eb',.13,'#d5e5de',.035],width,height,1);
   if(motion)driftingClouds(c,now,width,compact,w.night);
   weatherLayer(r,a.oldPrecip,width,height,1-a.weatherMix/4,compact,time);
   weatherLayer(r,a.precip,width,height,a.weatherMix/4,compact,time);
@@ -115,5 +130,5 @@ const SeasonalArt=(()=>{
   const data={light:phase(w.hour),precip:precipitation(w),season:String(w.season)};
   for(const [key,value] of Object.entries(data))if(node.dataset[key]!==value)node.dataset[key]=value;
  }
- return {themes,phase,precipitation,atmosphere,ground,roof,light,ui,lights};
+ return {themes,phase,morningMist,precipitation,atmosphere,ground,roof,light,ui,lights};
 })();

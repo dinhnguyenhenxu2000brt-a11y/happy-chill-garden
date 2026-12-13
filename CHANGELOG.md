@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.14.20 — Seasonal Festival Evolution
+
+- 2.14.1–2.14.5 — Đồng bộ lịch bốn mùa, sắc cảnh quan, cánh hoa xuân, mặt nước mùa hạ, lá thu và bảng màu đông.
+- 2.14.6–2.14.10 — Chuyển sắc khi đổi mùa, sương bình minh, ngày đêm, lịch đếm ngược và hướng dẫn trồng 156 giống.
+- 2.14.11–2.14.15 — Lịch hội chợ theo ngày Game, trang trí tự bật và tắt, báo giá Kho theo phiên và chặn giao dịch quá hạn. Đấu giá dùng khung tham chiếu hiện có.
+- 2.14.16–2.14.20 — Đồng bộ bối cảnh mùa vụ với nhiệm vụ và huy hiệu, thông báo theo mốc, kiểm thử giao dịch, bản lưu và kích thước mô phỏng. Phiên đấu giá chưa tồn tại để kiểm thử giao dịch.
+
 # Happy Chill Garden 2.13.20 — Home & Character Evolution
 
 - 2.13.1–2.13.5 — Năm biến thể Nhà trên ruộng, chi tiết ngoại thất, ánh đèn và đồng bộ tên Nhà với hồ sơ.

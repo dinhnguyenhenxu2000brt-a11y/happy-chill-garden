@@ -72,6 +72,16 @@ function syncAtlasEnvironment(now=Date.now()){
   clipAtlasTrees();
  }
  const phase=SeasonalArt.phase(world.hour),weather=SeasonalArt.precipitation(world);
+ const festival=String(festivalWindowAt(now).active),mist=String(SeasonalArt.morningMist(world));
+ if(root.dataset.festival!==festival)root.dataset.festival=festival;
+ if(root.dataset.mist!==mist)root.dataset.mist=mist;
+ const {seasonMix}=SeasonalArt.atmosphere(world,now,environmentReducedMotion());
+ const mixKey=world.season+':'+seasonMix;
+ if(root.dataset.seasonMix!==mixKey){
+  root.dataset.seasonMix=mixKey;
+  const prior=SeasonalArt.themes[(world.season+3)%4].grass[0];
+  root.style.setProperty('--atlas-season-wash',prior+['26','1d','13','0a','00'][seasonMix]);
+ }
  if(root.dataset.phase!==phase)root.dataset.phase=phase;
  if(root.dataset.weather!==weather)root.dataset.weather=weather;
  const label=SEASONS[world.season].name+' · '+SeasonalArt.lights[phase][4]+' · '+worldWeatherLabel(world);

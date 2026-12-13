@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.14.20 — Seasonal Festival Evolution
+
+- Bàn giao 2.14.1–2.14.20, đợt 3/3. [Mở Game](https://dinhnguyenhenxu2000brt-a11y.github.io/happy-chill-garden/) · [HTML độc lập 2.14.20](happy-chill-garden-v21420.html).
+- Dùng lịch Game chung cho bốn mùa, sương sáng, tuyết khi mưa mùa đông, ánh sáng ngày đêm, giống, lịch chợ và tiến trình. Cờ và đèn hội chợ hiện đúng lịch, không dựng lại bản đồ khi phiên đóng.
+- Kho báo giá hiện tại, mốc đúng mùa và trái mùa, cùng điều kiện giao đơn hội chợ. Kiểm tra lại ngày và tồn kho trước khi ghi giao dịch. Giữ công thức, hệ số và thời gian hiện có.
+- Chrome đạt trên 9 kích thước mô phỏng ở trang Game và HTML độc lập. Kiểm tra 156 giống, bốn mùa, chặn giá hết hạn và giao dịch lặp, giữ tiến độ nhiệm vụ ba tầng, huy hiệu và dữ liệu sau tải lại.
+- Đấu giá hiện có khung giá tham chiếu 101–200% và chưa có phiên giao dịch. Phần giao dịch đấu giá trong 2.14.15 và kiểm thử giao dịch đó trong 2.14.20 chưa áp dụng. Chưa thử trên thiết bị thật hoặc đo FPS.
+
 # Happy Chill Garden 2.13.20 — Home & Character Evolution
 
 - Hoàn thiện 2.13.1–2.13.20, đợt 2/3 kể từ 2.11.20. [Mở Game 2.13.20 bằng HTML độc lập](happy-chill-garden-v21320.html).

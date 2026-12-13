@@ -222,6 +222,7 @@ const CropCatalog = (() => {
    if(preview.dataset.crop!==key){preview.dataset.crop=key;preview.replaceChildren(artIcon(key));}
    const info=(key===kind?'Đang chọn trồng · ':'Đang xem · ')+stock(state,key)+' hạt trong Kho · '+money(crop.cost)+'/hạt · '+crop.seconds+' giây · '+badges[rarity(key)]+
     (unlocked(state,key)?'':' · '+(!crop.heritage&&!crop.ultra?'Cần cấp '+(crop.level||1):'Cần mở khóa giống ở địa phương'));
+   setText('seedSeasonHint',cropSeasonGuidance(key,now));
    if($('seedPreviewName').textContent!==crop.name)$('seedPreviewName').textContent=crop.name;
    if($('seedPreviewInfo').textContent!==info)$('seedPreviewInfo').textContent=info;
    $('seedConfirm').disabled=!unlocked(state,key);

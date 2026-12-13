@@ -78,7 +78,8 @@ function drawLivingGround(r,w,now){
   const size=4+Math.sin(mix*Math.PI)*9;
   FarmArt.waterRipple(r,x+dx*mix,y+dy*mix,size,w.night);
   if(w.weather===2&&i%3===0)r.ellipse(x-dx*.45,y-dy*.25,2+mix*6,.65,'#d9f2ed58');
-  if(!compact&&i%3===1)r.line([[x+dx*mix-3,y+dy*mix+4],[x+dx*mix+2,y+dy*mix+3],[x+dx*mix+7,y+dy*mix+5]],'#e8f6df63',1);
+  if(!compact&&i%3===1)r.line([[x+dx*mix-3,y+dy*mix+4],[x+dx*mix+2,y+dy*mix+3],[x+dx*mix+7,y+dy*mix+5]],
+   w.season===1&&!w.night&&w.weather===0?'#ffedc88c':w.season===3?'#e0f6fc76':'#e8f6df63',1);
  }
  const pondX=306,pondY=542;
  if(visible(pondX,pondY,20)){
@@ -88,7 +89,10 @@ function drawLivingGround(r,w,now){
  if((w.season===0||w.season===2)&&!w.night){
   for(let i=0;i<(compact?3:6);i++){
    const x=103+(time*8+i*15)%125,y=171+i*19+Math.sin(time+i)*7;
-   if(visible(x,y))r.ellipse(x,y,2.7,1.2,w.season===0?'#f4bdc6a0':'#c68e54a8');
+   if(!visible(x,y))continue;
+   if(w.season===0){
+    r.ellipse(x,y,2.7,1.2,'#f4bdc6a0');r.ellipse(x+1.5,y-1.2,1.7,1,'#ffedf1a0');
+   }else r.poly([[x-3,y],[x+1,y-2],[x+4,y],[x,y+2]],'#c68e54a8');
   }
  }
 }
@@ -143,7 +147,17 @@ function livingRegionArt(id,season=1,appearance){const [grass,light,mode,accent]
  add(83,sceneHouse(485,83,.83,mode==='alpine'?'#8ea6b7':'#b58061'));add(124,sceneHouse(416,124,.75,'#83a9a8'));if(mode!=='market'&&mode!=='silk')add(218,sceneHouse(505,218,.65,'#bd9871'));
  for(const [x,y] of [[356,163],[475,233]])add(y,sceneLantern(x,y));
  add(244,`<g class="living-walker" transform="translate(339 244)"><g>${appearance?avatarSVG(appearance).replace('<svg ','<svg data-player x="-17" y="-42" width="34" height="44" '):'<ellipse cy="3" rx="9" ry="4" fill="#48674733"/><path d="M-3 -7l-2 10M3 -7l2 10" stroke="#65584b" stroke-width="3"/><rect x="-6" y="-20" width="12" height="16" rx="5" fill="#b78b70"/><circle cy="-24" r="6" fill="#efcfa8"/><path d="M-9 -28H9" stroke="#957351" stroke-width="4"/>'}</g></g>`);
- out+=objects.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');out+=`<g class="living-bird" fill="none" stroke="#59796c" stroke-width="1.8" stroke-linecap="round"><path d="M245 37q6 -5 12 0q6 -5 12 0M280 28q5 -4 10 0q5 -4 10 0"/></g></svg>`;return out;}
+ out+=objects.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
+ if(id==='village')out+=festivalBunting(331,192);
+ out+=`<g class="living-bird" fill="none" stroke="#59796c" stroke-width="1.8" stroke-linecap="round"><path d="M245 37q6 -5 12 0q6 -5 12 0M280 28q5 -4 10 0q5 -4 10 0"/></g></svg>`;return out;}
+function festivalBunting(x,y){
+ const flags=['#cf826d','#e4b858','#6ca693','#a795bc'];
+ return `<g class="atlas-festival" transform="translate(${x} ${y})">
+ <path d="M-43 21v-43m86 43v-43M-43 -20Q0 3 43 -20" fill="none" stroke="#81674d" stroke-width="2.7"/>
+ <g class="festival-flags">${flags.map((color,i)=>`<path d="M${-36+i*19} ${-17+(i===1||i===2?7:0)}l14 4-8 10Z" fill="${color}" stroke="#fff1cc" stroke-width=".75"/>`).join('')}</g>
+ <ellipse cx="-43" cy="-21" rx="4.5" ry="6" fill="#ffe0a1"/><ellipse cx="43" cy="-21" rx="4.5" ry="6" fill="#ffe0a1"/>
+ </g>`;
+}
 function atlasLandscape(season){
  const p=SeasonalArt.themes[season],cold=season===3;
  const river='M633 -40C616 41 557 97 563 186S607 285 572 352S578 459 626 524S615 632 560 721';
@@ -221,6 +235,7 @@ function atlasLandscape(season){
  <g class="atlas-roads">${mark(roads,'#977e53',20,'opacity=".38"')}${mark(roads,p.path,16)}${mark(roads,'#faf1d7',1.4,'stroke-dasharray="2 8" opacity=".68"')}</g>
  <g class="atlas-water"><path d="M541 520Q496 517 471 550T486 607Q527 616 577 588T624 537Z" fill="url(#valley-stream)" stroke="${p.grass[0]}" stroke-width="8"/>${mark(river,p.grass[0],66)}${mark(river,'url(#valley-stream)',55)}${mark(river,'#f0ffec',41,'opacity=".13"')}${mark(river,'#e4f7ef',2.3,'stroke-dasharray="21 47 9 32" class="living-water" opacity=".74"')}${waterRipples}</g>
  <g class="atlas-structures">${bridges.map(bridge).join('')}${objects.sort((a,b)=>a[0]-b[0]).map(([,svg])=>svg).join('')}</g>
+ ${festivalBunting(428,404)}
  <g class="living-clouds atlas-clouds" fill="#fcf9e6"><ellipse cx="210" cy="78" rx="57" ry="14"/><ellipse cx="685" cy="216" rx="53" ry="12"/><ellipse cx="916" cy="83" rx="63" ry="14"/></g>
  <g class="atlas-precip">${drift}</g>${season===0||season===2?`<g class="atlas-drift">${leaves}</g>`:''}
  </svg>`;
@@ -234,6 +249,10 @@ function syncLivingRegion(now=Date.now()){
   node.innerHTML=livingRegionArt(id,w.season,appearance);
  }
  SeasonalArt.ui(node,w);
+ if(id==='village'){
+  const festival=String(festivalWindowAt(now).active);
+  if(node.dataset.festival!==festival)node.dataset.festival=festival;
+ }else if(node.dataset.festival)delete node.dataset.festival;
  const name=REGIONS.find(v=>v.id===id).name,phase=SeasonalArt.lights[SeasonalArt.phase(w.hour)][4];
  setText('livingRegionInfo',name+' · '+SEASONS[w.season].name+' · '+phase+' · '+worldWeatherLabel(w));
 }

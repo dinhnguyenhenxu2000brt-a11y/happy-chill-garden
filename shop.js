@@ -6,7 +6,7 @@ function buyGoods(s,k,q){if(!Object.prototype.hasOwnProperty.call(GOODS,k)||!val
 function fertilize(s,i,now=Date.now()){if(!plotLive(s,i))return 'Đất chưa thể canh tác.';const t=s.tiles[i];if(!t)return 'Ô đất chưa có cây.';if(progress(t,now)>=1)return 'Cây đã chín.';if(t.fertilized)return 'Cây đã được bón phân.';if(!stock(s,'fertilizer'))return 'Hết phân bón. Hãy mua trong cửa hàng.';s.supplies.fertilizer--;t.fertilized=true;soilFeed(s,i);t.start-=CROPS[t.kind].seconds*200;if(typeof recordFarmProgress==='function')recordFarmProgress(s,'fertilize',1,'',now);return 'Đã bón phân · giảm 20% thời gian sinh trưởng.';}
 const shopRows=new Map();
 let shopBuying=false;
-function syncShop(){
+function syncShop(now=Date.now()){
  if(!$('shop').open)return;
  if(!shopRows.size)buildShopRows();
  CropCatalog.shopEconomy();
@@ -20,7 +20,7 @@ function syncShop(){
   count++;
   const good=GOODS[key],local=localCrop(key), locked=key!=='fertilizer'&&!unlocked(state,key);
   const valid=validShopQuantity(key,qty), total=valid?good.cost*qty:null;
-  const info='Trong kho: '+stock(state,key)+' · '+money(good.cost)+'/đơn vị';
+  const info='Trong kho: '+stock(state,key)+' · '+money(good.cost)+'/đơn vị'+(CROPS[key]?' · '+cropSeasonGuidance(key,now):'');
   const label=locked?'Cấp '+CROPS[key].level:local?'Mua tại '+REGIONS.find(r=>r.id===CROPS[key].region).name:
    total===null?'Số lượng không hợp lệ':'Mua '+qty+' · '+money(total);
   if(detail.textContent!==info)detail.textContent=info;

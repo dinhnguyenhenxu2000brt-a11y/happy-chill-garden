@@ -117,6 +117,7 @@ const BotanicalEncyclopedia=(()=>{
    ['Mùa được tăng tốc',row.seasons.map(id=>SEASONS[id].name).join(', ')||'Không có mùa ưu tiên'],
    ['Mở khóa','Cấp '+(crop.level||1)+(localCrop(key)?' · Khám phá '+row.region:'')],
    ['Sinh trưởng cơ bản',crop.seconds+' giây/lần hái'],
+   ['Ưu đãi đúng mùa',row.seasons.length?'Giảm 10% thời gian khi bắt đầu chu kỳ. Điều kiện sinh cảnh vẫn áp dụng.':'Dùng thời gian sinh trưởng cơ bản.'],
    ['Sản lượng cơ bản',estimate.yieldEstimate.toLocaleString('vi-VN',{maximumFractionDigits:2})+' đơn vị trung bình/cả vòng đời'],
    ['Giá hạt',money(crop.cost)],['Giá gốc',money(crop.price)+'/đơn vị'],
    ['Lợi nhuận dự kiến',money(estimate.profit)+'/cả vòng đời, chưa tính chăm sóc và thưởng đất'],
