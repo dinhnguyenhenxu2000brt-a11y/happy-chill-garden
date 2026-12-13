@@ -372,3 +372,26 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 @media(max-width:480px){.shell>header{border-radius:16px}.panel>summary,.world button{min-height:44px}}
 
 .collection-growth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px 12px;font-size:.85rem}.collection-growth select{min-height:44px;max-width:100%}#collectionArt .crop-art{width:72px;height:72px}#endlessBadgeList .crop-art{width:28px;height:28px}
+
+.home-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:7px}
+#homePanel .home-actions[hidden]{display:none}
+.home-actions button,#homeInspect{min-height:44px;max-width:100%;white-space:normal}
+#homeInspect[aria-pressed=true]{background:#e0ebd1;border-color:#5f8869}
+#homeRoomArt{overscroll-behavior:contain}
+#homeRoomArt[data-zoom=true]{overflow:auto;max-height:min(62dvh,440px)}
+#homeRoomArt[data-zoom=true]>svg{width:155%;max-width:none}
+#homePanel .home-window-light,#homePanel .home-lamp-glow{opacity:0;transition:opacity .6s ease}
+#homePanel[data-phase=dawn] .home-window-light{opacity:.32}
+#homePanel[data-phase=dusk] .home-window-light{opacity:.63}
+#homePanel[data-phase=night] .home-window-light{opacity:.72}
+#homePanel:is([data-phase=dusk],[data-phase=night]) .home-lamp-glow{opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+ .living-home-motion #homeRoomArt .home-leaves{transform-origin:0 -25px;animation:home-leaf-sway 5s ease-in-out infinite alternate}
+ .living-home-motion #homeRoomArt .home-lamp-glow{animation:home-lamp-pulse 4.8s ease-in-out infinite}
+ :is(.living-avatar-motion #characterArt,.living-home-motion #homeAvatar) .avatar-hair-back{transform-origin:60px 35px;animation:home-leaf-sway 5.4s ease-in-out infinite alternate}
+ @keyframes home-leaf-sway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+ @keyframes home-lamp-pulse{50%{fill-opacity:.55}}
+}
+@media(prefers-reduced-motion:reduce){
+ #homePanel .home-window-light,#homePanel .home-lamp-glow{transition:none}
+}

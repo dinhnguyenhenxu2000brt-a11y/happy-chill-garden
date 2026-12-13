@@ -603,6 +603,36 @@ const FarmArt = (() => {
     }else if(asset?.category==='tree')r.tree(x,y,size/146);
     else r.flower(x,y);
   }
+  function homeFacade(r,x,y,size,tier,w,motion,now){
+    const c=r.ctx,unit=size/150;
+    c.save();c.translate(x,y);c.scale(unit,unit);
+    r.poly([[-28,-8],[-9,-16],[7,-8],[-13,1]],'#c7b799','#7e775e');
+    r.line([[-24,-6],[-13,0],[5,-8]],'#e8d9b8',1.4);
+    if(tier>=2){
+      r.poly([[-31,-26],[-20,-31],[-5,-24],[-16,-18]],'#b69062','#856246');
+      r.line([[-27,-21],[-27,-10],[-13,-15],[-13,-19]],'#8e7557',1.8);
+    }
+    if(tier>=4){
+      r.poly([[-33,-27],[-12,-37],[11,-27],[-10,-16]],tier===5?'#668e8e':'#a88672','#5e675b');
+      r.line([[-30,-24],[-30,-8]],'#ead1a6',2.7);
+      r.line([[-10,-17],[-10,1]],'#ead1a6',2.7);
+    }
+    if(tier===5){
+      r.poly([[-13,-70],[2,-77],[11,-68],[-5,-60]],'#d9c7a2','#7c7862');
+      r.poly([[-17,-72],[-5,-85],[6,-81],[3,-74],[-10,-65]],'#5e7e87','#54656a');
+      r.poly([[-9,-72],[-3,-75],[-3,-68],[-9,-65]],'#b9d4c7','#e6d8b9');
+    }
+    const phase=SeasonalArt.phase(w.hour),night=phase==='dusk'||phase==='night';
+    if(night){
+      const alpha=motion?.54+Math.sin(now/1050)*.08:.62;
+      c.globalAlpha=alpha;
+      r.ellipse(19,-29,12,7,'#ffe5a1');
+      r.poly([[14,-29],[22,-32],[22,-26],[14,-22]],'#ffdf9c');
+      if(tier>=2)lampGlow(r,-29,-26);
+    }
+    c.restore();
+  }
+
   function drawObject(r,object,w,now,motion){
     const {type,assetId,x,y,size,flip,anchor,tier}=object,c=r.ctx;
     const asset=assetFor(assetId);
@@ -630,10 +660,19 @@ const FarmArt = (() => {
       const tint=asset.levels?.[(tier||1)-1]?.tint||asset.tint;
       c.save();
       if(tint)c.filter+=' '+tint;
+      if(assetId==='home'&&tier>=3){
+        stamp(c,'home',x-37,y-10,size*.64);
+        if(tier===5)stamp(c,'home',x-20,y-43,size*.62);
+      }
       stamp(c,assetId,x,y,size,flip,anchor);
       c.restore();
       if(assetId==='home'){
-        if(tier>=2)stamp(c,'meadow-flowers',x-45,y-2,38);
+        homeFacade(r,x,y,size,tier||1,w,motion,now);
+        if(tier>=2){
+          c.save();c.translate(x-45,y-2);
+          if(motion)c.transform(1,0,Math.sin(now/810)*.036*(w.weather===2?1.45:1),1,0,0);
+          stamp(c,'meadow-flowers',0,0,38);c.restore();
+        }
         if(tier>=3)stamp(c,'meadow-flowers',x+43,y+1,34,true);
         if(tier>=4)stamp(c,'stepping-stones',x-52,y+8,51);
         if(tier>=5)stamp(c,'rocks',x+47,y+11,56);
@@ -665,7 +704,13 @@ const FarmArt = (() => {
     c.scale(1+breath*.009,1-breath*.012);
     const tilt=action==='plant' ? .11 : action==='water' ? .085 : action==='harvest' ? -.055 : 0;
     c.rotate(step*.012+pose*tilt);
-    stamp(c,'resident',0,-Math.abs(step)*1.45,assetFor('resident').size,flip);
+    const sprite=CharacterArt.farmSprite(CharacterCore.get(state));
+    const size=assetFor('resident').size;
+    if(sprite){
+      if(flip)c.scale(-1,1);
+      const height=size*.83;
+      c.drawImage(sprite,-height*120/156/2,-height*141/156-Math.abs(step)*1.45,height*120/156,height);
+    }else stamp(c,'resident',0,-Math.abs(step)*1.45,size,flip);
     c.restore();
     const d=flip?-1:1;
     if(action==='water'){
@@ -679,7 +724,7 @@ const FarmArt = (() => {
 
   function drawPreview(canvas,asset,season,tier){
     const c=canvas.getContext('2d');
-    const w={season,night:false};
+    const w={season,hour:11,night:false};
     const r=Object.create(renderer);
     r.ctx=c;r.groundSeason=season;
     c.clearRect(0,0,canvas.width,canvas.height);

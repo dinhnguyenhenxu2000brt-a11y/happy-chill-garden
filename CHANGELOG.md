@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.13.20 — Home & Character Evolution
+
+- 2.13.1–2.13.5 — Năm biến thể Nhà trên ruộng, chi tiết ngoại thất, ánh đèn và đồng bộ tên Nhà với hồ sơ.
+- 2.13.6–2.13.10 — Làm rõ vật liệu phòng và hình dáng nội thất. Xem trước sàn/tường, vị trí đặt và vị trí chuyển, hỗ trợ xác nhận, hủy và phóng to phòng.
+- 2.13.11–2.13.15 — Tinh chỉnh chiều sâu Avatar, chuyển động tóc, ảnh Tủ đồ theo ngoại hình và phân biệt xem trước với trang bị đã lưu.
+- 2.13.16–2.13.20 — Đồng bộ ngoại hình ở bốn ngữ cảnh, chỉnh hướng cử chỉ canh tác, giới hạn bộ đệm và kiểm thử tương thích bản lưu.
+
 # Happy Chill Garden 2.12.20 — Green Valley Evolution
 
 - 2.12.1–2.12.5 — Địa hình nhiều lớp, nước, đường, bóng đổ và khung nhìn phủ kín, dùng hình vẽ có sẵn theo đúng tỷ lệ.

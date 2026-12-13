@@ -27,7 +27,7 @@ const FarmFeedback=(()=>{
   previousState=s;previousLevel=level;
  }
  function play(action,ids,crop){
-  if(ids.length&&typeof livingReact==='function')livingReact(action);
+  if(ids.length&&typeof livingReact==='function')livingReact(action,ids);
   if(action==='plant')for(const i of ids){const t=state.tiles[i];if(t)planted.set(t,performance.now());}
   if(reduced.matches||document.hidden||$('farmArea').hidden||!Element.prototype.animate)return;
   const rect=renderer.viewRect(),visibleFrame=$('farm').getBoundingClientRect(),dock=FarmBuildings.dock();

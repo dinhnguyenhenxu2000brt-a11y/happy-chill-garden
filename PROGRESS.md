@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.13.20 — Home & Character Evolution
+
+- Hoàn thiện 2.13.1–2.13.20, đợt 2/3 kể từ 2.11.20. [Mở Game 2.13.20 bằng HTML độc lập](happy-chill-garden-v21320.html).
+- Năm cấp Nhà dùng biến thể từ Atlas và cùng bộ minh họa bằng mã. Bậc thềm, mái che, nhà phụ, hiên và ô cửa mái phân biệt các cấp. Cửa sổ và đèn đổi theo ngày đêm. Không thêm tệp ảnh độc lập hoặc hồ sơ tài nguyên.
+- Sáu không gian giữ nguyên quyền mở và bố cục. Người chơi có thể phóng to phòng, xem trước sàn/tường, đặt hoặc di chuyển theo ô rồi xác nhận, xoay, thu hồi và hủy. Phần nền tĩnh dùng lại bộ đệm giới hạn.
+- Avatar đã lưu được dùng trên ruộng, tại Nhà, ở hồ sơ nhân vật và bản đồ địa phương. Xem thử trang phục và phụ kiện giữ riêng trong Tủ đồ. Dùng lại SVG nhiều lớp và vòng hoạt ảnh khi gieo, tưới, thu hoạch.
+- Chrome đạt ở chín kích thước mô phỏng trên trang Game và HTML độc lập. Kiểm tra quyền sở hữu, bản lưu Nhà v1, bố cục và ngoại hình sau khi tải lại. Chưa thử trên thiết bị thật, đo FPS hoặc thêm bộ khung hình thao tác riêng.
+
 # Happy Chill Garden 2.12.20 — Green Valley Evolution
 
 - Hoàn thiện 2.12.1–2.12.20, đợt 1/3 kể từ 2.11.20. [Mở Game 2.12.20 bằng HTML độc lập](happy-chill-garden-v21220.html).
