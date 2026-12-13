@@ -1,3 +1,11 @@
+# Happy Chill Garden 2.12.20 — Green Valley Evolution
+
+- Hoàn thiện 2.12.1–2.12.20, đợt 1/3 kể từ 2.11.20. [Mở Game 2.12.20 bằng HTML độc lập](happy-chill-garden-v21220.html).
+- Nâng cấp 16/16 địa danh hiện có với 12 mô hình công trình dùng hình vẽ sẵn. Địa hình, đường, hai cầu, sông hồ, cây cỏ và nhãn dùng các lớp riêng với phối cảnh giữ đúng tỷ lệ trên màn hình dọc và ngang.
+- Gió, dòng nước, mây, ánh đèn, mưa, tuyết và sắc thái bốn mùa dùng thời gian Game. Lớp phong cảnh chỉ tạo lại khi đổi mùa. Vùng khuất và chế độ giảm chuyển động hạn chế hoạt ảnh.
+- Kéo ở 100%, zoom đến 250%, hỗ trợ chuột, cảm ứng, hai ngón, bàn phím và nút về trung tâm. Nút địa danh giữ vùng chạm 44 px và phân biệt đang khóa, chưa khám phá và đã khám phá. Quay lại từ ruộng hoặc chợ giữ khung nhìn.
+- Kiểm thử Chrome trên chín kích thước mô phỏng, cả trang Game và HTML độc lập. Kiểm tra 16 vùng chạm, bốn mùa, mưa/tuyết, ưu đãi khám phá một lần và dữ liệu của bản lưu cũ. Chưa thử trên thiết bị thật hoặc đo FPS.
+
 # Happy Chill Garden 2.11.20 — Botanical Art Evolution
 
 - Hoàn thiện 2.11.1–2.11.20, đợt 3/3 của chu kỳ phát hành. [Mở game](https://dinhnguyenhenxu2000brt-a11y.github.io/happy-chill-garden/) · [Bản HTML độc lập 2.11.20](happy-chill-garden-v21120.html).

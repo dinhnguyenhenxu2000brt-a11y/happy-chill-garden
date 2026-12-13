@@ -1,3 +1,10 @@
+# Happy Chill Garden 2.12.20 — Green Valley Evolution
+
+- 2.12.1–2.12.5 — Địa hình nhiều lớp, nước, đường, bóng đổ và khung nhìn phủ kín, dùng hình vẽ có sẵn theo đúng tỷ lệ.
+- 2.12.6–2.12.10 — Minh họa 16 địa danh, nối tuyến đường và cầu, đồng bộ điểm bấm, trạng thái khám phá và điều hướng.
+- 2.12.11–2.12.15 — Cây, nước và khí quyển chuyển động theo gió, bốn mùa và ngày đêm. Làm dịu lớp phủ ban đêm để giữ nhãn dễ đọc.
+- 2.12.16–2.12.20 — Camera kéo được ở 100%, vuốt, zoom hai ngón và bàn phím. Dừng hoạt ảnh ngoài khung và kiểm thử chín kích thước với bản lưu cũ.
+
 # Happy Chill Garden 2.11.20 — Botanical Art Evolution
 
 - 2.11.1–2.11.5 — 156 hồ sơ hình ảnh, 17 kiểu hình thái, năm trạng thái hình ảnh và điểm neo chung với ruộng.

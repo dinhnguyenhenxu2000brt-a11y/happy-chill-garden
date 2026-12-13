@@ -138,7 +138,87 @@ function livingRegionArt(id,season=1){const [grass,light,mode,accent]=REGION_SCE
  for(const [x,y] of [[356,163],[475,233]])add(y,sceneLantern(x,y));
  add(244,`<g class="living-walker" transform="translate(339 244)"><g><ellipse cy="3" rx="9" ry="4" fill="#48674733"/><path d="M-3 -7l-2 10M3 -7l2 10" stroke="#65584b" stroke-width="3"/><rect x="-6" y="-20" width="12" height="16" rx="5" fill="#b78b70"/><circle cy="-24" r="6" fill="#efcfa8"/><path d="M-9 -28H9" stroke="#957351" stroke-width="4"/></g></g>`);
  out+=objects.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');out+=`<g class="living-bird" fill="none" stroke="#59796c" stroke-width="1.8" stroke-linecap="round"><path d="M245 37q6 -5 12 0q6 -5 12 0M280 28q5 -4 10 0q5 -4 10 0"/></g></svg>`;return out;}
-function atlasLandscape(){let out='<svg viewBox="0 0 400 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="360" fill="#c9d5aa"/><path d="M0 90L70 8 135 83 183 17 265 91 333 18 400 66V0H0Z" fill="#8ca8a1"/><path d="M-15 321Q100 245 151 266T267 178Q310 119 420 116L420 164Q341 157 299 223T159 304Q83 291 -15 356Z" fill="#8abdc2" stroke="#e2e6c7" stroke-width="5"/><path class="living-water" d="M-8 331Q93 265 144 285T271 201Q335 148 410 139" fill="none" stroke="#ecf9ea" opacity=".65" stroke-width="2" stroke-dasharray="12 24"/><g class="living-clouds" fill="#f7f6e5" opacity=".45"><ellipse cx="94" cy="56" rx="31" ry="8"/><ellipse cx="301" cy="71" rx="38" ry="9"/></g><path d="M37 36Q127 76 173 155T350 322M37 323Q124 221 207 187T365 32" stroke="#e7d3a9" stroke-width="14" fill="none"/>';for(let i=0;i<17;i++){const x=12+(i*71)%374,y=47+(i*59)%290;out+=sceneTree(x,y,.38,'',1);}return out+'</svg>';}
+function atlasLandscape(season){
+ const p=SeasonalArt.themes[season],cold=season===3;
+ const river='M633 -40C616 41 557 97 563 186S607 285 572 352S578 459 626 524S615 632 560 721';
+ const roads='M96 240Q146 184 241 169Q321 169 392 122Q468 116 513 163M241 169Q262 239 369 289L583 289Q675 283 757 273T921 331M185 438Q218 371 369 289Q430 341 428 430L611 507Q703 519 774 512T913 456M96 574Q141 530 185 438M270 591Q318 527 428 430M463 613Q498 567 611 507M698 609Q722 565 774 512M757 273Q800 227 878 153M921 331Q931 382 913 456';
+ const bridges=[[583,289,-3],[611,507,19]];
+ const mark=(d,stroke,width,extra='')=>`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+ const tree=(x,y,scale,fruit='')=>{
+  const svg=sceneTree(x,y,scale,fruit,season);
+  return scale>=.69||Math.round(x+y)%5===0?svg.replace('class="living-tree"',`class="living-tree" data-atlas-x="${x}" data-atlas-y="${y}"`):svg.replace('class="living-tree"','');
+ };
+ const terrace=(x,y,w,h)=>`<path d="M${x-w} ${y}l${w} ${-h} ${w} ${h} ${-w} ${h}Z" fill="${p.grass[1]}" stroke="${p.grass[0]}" stroke-width="3"/>`;
+ let ground='';
+ for(let i=0;i<108;i++){
+  const x=(23+i*173)%1000,y=(21+i*107)%680;
+  ground+=cold?`<ellipse cx="${x}" cy="${y}" rx="${3+i%6}" ry="2" fill="${p.detail}"/>`:
+   mark(`M${x-4} ${y}q3 -6 4 0q2 -6 5 -2`,i%3?p.tree[1]:p.petal,1.4,'opacity=".42"');
+ }
+ const accents=[[65,195,21],[235,306,30],[350,401,34],[475,476,27],[692,317,37],[861,430,26],[705,568,20],[166,616,30],[315,523,22]];
+ ground+=accents.map(([x,y,r],i)=>`<g transform="translate(${x} ${y})">
+ <ellipse rx="${r}" ry="${Math.round(r*.37)}" fill="${p.tree[2]}" opacity=".43"/>
+ <ellipse cx="-6" cy="-3" rx="${Math.round(r*.63)}" ry="${Math.round(r*.25)}" fill="${p.grass[0]}" opacity=".55"/>
+ ${[-1,0,1].map(j=>`<path d="M${j*r*.58-7} ${j-2}q5 -7 13 0m-8 4q3 -3 7 -1" fill="none" stroke="${cold?'#fffdf8':p.tree[1]}" stroke-width="1.4" opacity=".65"/>`).join('')}
+ ${i%2?`<circle cx="8" cy="1" r="2.7" fill="${p.petal}"/>`:''}</g>`).join('');
+ const objects=[];
+ const add=(depth,art)=>objects.push([depth,art]);
+ for(const [cx,cy,n] of [[52,115,8],[134,326,7],[329,216,9],[464,264,8],[706,106,8],[834,210,6],[893,573,9],[61,476,9],[363,665,8],[766,398,9],[944,641,7]]){
+  for(let i=0;i<n;i++){
+   const x=cx+(i*37)%84-42,y=cy+(i*25)%63-31;
+   if(Object.values(ATLAS_POS).some(([px,py])=>Math.hypot(px-x,py-y)<54))continue;
+   add(y,tree(x,y,.38+(i%5)*.06));
+  }
+ }
+ for(const [id,[x,y]] of Object.entries(ATLAS_POS)){
+  const [, ,mode,accent]=REGION_SCENES[id];
+  const foot=y-15;
+  let art='';
+  switch(mode){
+   case 'alpine':
+    art=`<path d="M${x-63} ${foot+3}l41 -66 20 21 25 -48 34 93Z" fill="#899f9a" stroke="#637f75" stroke-width="2"/><path d="M${x-37} ${foot-29}l15 -34 16 18-12 -3-10 9ZM${x+10} ${foot-64}l13 -23 14 38-15 -13-8 5Z" fill="#f0f3e2"/>`;break;
+   case 'forest':
+    art=tree(x-24,foot-9,.79)+tree(x+22,foot-7,.89)+tree(x-4,foot+4,.96);break;
+   case 'salt':
+    art=[[-22,-23],[12,-33],[-5,-4],[29,-15]].map(([dx,dy],i)=>`<path d="M${x+dx-20} ${foot+dy}l20 -10 21 11-20 11Z" fill="${i%2?'#a4c8bc':'#dde5ce'}" stroke="#779d8d" stroke-width="2"/>`).join('');break;
+   case 'terrace':
+   case 'tea':
+    art=[-43,-27,-10].map((dy,i)=>terrace(x+i*6,foot+dy,43+i*6,16)).join('')+
+     sceneHouse(x+30,foot-19,.42,mode==='tea'?'#668a80':'#626f79');break;
+   case 'market':
+   case 'silk':
+    art=sceneHouse(x-30,foot-16,.71,mode==='silk'?'#9583a3':'#bd7257',true)+
+     sceneHouse(x+31,foot-6,.59,mode==='silk'?'#789d9a':'#b9824e',true)+sceneLantern(x+58,foot+14);break;
+   case 'orchard':
+    art=tree(x-32,foot-1,.56,accent)+tree(x+19,foot-7,.69,accent)+tree(x+37,foot+1,.42,accent);
+    if(['coast','springwharf','moonwharf'].includes(id)){
+     art=sceneHouse(x-2,foot-16,.48,id==='moonwharf'?'#7e8ba7':'#b38d5f')+art+
+      `<path d="M${x+36} ${foot+12}l37 -6 16 9-37 7Z" fill="#c29b72" stroke="#936d4d" stroke-width="2"/>`;
+    }
+    break;
+   default:
+    art=`<g transform="translate(${x-11} ${foot-2}) scale(.66)">${sceneBed(0,0,mode,accent)}</g>`+
+     sceneHouse(x+31,foot-18,mode==='farm'?.65:.44,mode==='farm'?'#628695':mode==='rice'?'#a78b59':'#bf8197');
+  }
+  const windows=['farm','village','silk','coast','moonwharf','springwharf'].includes(id)?
+   `<ellipse class="atlas-lamp" cx="${x+(id==='farm'?42:id==='village'||id==='silk'?41:7)}" cy="${foot-12}" rx="6" ry="3" fill="#ffe3a0"/>`:'';
+  add(foot,`<g data-landmark="${id}">${art}${windows}</g>`);
+ }
+ const bridge=([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-40" y="-12" width="80" height="24" rx="3" fill="#9b7852"/><path d="M-39 -9h78v15h-78Z" fill="#c8a57a"/><path d="M-31 -9v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15" stroke="#937451" opacity=".67"/><path d="M-41 -13h82M-41 8h82" stroke="#866747" stroke-width="3"/></g>`;
+ const waterRipples=Array.from({length:12},(_,i)=>`<ellipse cx="${492+i%4*13}" cy="${570+Math.floor(i/4)*9}" rx="${5+i%4*3}" ry="2" fill="none" stroke="#e1f4eb" opacity=".42"/>`).join('');
+ const drift=Array.from({length:18},(_,i)=>cold?`<circle cx="${(i*79+35)%1000}" cy="${(i*51+15)%680}" r="${2+i%3}" fill="#fffdf1"/>`:
+  mark(`M${(i*79+35)%1000} ${(i*51+15)%680}l-6 14`,'#eaf8f7',2.3)).join('');
+ const leaves=Array.from({length:13},(_,i)=>`<path d="M${(i*103+20)%1000} ${(i*71+36)%680}q7 -5 11 0q-5 6 -11 0" fill="${p.petal}"/>`).join('');
+ return `<svg viewBox="0 0 ${ATLAS_WORLD.width} ${ATLAS_WORLD.height}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><linearGradient id="valley-meadow" x2=".72" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${p.grass[0]}"/><stop offset="1" stop-color="${p.grass[1]}"/></linearGradient><linearGradient id="valley-stream" x2=".86" y2="1"><stop stop-color="${p.water[0]}"/><stop offset="1" stop-color="${p.water[1]}"/></linearGradient></defs>
+ <g class="atlas-terrain"><rect width="1000" height="680" fill="url(#valley-meadow)"/><path d="M0 220Q120 185 180 100T405 31Q570 4 625 -20H0Z" fill="${p.tree[1]}" opacity=".48"/><path d="M0 163Q88 141 166 59T406 7L448 -15H0Z" fill="${p.tree[0]}" opacity=".36"/><path d="M690 0Q726 32 821 69T1000 81V0Z" fill="#7e9b95" opacity=".43"/><path d="M-15 672Q125 551 302 639T690 685M750 655Q857 555 1020 554" fill="none" stroke="${p.tree[1]}" stroke-width="53" opacity=".30"/>${ground}</g>
+ <g class="atlas-roads">${mark(roads,'#977e53',20,'opacity=".38"')}${mark(roads,p.path,16)}${mark(roads,'#faf1d7',1.4,'stroke-dasharray="2 8" opacity=".68"')}</g>
+ <g class="atlas-water"><path d="M541 520Q496 517 471 550T486 607Q527 616 577 588T624 537Z" fill="url(#valley-stream)" stroke="${p.grass[0]}" stroke-width="8"/>${mark(river,p.grass[0],66)}${mark(river,'url(#valley-stream)',55)}${mark(river,'#f0ffec',41,'opacity=".13"')}${mark(river,'#e4f7ef',2.3,'stroke-dasharray="21 47 9 32" class="living-water" opacity=".74"')}${waterRipples}</g>
+ <g class="atlas-structures">${bridges.map(bridge).join('')}${objects.sort((a,b)=>a[0]-b[0]).map(([,svg])=>svg).join('')}</g>
+ <g class="living-clouds atlas-clouds" fill="#fcf9e6"><ellipse cx="210" cy="78" rx="57" ry="14"/><ellipse cx="685" cy="216" rx="53" ry="12"/><ellipse cx="916" cy="83" rx="63" ry="14"/></g>
+ <g class="atlas-precip">${drift}</g>${season===0||season===2?`<g class="atlas-drift">${leaves}</g>`:''}
+ </svg>`;
+}
 function syncLivingRegion(now=Date.now()){
  const node=$('livingRegion');
  if(!node||!$('mapPanel').open)return;
@@ -165,8 +245,9 @@ function livingLoop(t){
 }
 function syncLivingWorld(now=Date.now()){
  const motion=state.livingMotion===true;
- const mapOpen=livingActive()&&$('mapPanel').open;
+ const mapOpen=livingActive()&&$('mapPanel').open&&!$('mapPanel').hidden;
  document.body.classList.toggle('living-motion',mapOpen&&livingAtlasVisible);
+ if($('mapPanel').open&&!$('mapPanel').hidden)syncAtlasEnvironment(now);
  document.body.classList.toggle('living-region-motion',mapOpen&&livingRegionVisible);
  document.body.classList.toggle('living-ui-motion',livingEnabled());
  document.body.classList.toggle('living-avatar-motion',livingActive()&&livingAvatarVisible);

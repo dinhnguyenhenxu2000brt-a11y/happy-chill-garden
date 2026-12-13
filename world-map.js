@@ -30,9 +30,10 @@ function buyLocalSeed(s,region,key,q){
 }
 function buyHeritage(s,id,q){return buyLocalSeed(s,id,localSeeds(id).find(key=>CROPS[key].heritage),q);}
 function buyUltra(s,id,q){return buyLocalSeed(s,id,localSeeds(id).find(key=>CROPS[key].ultra),q);}
-let activeRegion='farm';
-function visitRegion(id){if(!regionOpen(state,id))return false;activeRegion=id;syncMap();return true;}
-function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>visitRegion(r.id);list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;syncLocalityFacts(r);$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);syncLocalSeedShop(r.id,h);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
+let activeRegion='farm',atlasSelected='farm';
+let centerAtlas=()=>{},clipAtlasTrees=()=>{},drawAtlas=()=>{};
+function visitRegion(id){if(!regionOpen(state,id))return false;activeRegion=id;atlasSelected=id;syncMap();return true;}
+function syncMap(){const panel=$('mapPanel');if(!panel.open)return;if(!regionOpen(state,activeRegion))activeRegion='farm';const list=$('regionList');if(!list.children.length){for(const r of REGIONS){const b=document.createElement('button');b.onclick=()=>{if(visitRegion(r.id))centerAtlas(r.id);};list.append(b);}}REGIONS.forEach((r,i)=>{const b=list.children[i],open=regionOpen(state,r.id);b.disabled=!open;const label=r.icon+' '+r.name+(open?(state.exploration?.[r.id]?' · Đã khám phá':''):' · Cấp '+r.level);if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(activeRegion===r.id));});const r=REGIONS.find(r=>r.id===activeRegion);$('regionDetail').textContent=r.name+' — '+r.description;syncLocalityFacts(r);$('regionScene').dataset.region=r.id;$('regionScene').setAttribute('aria-label',r.name);$('returnFarm').hidden=r.id==='farm';const e=$('exploreRegion'),h=$('heritageBuy');e.hidden=r.id==='farm';e.disabled=saveBlocked||!!state.exploration?.[r.id];e.textContent=state.exploration?.[r.id]?'Đã khám phá':'Khám phá · '+money(EXPLORE_REWARDS[r.id]||0);syncLocalSeedShop(r.id,h);syncAtlas();if(typeof syncLivingRegion==='function')syncLivingRegion();syncHighland();syncVillage();syncRegional();$('exploreCount').textContent=Object.keys(state.exploration||{}).length+'/'+(REGIONS.length-1)+' địa điểm';}
 
 function syncLocalSeedShop(region,buy){
  const keys=localSeeds(region),select=$('localSeedChoice'),label=select.parentElement;
@@ -54,9 +55,65 @@ const highlandReward=()=>2*cropPriceOffer('purpleCorn',100,{festival:HARVEST_ECO
 function highlandEvent(s){if(!s.exploration?.highland||s.highlandEvent===true||s.inventory.purpleCorn<2||!Number.isSafeInteger(s.coins+highlandReward()))return false;s.inventory.purpleCorn-=2;s.coins+=highlandReward();s.highlandEvent=true;return true;}
 function syncHighland(){const b=$('highlandEvent');b.hidden=activeRegion!=='highland';b.disabled=saveBlocked||!state.exploration?.highland||state.highlandEvent===true||state.inventory.purpleCorn<2;b.textContent=state.highlandEvent?'Đã hoàn thành hội chợ cao nguyên':'Hội chợ: giao 2 ngô tím ('+state.inventory.purpleCorn+'/2) · '+money(highlandReward())+' · Lễ hội '+HARVEST_ECONOMY.festival[1]+'%';}
 
-const ATLAS_POS={peachhill:[13,13],highland:[38,13],cloud:[62,13],silverpeak:[87,13],flowerhamlet:[13,37],woodhill:[38,37],forest:[62,37],coast:[87,37],farm:[13,63],village:[38,63],riverbank:[62,63],jade:[87,63],saltmarsh:[13,87],silk:[38,87],moonwharf:[62,87],springwharf:[87,87]};
-function syncAtlas(){const root=$('atlasSurface');if(!root.children.length){const picture=document.createElement('div');picture.className='atlas-land';picture.setAttribute('aria-hidden','true');if(typeof atlasLandscape==='function')picture.innerHTML=atlasLandscape();root.append(picture);for(const r of REGIONS){const b=document.createElement('button');const [x,y]=ATLAS_POS[r.id];b.style.left=x+'%';b.style.top=y+'%';b.dataset.region=r.id;b.textContent=r.icon;b.setAttribute('aria-label',r.name);b.onclick=()=>visitRegion(r.id);root.append(b);}}for(const b of root.querySelectorAll('button')){const r=REGIONS.find(v=>v.id===b.dataset.region);b.disabled=!regionOpen(state,r.id);b.setAttribute('aria-pressed',String(activeRegion===r.id));b.title=r.name+' · '+(!regionOpen(state,r.id)?'Mở ở cấp '+r.level:state.exploration?.[r.id]||r.id==='farm'?'Đã khám phá':'Chưa khám phá');}}
-
+const ATLAS_WORLD={width:1000,height:680};
+const ATLAS_POS={
+ peachhill:[96,240],highland:[241,169],cloud:[392,122],silverpeak:[513,163],
+ flowerhamlet:[369,289],woodhill:[757,273],forest:[492,289],coast:[921,331],
+ farm:[185,438],village:[428,430],riverbank:[774,512],jade:[913,456],
+ saltmarsh:[96,574],silk:[270,591],moonwharf:[463,613],springwharf:[698,609]
+};
+let atlasSeason=-1,atlasTrees=[];
+function syncAtlasEnvironment(now=Date.now()){
+ const world=worldAt(now),root=$('worldAtlas'),land=$('atlasSurface').firstElementChild;
+ if(!land)return;
+ if(atlasSeason!==world.season){
+  land.innerHTML=atlasLandscape(world.season);atlasSeason=world.season;
+  atlasTrees=Array.from(land.querySelectorAll('[data-atlas-x]'),node=>[node,+node.dataset.atlasX,+node.dataset.atlasY]);
+  clipAtlasTrees();
+ }
+ const phase=SeasonalArt.phase(world.hour),weather=SeasonalArt.precipitation(world);
+ if(root.dataset.phase!==phase)root.dataset.phase=phase;
+ if(root.dataset.weather!==weather)root.dataset.weather=weather;
+ const label=SEASONS[world.season].name+' · '+SeasonalArt.lights[phase][4]+' · '+worldWeatherLabel(world);
+ if($('atlasWeather').textContent!==label)$('atlasWeather').textContent=label;
+}
+function syncAtlas(){
+ const root=$('atlasSurface');
+ if(!root.children.length){
+  const picture=document.createElement('div');
+  picture.className='atlas-land';picture.setAttribute('aria-hidden','true');root.append(picture);
+  for(const r of REGIONS){
+   const b=document.createElement('button'),icon=document.createElement('span'),label=document.createElement('span');
+   const [x,y]=ATLAS_POS[r.id];
+   b.type='button';b.style.left=x+'px';b.style.top=y+'px';b.dataset.region=r.id;
+   icon.className='atlas-icon';icon.textContent=r.icon;icon.setAttribute('aria-hidden','true');
+   label.className='atlas-label';label.textContent=r.name;b.append(icon,label);
+   b.onclick=()=>{
+    atlasSelected=r.id;
+    if(!visitRegion(r.id))syncAtlas();
+   };
+   root.append(b);
+  }
+  drawAtlas();
+ }
+ const selected=REGIONS.find(r=>r.id===atlasSelected);
+ const open=regionOpen(state,selected.id);
+ const status=!open?'Mở ở cấp '+selected.level:state.exploration?.[selected.id]||selected.id==='farm'?'Đã khám phá':'Chưa khám phá';
+ const caption=selected.name+' · '+status+(!open?' — '+selected.description:'');
+ if($('atlasSelection').textContent!==caption)$('atlasSelection').textContent=caption;
+ for(const b of root.querySelectorAll('button')){
+  const r=REGIONS.find(v=>v.id===b.dataset.region);
+  const stateName=!regionOpen(state,r.id)?'locked':state.exploration?.[r.id]||r.id==='farm'?'visited':'open';
+  if(b.dataset.status!==stateName){
+   b.dataset.status=stateName;
+   b.title=r.name+' · '+(stateName==='locked'?'Mở ở cấp '+r.level:stateName==='visited'?'Đã khám phá':'Chưa khám phá');
+   b.setAttribute('aria-label',b.title);
+  }
+  const pressed=String(atlasSelected===r.id);
+  if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+ }
+ syncAtlasEnvironment();
+}
 function syncLocalityFacts(region){
  const crops=Object.entries(CROPS).filter(([key,crop])=>crop.region===region.id&&localCrop(key));
  const specialties=regionalProfile(region.id);
@@ -74,32 +131,56 @@ function syncLocalityFacts(region){
 
 function initAtlasControls(){
  const root=$('worldAtlas'),surface=$('atlasSurface'),points=new Map();
- let zoom=1,x=0,y=0,moved=false,suppress=false;
+ const {width,height}=ATLAS_WORLD,home=[330,388];
+ surface.style.width=width+'px';surface.style.height=height+'px';
+ let zoom=1,center=[...home],scale=1,x=0,y=0,moved=false,suppress=false,origin;
+ clipAtlasTrees=()=>{
+  const left=-x/scale,top=-y/scale,right=left+root.clientWidth/scale,bottom=top+root.clientHeight/scale;
+  for(const [node,px,py] of atlasTrees){
+   node.classList.toggle('atlas-outside',px<left-40||px>right+40||py<top-10||py>bottom+60);
+  }
+ };
+ function fit(){return 1.18*Math.max(root.clientWidth/width,root.clientHeight/height);}
  function draw(){
-  x=Math.max(-(zoom-1)*root.clientWidth,Math.min(0,x));
-  y=Math.max(-(zoom-1)*root.clientHeight,Math.min(0,y));
-  surface.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
+  if(!root.clientWidth||!root.clientHeight)return;
+  scale=zoom*fit();
+  const w=root.clientWidth,h=root.clientHeight;
+  const limit=(value,min,max)=>Math.max(min,Math.min(max,value));
+  center=[limit(center[0],w/2/scale,width-w/2/scale),limit(center[1],h/2/scale,height-h/2/scale)];
+  x=w/2-center[0]*scale;y=h/2-center[1]*scale;
+  surface.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+  surface.style.setProperty('--atlas-inverse',1/scale);
+  root.dataset.compact=String(scale<.68||w<510);
+  clipAtlasTrees();
   $('atlasZoomReset').textContent=Math.round(zoom*100)+'%';
   $('atlasZoomOut').disabled=zoom<=1;
   $('atlasZoomIn').disabled=zoom>=2.5;
  }
  function magnify(next,ax,ay,bx=ax,by=ay){
-  const z=Math.max(1,Math.min(2.5,next)),ratio=z/zoom;
-  x=bx-(ax-x)*ratio;y=by-(ay-y)*ratio;zoom=z;draw();
+  if(!root.clientWidth)return;
+  const worldX=(ax-x)/scale,worldY=(ay-y)/scale;
+  zoom=Math.max(1,Math.min(2.5,next));
+  const nextScale=zoom*fit();
+  center=[worldX+(root.clientWidth/2-bx)/nextScale,worldY+(root.clientHeight/2-by)/nextScale];
+  draw();
  }
+ function pan(dx,dy){center=[center[0]-dx/scale,center[1]-dy/scale];draw();}
  const fromCenter=delta=>magnify(zoom+delta,root.clientWidth/2,root.clientHeight/2);
+ centerAtlas=id=>{center=[...ATLAS_POS[id]];draw();};
  $('atlasZoomIn').onclick=()=>fromCenter(.25);
  $('atlasZoomOut').onclick=()=>fromCenter(-.25);
- $('atlasZoomReset').onclick=()=>{zoom=1;x=y=0;draw();};
- const pos=e=>{const r=root.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+ $('atlasZoomReset').onclick=()=>{zoom=1;center=[...home];draw();};
+ const pos=e=>{const r=root.getBoundingClientRect();return [e.clientX-r.left-root.clientLeft,e.clientY-r.top-root.clientTop];};
  const measure=()=>{
   const [a,b]=points.values();
   return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];
  };
  root.addEventListener('pointerdown',e=>{
   if(e.button!==0||points.size>=2)return;
-  if(!points.size){moved=false;suppress=false;}
-  points.set(e.pointerId,pos(e));
+  const point=pos(e);
+  if(!points.size){moved=false;suppress=false;origin=point;}
+  points.set(e.pointerId,point);
+  if(points.size===2)moved=suppress=true;
  });
  root.addEventListener('pointermove',e=>{
   const old=points.get(e.pointerId);
@@ -109,24 +190,45 @@ function initAtlasControls(){
    const [ax,ay,d]=measure();
    points.set(e.pointerId,next);
    const [bx,by,nextD]=measure();
-   moved=true;
    if(d>8&&nextD>8)magnify(zoom*nextD/d,ax,ay,bx,by);
-  }else if(zoom>1&&(moved||Math.hypot(next[0]-old[0],next[1]-old[1])>5)){
-   moved=true;points.set(e.pointerId,next);
-   x+=next[0]-old[0];y+=next[1]-old[1];draw();
+  }else if(moved||Math.hypot(next[0]-origin[0],next[1]-origin[1])>6){
+   const previous=moved?old:origin;
+   moved=suppress=true;points.set(e.pointerId,next);
+   pan(next[0]-previous[0],next[1]-previous[1]);
   }
-  if(moved&&!root.hasPointerCapture(e.pointerId))try{root.setPointerCapture(e.pointerId);}catch{}
+  if(moved)for(const id of points.keys())if(!root.hasPointerCapture(id)){
+   try{root.setPointerCapture(id);}catch{}
+  }
  });
- const release=e=>{if(points.delete(e.pointerId)&&moved)suppress=true;};
+ const release=e=>{points.delete(e.pointerId);};
  for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,release);
  window.addEventListener('pointerup',release);
+ window.addEventListener('pointercancel',release);
+ window.addEventListener('blur',()=>points.clear());
  root.addEventListener('click',e=>{
   if(suppress&&e.detail){e.preventDefault();e.stopPropagation();}
  },true);
  root.addEventListener('wheel',e=>{
-  if(!e.ctrlKey&&!e.metaKey)return;
-  e.preventDefault();magnify(zoom*Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),...pos(e));
+  e.preventDefault();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?root.clientHeight:1;
+  magnify(zoom*Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*unit*.002))),...pos(e));
  },{passive:false});
- new ResizeObserver(()=>{if(root.clientWidth)draw();}).observe(root);
+ root.addEventListener('focusin',e=>{
+  const target=e.target,region=target.dataset.region;
+  if(!region||!target.matches(':focus-visible'))return;
+  if(root.scrollLeft||root.scrollTop){root.scrollLeft=0;root.scrollTop=0;}
+  const bounds=root.getBoundingClientRect(),pin=target.getBoundingClientRect();
+  if(pin.left<bounds.left||pin.right>bounds.right||pin.top<bounds.top||pin.bottom>bounds.bottom)centerAtlas(region);
+ });
+ root.addEventListener('keydown',e=>{
+  const direction={ArrowLeft:[46,0],ArrowRight:[-46,0],ArrowUp:[0,46],ArrowDown:[0,-46]}[e.key];
+  if(direction)pan(...direction);
+  else if(e.key==='+'||e.key==='-'||e.key==='=')fromCenter(e.key==='-'?-.25:.25);
+  else if(e.key==='Home')$('atlasZoomReset').click();
+  else return;
+  e.preventDefault();
+ });
+ drawAtlas=draw;
+ new ResizeObserver(()=>{points.clear();draw();}).observe(root);
  draw();
 }

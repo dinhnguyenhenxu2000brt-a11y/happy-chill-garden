@@ -164,8 +164,8 @@
 #badgeList button progress{width:100%;height:9px}
 #badgeGroup,#badgeStatus,#restorePlot{min-height:44px}
 
-#atlasSurface{position:absolute;inset:0;transform-origin:0 0}
-#worldAtlas{touch-action:none;max-height:min(55dvh,460px)}
+#atlasSurface{position:absolute;inset:0 auto auto 0;transform-origin:0 0}
+#worldAtlas{touch-action:none}
 #restorationNotice:empty{display:none}
 #restorationNotice{font-weight:700;color:#345f42}
 #regionFacts,#farmActivity,#farmExpenses{overflow-wrap:anywhere}
@@ -357,11 +357,8 @@
  .living-motion #atlasSurface .living-clouds,.living-region-motion #livingRegion .living-clouds{
   animation:hcg-cloud-drift 19s ease-in-out infinite alternate
  }
- .living-motion #atlasSurface .living-tree,.living-region-motion #livingRegion .living-tree{
+ .living-motion #atlasSurface .living-tree:not(.atlas-outside),.living-region-motion #livingRegion .living-tree{
   transform-origin:0 0;animation:hcg-map-breeze 4.7s ease-in-out infinite;animation-delay:var(--tree-delay,0s)
- }
- .living-motion #atlasSurface>button[aria-pressed=true]{
-  animation:hcg-pin-highlight 3.4s ease-in-out infinite
  }
  .living-avatar-motion #characterPanel:not([hidden]) #characterArt svg{
   transform-origin:50% 95%;animation:hcg-avatar-breathe 4.9s ease-in-out infinite
